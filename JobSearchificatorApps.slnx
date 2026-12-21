@@ -1,1 +1,16 @@
-<Solution />
+<Solution>
+  <Folder Name="/JobCollector/" />
+  <Folder Name="/JobCollector/src/" />
+  <Folder Name="/JobCollector/tests/" />
+  <Folder Name="/JobReviewer/" />
+  <Folder Name="/JobReviewer/src/">
+    <Project Path="JobReviewer/src/JobReviewer.Api/JobReviewer.Api.csproj" Id="252b17dd-20c9-4510-91b3-e1898e870e3b" />
+    <Project Path="JobReviewer/src/JobReviewer.UI/JobReviewer.UI.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/JobReviewer/tests/">
+    <Project Path="JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj" Id="3ea839d8-df87-4053-b4ff-ca7834f330a5" />
+  </Folder>
+</Solution>
