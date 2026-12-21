@@ -110,21 +110,21 @@ The mock uses the `Bearer` scheme, so it does not apply to endpoints that requir
 
 Tests use TUnit on Microsoft.Testing.Platform. No external dependencies (no Docker, no database server).
 
-Commands run from the solution root. `dotnet test` does not work yet: on the .NET 10+ SDK it requires opting in to Microsoft.Testing.Platform in `global.json`.
+Commands run from the solution root. `global.json` there opts `dotnet test` in to Microsoft.Testing.Platform; `dotnet run --project <test project>` also works.
 
 Run all tests:
 ```
-dotnet run --project Core/tests/ServicesTestFramework.WebAppTools.Tests
+dotnet test --project Core/tests/ServicesTestFramework.WebAppTools.Tests
 ```
 
 Run the tests of one class:
 ```
-dotnet run --project Core/tests/ServicesTestFramework.WebAppTools.Tests -- --treenode-filter "/*/*/ConfigureServicesExtensionsTests/*"
+dotnet test --project Core/tests/ServicesTestFramework.WebAppTools.Tests --treenode-filter "/*/*/ConfigureServicesExtensionsTests/*"
 ```
 
 Run with code coverage (`Microsoft.Testing.Extensions.CodeCoverage`, included with TUnit; settings in the solution root):
 ```
-dotnet run --project Core/tests/ServicesTestFramework.WebAppTools.Tests -- --coverage --coverage-output-format cobertura --coverage-settings coverage.settings.xml
+dotnet test --project Core/tests/ServicesTestFramework.WebAppTools.Tests --coverage --coverage-output-format cobertura --coverage-settings coverage.settings.xml
 ```
 
 ## Known issues

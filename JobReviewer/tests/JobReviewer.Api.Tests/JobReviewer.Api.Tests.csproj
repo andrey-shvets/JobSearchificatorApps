@@ -1,14 +1,20 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+		<PackageReference Include="Microsoft.Data.Sqlite" />
+		<PackageReference Include="RestEase" />
+		<PackageReference Include="TUnit" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
-    <ProjectReference Include="..\..\src\JobReviewer.Api\JobReviewer.Api.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Core\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<ProjectReference Include="..\..\src\JobReviewer.Api\JobReviewer.Api.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="AwesomeAssertions" />
+	</ItemGroup>
 
 </Project>

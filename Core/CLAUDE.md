@@ -15,10 +15,10 @@ In-memory test host for the solution's ASP.NET Core services. `ServicesTestFrame
 
 ## Commands (from the solution root)
 - Build: `dotnet build Core/tests/ServicesTestFramework.WebAppTools.Tests`
-- Test: `dotnet run --project Core/tests/ServicesTestFramework.WebAppTools.Tests`
-- One class: append `-- --treenode-filter "/*/*/<ClassName>/*"`
-- Coverage: append `-- --coverage --coverage-output-format cobertura --coverage-settings coverage.settings.xml`
-- `dotnet test` fails (no MTP opt-in in `global.json`). `dotnet build` of the whole `.slnx` fails on `JobReviewer.UI.esproj` (NU1012); build individual projects.
+- Test: `dotnet test --project Core/tests/ServicesTestFramework.WebAppTools.Tests` (MTP opt-in in root `global.json`)
+- One class: append `--treenode-filter "/*/*/<ClassName>/*"`
+- Coverage: append `--coverage --coverage-output-format cobertura --coverage-settings coverage.settings.xml`
+- `dotnet build` of the whole `.slnx` fails on `JobReviewer.UI.esproj` (NU1012); build individual projects.
 
 ## Conventions
 - Tests: TUnit + AwesomeAssertions + NSubstitute. `BaseTest` enables `ExceptionInterceptor` and prints `ApiException` content after each test.
