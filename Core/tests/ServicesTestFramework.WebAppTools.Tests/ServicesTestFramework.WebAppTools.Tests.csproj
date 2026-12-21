@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- CA1848: tests call ILogger directly to produce log records; LoggerMessage delegates add nothing here. -->
+		<NoWarn>$(NoWarn);CA1848</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Content Include="appsettings.test.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+		<PackageReference Include="NSubstitute" />
+		<PackageReference Include="RestEase" />
+		<PackageReference Include="TUnit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<ProjectReference Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="AwesomeAssertions" />
+	</ItemGroup>
+
+</Project>

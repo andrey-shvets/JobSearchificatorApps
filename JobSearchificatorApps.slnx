@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/Core/" />
+  <Folder Name="/Core/src/">
+    <Project Path="Core/src/ServicesTestFramework.WebAppTools/ServicesTestFramework.WebAppTools.csproj" />
+  </Folder>
+  <Folder Name="/Core/tests/">
+    <Project Path="Core/tests/ServicesTestFramework.ExampleApi/ServicesTestFramework.ExampleApi.csproj" />
+    <Project Path="Core/tests/ServicesTestFramework.WebAppTools.Tests/ServicesTestFramework.WebAppTools.Tests.csproj" />
+  </Folder>
   <Folder Name="/JobCollector/" />
   <Folder Name="/JobCollector/src/" />
   <Folder Name="/JobCollector/tests/" />
@@ -12,5 +20,12 @@
   </Folder>
   <Folder Name="/JobReviewer/tests/">
     <Project Path="JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj" Id="3ea839d8-df87-4053-b4ff-ca7834f330a5" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="coverage.settings.xml" />
   </Folder>
 </Solution>
