@@ -19,6 +19,8 @@ public sealed class ApiFactory : IAsyncDisposable
 
     private bool CreatesDatabase { get; set; } = true;
 
+    private WebApplicationBuilder<Program> Builder { get; } = new();
+
     public static ApiFactory Create() => new();
 
     /// <summary>
@@ -43,6 +45,16 @@ public sealed class ApiFactory : IAsyncDisposable
         return this;
     }
 
+    /// <summary>
+    /// Sets a configuration value over the API's own configuration.
+    /// </summary>
+    public ApiFactory WithConfiguration(string key, string? value)
+    {
+        Builder.AddConfiguration(key, value);
+
+        return this;
+    }
+
     public TClient ClientFor<TClient>()
         where TClient : class => Factory.CreateClient().ClientFor<TClient>();
 
@@ -53,8 +65,8 @@ public sealed class ApiFactory : IAsyncDisposable
         if (CreatesDatabase)
             TestDatabase.Create(DatabasePath);
 
-        return new WebApplicationBuilder<Program>()
-            .AddConfiguration("ConnectionStrings:JobSearch", TestDatabase.ConnectionString(DatabasePath))
+        return Builder
+            .AddConfiguration("ConnectionStrings:Default", TestDatabase.ConnectionString(DatabasePath))
             .Build();
     }
 }
