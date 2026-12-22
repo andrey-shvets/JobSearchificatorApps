@@ -15,8 +15,9 @@ Rules for all C# code in this solution. Check every file against them before rep
 
 ## API integration tests
 - Tests call the API through RestEase interfaces (`I<Feature>Api`, next to the feature's tests), via `ApiFactory.ClientFor<T>()`.
-- `ApiFactory` (fluent): `Create()` makes a new database at a new path; `WithDatabase(path)` uses a file as it is; `WithNewDatabase(path)` creates one at `path`; `DatabasePath` returns the path in use.
+- `ApiFactory` (fluent): `Create()` makes a new database at a new path; `WithDatabase(path)` uses a file as it is; `WithNewDatabase(path)` creates one at `path`; `WithJobs(...)` / `WithEvaluations(...)` create the table and seed rows (no arguments = empty table); `DatabasePath` returns the path in use.
 - Test classes mirror the API's `Features/<Feature>/` folders.
+- No concrete values in test names (`ReturnsFirstPageOfDefaultSize`, not `ReturnsFirst50`); tests read such values from the API's constants, so a changed value does not need a renamed test.
 - Class-level fixture (`ApiFixture<TClient>`, one client created once) only when every test in the class can share one service instance. If tests need different instances (different database state or configuration), the class has no fixture and each test creates its own `ApiFactory` and client.
 - Test database files live in `bin/<config>/<tfm>/TestDatabases`; the folder is cleared once at the start of each test session.
 - Run: `dotnet test --project JobReviewer/tests/JobReviewer.Api.Tests` from this folder.

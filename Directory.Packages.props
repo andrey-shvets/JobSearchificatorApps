@@ -24,6 +24,7 @@
 	</ItemGroup>
 
 	<ItemGroup Label="Libraries">
+		<PackageVersion Include="Dapper" Version="*" />
 		<PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="*" />
 		<PackageVersion Include="RestEase" Version="*" />
 	</ItemGroup>

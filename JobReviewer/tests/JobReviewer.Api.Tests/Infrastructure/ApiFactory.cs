@@ -21,6 +21,10 @@ public sealed class ApiFactory : IAsyncDisposable
 
     private WebApplicationBuilder<Program> Builder { get; } = new();
 
+    private List<JobRow>? Jobs { get; set; }
+
+    private List<EvaluationRow>? Evaluations { get; set; }
+
     public static ApiFactory Create() => new();
 
     /// <summary>
@@ -55,8 +59,28 @@ public sealed class ApiFactory : IAsyncDisposable
         return this;
     }
 
+    /// <summary>
+    /// Creates the <c>jobs</c> table and inserts <paramref name="jobs"/>; with no arguments the table stays empty.
+    /// </summary>
+    public ApiFactory WithJobs(params JobRow[] jobs)
+    {
+        Jobs = [.. Jobs ?? [], .. jobs];
+
+        return this;
+    }
+
+    /// <summary>
+    /// Creates the <c>evaluation</c> table and inserts <paramref name="evaluations"/>; with no arguments the table stays empty.
+    /// </summary>
+    public ApiFactory WithEvaluations(params EvaluationRow[] evaluations)
+    {
+        Evaluations = [.. Evaluations ?? [], .. evaluations];
+
+        return this;
+    }
+
     public TClient ClientFor<TClient>()
-        where TClient : class => Factory.CreateClient().ClientFor<TClient>();
+        where TClient : class => Factory.CreateClient().ClientFor<TClient>(ApiJson.Options);
 
     public ValueTask DisposeAsync() => Factory.DisposeAsync();
 
@@ -65,8 +89,27 @@ public sealed class ApiFactory : IAsyncDisposable
         if (CreatesDatabase)
             TestDatabase.Create(DatabasePath);
 
+        Seed();
+
         return Builder
             .AddConfiguration("ConnectionStrings:Default", TestDatabase.ConnectionString(DatabasePath))
             .Build();
+    }
+
+    private void Seed()
+    {
+        var seeder = new JobsSeeder(DatabasePath);
+
+        if (Jobs is not null)
+        {
+            seeder.CreateJobsTable();
+            seeder.InsertJobs(Jobs);
+        }
+
+        if (Evaluations is not null)
+        {
+            seeder.CreateEvaluationTable();
+            seeder.InsertEvaluations(Evaluations);
+        }
     }
 }

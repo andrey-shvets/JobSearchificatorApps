@@ -1,0 +1,23 @@
+namespace JobReviewer.Api.Tests.Infrastructure;
+
+/// <summary>
+/// An <c>evaluation</c> row to seed. Defaults describe a completed evaluation.
+/// </summary>
+public sealed record EvaluationRow(long JobId)
+{
+    public int? EvaluationScore { get; init; } = 7;
+
+    public string? Verdict { get; init; } = "match";
+
+    public string Backend { get; init; } = "anthropic";
+
+    public string Model { get; init; } = "model";
+
+    public string InputHash { get; init; } = "hash";
+
+    public string Status { get; init; } = "completed";
+
+    public string? Error { get; init; }
+
+    public DateTimeOffset EvaluatedAt { get; init; } = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+}

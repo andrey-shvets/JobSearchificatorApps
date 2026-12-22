@@ -1,0 +1,17 @@
+-- Copy of the Collector's jobs table (design.md, "Stored data — jobs").
+CREATE TABLE jobs (
+    job_id          INTEGER PRIMARY KEY,
+    url             TEXT    NOT NULL,
+    title           TEXT    NOT NULL,
+    company         TEXT    NOT NULL,
+    location        TEXT    NOT NULL,
+    workplace_type  TEXT    NOT NULL,
+    title_type      TEXT    NOT NULL,
+    description     TEXT    NOT NULL,
+    employment_type TEXT    NULL,
+    salary          TEXT    NULL,
+    easy_apply      INTEGER NULL,
+    linkedin_match  TEXT    NULL,
+    search_name     TEXT    NOT NULL,
+    fetched_at      TEXT    NOT NULL
+);

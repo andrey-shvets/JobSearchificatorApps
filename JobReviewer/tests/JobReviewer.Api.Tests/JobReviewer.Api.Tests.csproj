@@ -14,6 +14,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Update="Infrastructure\Schema\*.sql" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Using Include="AwesomeAssertions" />
 	</ItemGroup>
 
