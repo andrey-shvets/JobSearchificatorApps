@@ -7,4 +7,7 @@ public interface IJobsApi
 {
     [Get("api/jobs")]
     Task<PagedResponse<JobListItem>> GetJobs([Query] int? page = null, [Query] int? pageSize = null);
+
+    [Get("api/jobs/{id}")]
+    Task<JobDetail> GetJob([Path] long id);
 }

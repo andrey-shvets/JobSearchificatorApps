@@ -8,6 +8,7 @@ Rules for all C# code in this solution. Check every file against them before rep
 - Current .NET 11 / C# idioms (primary constructors, `field`, collection expressions), not older patterns.
 - Classes configured with a fluent API: private constructor and a static creator (`ApiFactory.Create()`), not `new X()`.
 - No chained calls such as `factory.ClientFor<T>().Method()`: assign the intermediate object to a named variable, then call it.
+- An empty line after a statement that spans several lines (e.g. an object initializer ending in `};`) when another statement follows.
 - A value with meaning (e.g. a path that must not exist) goes into a descriptively named variable before use.
 - Variable names state what the object is: an `ApiFactory` is `apiFactory`, a health client is `healthClient`.
 - Code follows what was agreed. When an approach is agreed (e.g. RestEase clients in tests), every place uses it, trivial cases included.

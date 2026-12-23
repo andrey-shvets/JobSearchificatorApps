@@ -22,7 +22,6 @@ app.MapJobsEndpoints();
 app.MapOptionsEndpoints();
 
 var api = app.MapGroup("/api");
-api.MapGet("/jobs/{id:long}", NotImplemented);
 api.MapPut("/jobs/{id:long}/review", NotImplemented);
 api.MapPut("/jobs/{id:long}/title-type", NotImplemented);
 

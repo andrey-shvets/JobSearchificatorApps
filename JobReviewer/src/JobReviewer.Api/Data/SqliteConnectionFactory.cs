@@ -14,6 +14,7 @@ internal sealed class SqliteConnectionFactory(IConfiguration configuration)
         {
             Mode = SqliteOpenMode.ReadWrite,
         };
+
         var connection = new SqliteConnection(connectionString.ToString());
         await connection.OpenAsync(cancellationToken);
 

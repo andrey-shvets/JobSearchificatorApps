@@ -8,6 +8,7 @@ internal static class JobsEndpoints
     public static IEndpointRouteBuilder MapJobsEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/jobs", GetJobs);
+        app.MapGet("/api/jobs/{id:long}", GetJob);
 
         return app;
     }
@@ -32,5 +33,18 @@ internal static class JobsEndpoints
         var jobList = await jobsRepository.GetPageAsync(page, pageSize, cancellationToken);
 
         return TypedResults.Ok(jobList);
+    }
+
+    private static async Task<Results<Ok<JobDetail>, ProblemHttpResult>> GetJob(
+        long id,
+        IJobsRepository jobsRepository,
+        CancellationToken cancellationToken)
+    {
+        var job = await jobsRepository.GetByIdAsync(id, cancellationToken);
+
+        if (job is null)
+            return TypedResults.Problem($"Job {id} not found.", statusCode: StatusCodes.Status404NotFound);
+
+        return TypedResults.Ok(job);
     }
 }

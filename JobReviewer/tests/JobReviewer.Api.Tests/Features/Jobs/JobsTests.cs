@@ -84,6 +84,7 @@ public class JobsTests
             LinkedInMatch = "match some",
             FetchedAt = FetchDate,
         };
+
         await using var apiFactory = ApiFactory.Create().WithJobs(seededJob);
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 

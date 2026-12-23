@@ -9,6 +9,10 @@ public sealed record EvaluationRow(long JobId)
 
     public string? Verdict { get; init; } = "match";
 
+    public IReadOnlyList<string>? Reasons { get; init; } = ["Matches the target role"];
+
+    public IReadOnlyList<string>? MissingRequirements { get; init; } = [];
+
     public string Backend { get; init; } = "anthropic";
 
     public string Model { get; init; } = "model";

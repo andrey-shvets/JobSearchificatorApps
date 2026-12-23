@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -49,8 +50,8 @@ public sealed class JobsSeeder(string databasePath)
     public void InsertEvaluations(IEnumerable<EvaluationRow> evaluations)
     {
         const string InsertSql = """
-            INSERT INTO evaluation (job_id, evaluation_score, verdict, backend, model, input_hash, status, error, evaluated_at)
-            VALUES (@JobId, @EvaluationScore, @Verdict, @Backend, @Model, @InputHash, @Status, @Error, @EvaluatedAt)
+            INSERT INTO evaluation (job_id, evaluation_score, verdict, reasons, missing_requirements, backend, model, input_hash, status, error, evaluated_at)
+            VALUES (@JobId, @EvaluationScore, @Verdict, @Reasons, @MissingRequirements, @Backend, @Model, @InputHash, @Status, @Error, @EvaluatedAt)
             """;
 
         var parameters = evaluations.Select(evaluation => new
@@ -58,6 +59,8 @@ public sealed class JobsSeeder(string databasePath)
             evaluation.JobId,
             evaluation.EvaluationScore,
             evaluation.Verdict,
+            Reasons = ToJsonArray(evaluation.Reasons),
+            MissingRequirements = ToJsonArray(evaluation.MissingRequirements),
             evaluation.Backend,
             evaluation.Model,
             evaluation.InputHash,
@@ -72,6 +75,15 @@ public sealed class JobsSeeder(string databasePath)
     // design.md: timestamps are ISO 8601 UTC text, e.g. 2026-12-22T10:15:00Z.
     private static string ToIsoUtc(DateTimeOffset value) =>
         value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    // design.md: reasons and missing_requirements are TEXT holding a JSON array of strings.
+    private static string? ToJsonArray(IReadOnlyList<string>? values)
+    {
+        if (values is null)
+            return null;
+
+        return JsonSerializer.Serialize(values);
+    }
 
     private void Execute(string sql, object? parameters = null)
     {
