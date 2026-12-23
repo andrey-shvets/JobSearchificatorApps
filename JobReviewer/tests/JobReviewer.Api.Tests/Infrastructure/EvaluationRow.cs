@@ -1,13 +1,13 @@
 namespace JobReviewer.Api.Tests.Infrastructure;
 
 /// <summary>
-/// An <c>evaluation</c> row to seed. Defaults describe a completed evaluation.
+/// An <c>evaluation</c> row to seed. Defaults describe a completed evaluation without a verdict; a test that needs a verdict sets it.
 /// </summary>
 public sealed record EvaluationRow(long JobId)
 {
     public int? EvaluationScore { get; init; } = 7;
 
-    public string? Verdict { get; init; } = "match";
+    public string? Verdict { get; init; }
 
     public IReadOnlyList<string>? Reasons { get; init; } = ["Matches the target role"];
 

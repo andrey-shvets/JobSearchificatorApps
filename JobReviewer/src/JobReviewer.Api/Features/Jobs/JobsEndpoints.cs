@@ -14,23 +14,23 @@ internal static class JobsEndpoints
     }
 
     private static async Task<Results<Ok<PagedResponse<JobListItem>>, ValidationProblem>> GetJobs(
+        [AsParameters] JobsQuery query,
         IJobsRepository jobsRepository,
-        CancellationToken cancellationToken,
-        int page = 1,
-        int pageSize = JobsPaging.DefaultPageSize)
+        CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
+        var filter = query.ToFilter(errors);
 
-        if (page < 1)
-            errors[nameof(page)] = ["Must be 1 or greater."];
+        if (query.Page < 1)
+            errors["page"] = ["Must be 1 or greater."];
 
-        if (pageSize is < 1 or > JobsPaging.MaxPageSize)
-            errors[nameof(pageSize)] = [$"Must be between 1 and {JobsPaging.MaxPageSize}."];
+        if (query.PageSize is < 1 or > JobsPaging.MaxPageSize)
+            errors["pageSize"] = [$"Must be between 1 and {JobsPaging.MaxPageSize}."];
 
         if (errors.Count > 0)
             return TypedResults.ValidationProblem(errors);
 
-        var jobList = await jobsRepository.GetPageAsync(page, pageSize, cancellationToken);
+        var jobList = await jobsRepository.GetPageAsync(filter, query.Page, query.PageSize, cancellationToken);
 
         return TypedResults.Ok(jobList);
     }

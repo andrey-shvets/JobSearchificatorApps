@@ -1,5 +1,5 @@
--- Copy of the Collector's jobs table (design.md, "Stored data — jobs").
-CREATE TABLE jobs (
+-- Owned by the Collector (design.md, "Stored data — jobs"); created here at startup when missing.
+CREATE TABLE IF NOT EXISTS jobs (
     job_id          INTEGER PRIMARY KEY,
     url             TEXT    NOT NULL,
     title           TEXT    NOT NULL,

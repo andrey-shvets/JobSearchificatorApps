@@ -1,62 +1,62 @@
-using System.Data.Common;
 using System.Globalization;
 using System.Text.Json;
 using Dapper;
 using JobReviewer.Api.Features.Jobs;
+using JobReviewer.Api.Features.Options;
 using JobReviewer.Api.Features.Review;
 
 namespace JobReviewer.Api.Data;
 
 internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) : IJobsRepository
 {
-    private const string CompletedEvaluationColumns = """
-        CASE WHEN e.status = 'completed' THEN e.verdict END AS Verdict,
+    private const string VerdictExpression = "CASE WHEN e.status = 'completed' THEN e.verdict END";
+
+    private const string ReviewStatusExpression = "COALESCE(r.status, 'new')";
+
+    private const string EvaluationColumns = $"""
+        {VerdictExpression} AS Verdict,
         CASE WHEN e.status = 'completed' THEN e.evaluation_score END AS EvaluationScore,
         e.status AS EvaluationStatus
         """;
 
-    private const string NoEvaluationColumns = "NULL AS Verdict, NULL AS EvaluationScore, NULL AS EvaluationStatus";
-
-    private const string EvaluationJoin = "LEFT JOIN evaluation e ON e.job_id = j.job_id";
-
-    private const string CompletedEvaluationDetailColumns = """
-        CASE WHEN e.status = 'completed' THEN e.reasons END AS Reasons,
-        CASE WHEN e.status = 'completed' THEN e.missing_requirements END AS MissingRequirements,
-        e.model AS Model,
-        e.evaluated_at AS EvaluatedAt,
-        CASE WHEN e.status = 'failed' THEN e.error END AS EvaluationError
+    private const string JobsWithEvaluationAndReview = """
+        FROM jobs j
+        LEFT JOIN evaluation e ON e.job_id = j.job_id
+        LEFT JOIN review r ON r.job_id = j.job_id
         """;
 
-    private const string NoEvaluationDetailColumns =
-        "NULL AS Reasons, NULL AS MissingRequirements, NULL AS Model, NULL AS EvaluatedAt, NULL AS EvaluationError";
-
-    public async Task<PagedResponse<JobListItem>> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, int page, int pageSize, CancellationToken cancellationToken)
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
-        var tables = await GetTablesAsync(connection);
+        var where = WhereClause(filter);
 
-        if (!tables.Contains("jobs"))
-            return new PagedResponse<JobListItem>([], 0);
-
-        var hasEvaluation = tables.Contains("evaluation");
-        var evaluationColumns = hasEvaluation ? CompletedEvaluationColumns : NoEvaluationColumns;
-        var evaluationJoin = hasEvaluation ? EvaluationJoin : string.Empty;
-
-        // shortcut: review status is always 'new' until the API creates the review table (PUT /api/jobs/{id}/review).
         var sql = $"""
             SELECT j.job_id AS Id, j.title AS Title, j.company AS Company, j.location AS Location, j.title_type AS TitleType,
-                   {evaluationColumns},
-                   j.linkedin_match AS LinkedInMatch, 'new' AS ReviewStatus, j.fetched_at AS FetchedAt
-            FROM jobs j
-            {evaluationJoin}
+                   {EvaluationColumns},
+                   j.linkedin_match AS LinkedInMatch, {ReviewStatusExpression} AS ReviewStatus, j.fetched_at AS FetchedAt
+            {JobsWithEvaluationAndReview}
+            {where}
             ORDER BY j.fetched_at DESC, j.job_id DESC
             LIMIT @Limit OFFSET @Offset;
 
-            SELECT COUNT(*) FROM jobs;
+            SELECT COUNT(*)
+            {JobsWithEvaluationAndReview}
+            {where};
             """;
 
-        var parameters = new { Limit = pageSize, Offset = (long)(page - 1) * pageSize };
+        var parameters = new
+        {
+            filter.Title,
+            filter.Verdicts,
+            filter.TitleTypes,
+            filter.ReviewStatuses,
+            FetchedFrom = ToIsoDate(filter.FetchedFrom),
+            FetchedTo = ToIsoDate(filter.FetchedTo),
+            Limit = pageSize,
+            Offset = (long)(page - 1) * pageSize,
+        };
+
         await using var results = await connection.QueryMultipleAsync(new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
         var rows = await results.ReadAsync<JobListRow>();
         var totalCount = await results.ReadSingleAsync<int>();
@@ -68,31 +68,23 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
-        var tables = await GetTablesAsync(connection);
-
-        if (!tables.Contains("jobs"))
-            return null;
-
-        var hasEvaluation = tables.Contains("evaluation");
-        var evaluationColumns = hasEvaluation ? CompletedEvaluationColumns : NoEvaluationColumns;
-        var evaluationDetailColumns = hasEvaluation ? CompletedEvaluationDetailColumns : NoEvaluationDetailColumns;
-        var evaluationJoin = hasEvaluation ? EvaluationJoin : string.Empty;
-
-        // shortcut: review fields are 'new' and NULL until the API creates the review table (PUT /api/jobs/{id}/review).
-        var sql = $"""
+        const string DetailSql = $"""
             SELECT j.job_id AS Id, j.url AS Url, j.title AS Title, j.company AS Company, j.location AS Location,
                    j.workplace_type AS WorkplaceType, j.title_type AS TitleType, j.description AS Description,
                    j.employment_type AS EmploymentType, j.salary AS Salary, j.easy_apply AS EasyApply,
                    j.linkedin_match AS LinkedInMatch, j.search_name AS SearchName, j.fetched_at AS FetchedAt,
-                   {evaluationColumns},
-                   {evaluationDetailColumns},
-                   'new' AS ReviewStatus, NULL AS ReviewReason, NULL AS ReviewNote
-            FROM jobs j
-            {evaluationJoin}
+                   {EvaluationColumns},
+                   CASE WHEN e.status = 'completed' THEN e.reasons END AS Reasons,
+                   CASE WHEN e.status = 'completed' THEN e.missing_requirements END AS MissingRequirements,
+                   e.model AS Model,
+                   e.evaluated_at AS EvaluatedAt,
+                   CASE WHEN e.status = 'failed' THEN e.error END AS EvaluationError,
+                   {ReviewStatusExpression} AS ReviewStatus, r.reason AS ReviewReason, r.note AS ReviewNote, r.updated_at AS ReviewUpdatedAt
+            {JobsWithEvaluationAndReview}
             WHERE j.job_id = @Id
             """;
 
-        var row = await connection.QuerySingleOrDefaultAsync<JobDetailRow>(new CommandDefinition(sql, new { Id = id }, cancellationToken: cancellationToken));
+        var row = await connection.QuerySingleOrDefaultAsync<JobDetailRow>(new CommandDefinition(DetailSql, new { Id = id }, cancellationToken: cancellationToken));
 
         if (row is null)
             return null;
@@ -100,13 +92,57 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         return ToDetail(row);
     }
 
-    private static async Task<HashSet<string>> GetTablesAsync(DbConnection connection)
+    public async Task<bool> UpdateTitleTypeAsync(long id, string titleType, CancellationToken cancellationToken)
     {
-        var tables = await connection.QueryAsync<string>(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('jobs', 'evaluation')");
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
-        return [.. tables];
+        const string UpdateSql = "UPDATE jobs SET title_type = @TitleType WHERE job_id = @Id";
+        var updatedRows = await connection.ExecuteAsync(new CommandDefinition(UpdateSql, new { Id = id, TitleType = titleType }, cancellationToken: cancellationToken));
+
+        return updatedRows > 0;
     }
+
+    public async Task<IReadOnlyList<string>> GetTitleTypesAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+
+        const string TitleTypesSql = "SELECT MIN(title_type) FROM jobs GROUP BY title_type COLLATE NOCASE ORDER BY title_type COLLATE NOCASE";
+        var titleTypes = await connection.QueryAsync<string>(new CommandDefinition(TitleTypesSql, cancellationToken: cancellationToken));
+
+        return [.. titleTypes];
+    }
+
+    // Contains only fixed text; the filter values are passed as query parameters.
+    private static string WhereClause(JobsFilter filter)
+    {
+        var conditions = new List<string>();
+
+        if (filter.Title is not null)
+            conditions.Add("instr(lower(j.title), lower(@Title)) > 0");
+
+        if (filter.Verdicts.Count > 0)
+            conditions.Add($"COALESCE({VerdictExpression}, '{FilterChoices.NoVerdict}') IN @Verdicts");
+
+        if (filter.TitleTypes.Count > 0)
+            conditions.Add("j.title_type COLLATE NOCASE IN @TitleTypes");
+
+        if (filter.ReviewStatuses.Count > 0)
+            conditions.Add($"{ReviewStatusExpression} IN @ReviewStatuses");
+
+        // The first 10 characters of fetched_at are its UTC day.
+        if (filter.FetchedFrom is not null)
+            conditions.Add("substr(j.fetched_at, 1, 10) >= @FetchedFrom");
+
+        if (filter.FetchedTo is not null)
+            conditions.Add("substr(j.fetched_at, 1, 10) <= @FetchedTo");
+
+        if (conditions.Count == 0)
+            return string.Empty;
+
+        return $"WHERE {string.Join(" AND ", conditions)}";
+    }
+
+    private static string? ToIsoDate(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static JobDetail ToDetail(JobDetailRow row) => new(
         row.Id,
@@ -133,7 +169,8 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         row.EvaluationError,
         Enum.Parse<ReviewStatus>(row.ReviewStatus, ignoreCase: true),
         row.ReviewReason,
-        row.ReviewNote);
+        row.ReviewNote,
+        row.ReviewUpdatedAt is null ? null : ParseTimestamp(row.ReviewUpdatedAt));
 
     private static JobListItem ToItem(JobListRow row) => new(
         row.Id,
@@ -244,5 +281,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         public string? ReviewReason { get; init; }
 
         public string? ReviewNote { get; init; }
+
+        public string? ReviewUpdatedAt { get; init; }
     }
 }

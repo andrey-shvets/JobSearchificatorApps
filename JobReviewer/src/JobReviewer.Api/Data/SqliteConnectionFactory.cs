@@ -7,6 +7,10 @@ namespace JobReviewer.Api.Data;
 /// </summary>
 internal sealed class SqliteConnectionFactory(IConfiguration configuration)
 {
+    public string DatabasePath => new SqliteConnectionStringBuilder(configuration.GetConnectionString("Default")).DataSource;
+
+    public bool DatabaseFileExists() => File.Exists(DatabasePath);
+
     public async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         // ReadWrite, not the default ReadWriteCreate: creating the file belongs to the Collector.

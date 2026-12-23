@@ -17,6 +17,22 @@ public class HealthTests
     }
 
     [Test]
+    [Arguments("jobs")]
+    [Arguments("evaluation")]
+    [Arguments("review")]
+    public async Task Health_TableMissing_ReturnsServiceUnavailable(string table)
+    {
+        await using var apiFactory = ApiFactory.Create();
+        var healthClient = apiFactory.ClientFor<IHealthApi>();
+        var jobsSeeder = new JobsSeeder(apiFactory.DatabasePath);
+        jobsSeeder.DropTable(table);
+
+        var response = await healthClient.GetHealth();
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Test]
     public async Task Health_DatabaseFileMissing_ReturnsServiceUnavailable()
     {
         var missingDatabasePath = TestDatabase.NewPath();

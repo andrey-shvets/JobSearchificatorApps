@@ -12,13 +12,14 @@ public static class WebApplicationFactoryExtensions
     /// </summary>
     /// <typeparam name="TController">RestEase controller interface.</typeparam>
     /// <param name="client">Http client for service under test.</param>
-    /// <param name="jsonOptions">JSON options describing the service's wire format.</param>
+    /// <param name="jsonOptions">JSON options describing the service's wire format; <see cref="JsonSerializerOptions.Web"/> (ASP.NET Core's defaults) when omitted.</param>
     public static TController ClientFor<TController>(this HttpClient client, JsonSerializerOptions? jsonOptions = null) where TController : class
     {
+        var options = jsonOptions ?? JsonSerializerOptions.Web;
         var restClient = new RestClient(client)
         {
-            RequestBodySerializer = new TextJsonRequestBodySerializer(jsonOptions),
-            ResponseDeserializer = new TextJsonResponseDeserializer(jsonOptions),
+            RequestBodySerializer = new TextJsonRequestBodySerializer(options),
+            ResponseDeserializer = new TextJsonResponseDeserializer(options),
         };
 
         return restClient.For<TController>();

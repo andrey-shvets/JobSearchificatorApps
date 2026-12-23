@@ -5,12 +5,15 @@ namespace JobReviewer.Api.Features.Jobs;
 /// </summary>
 public enum Verdict
 {
-    /// <summary>The job fits.</summary>
-    Match,
+    /// <summary>All core requirements are covered.</summary>
+    Strong,
 
-    /// <summary>The job may fit.</summary>
-    Maybe,
+    /// <summary>A core requirement is only partly covered, or a non-core one is unmet.</summary>
+    Stretch,
 
-    /// <summary>The job does not fit.</summary>
-    No,
+    /// <summary>A core requirement or several required items are unmet.</summary>
+    Weak,
+
+    /// <summary>The job hits a hard stop of the candidate.</summary>
+    Skip,
 }

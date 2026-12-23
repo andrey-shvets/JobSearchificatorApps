@@ -1,4 +1,6 @@
 using JobReviewer.Api.Features.Jobs;
+using JobReviewer.Api.Features.Review;
+using JobReviewer.Api.Features.TitleType;
 using RestEase;
 
 namespace JobReviewer.Api.Tests.Features.Jobs;
@@ -6,8 +8,34 @@ namespace JobReviewer.Api.Tests.Features.Jobs;
 public interface IJobsApi
 {
     [Get("api/jobs")]
-    Task<PagedResponse<JobListItem>> GetJobs([Query] int? page = null, [Query] int? pageSize = null);
+    Task<PagedResponse<JobListItem>> GetJobs(
+        [Query] int? page = null,
+        [Query] int? pageSize = null,
+        [Query] string? title = null,
+        [Query] IEnumerable<string>? verdict = null,
+        [Query] IEnumerable<string>? titleType = null,
+        [Query] IEnumerable<string>? reviewStatus = null,
+        [Query] string? fetchedFrom = null,
+        [Query] string? fetchedTo = null);
 
     [Get("api/jobs/{id}")]
     Task<JobDetail> GetJob([Path] long id);
+
+    [Put("api/jobs/{id}/title-type")]
+    Task<HttpResponseMessage> UpdateTitleType([Path] long id, [Body] UpdateTitleTypeRequest request);
+
+    /// <summary>
+    /// Sends a raw body, for requests the typed <see cref="UpdateTitleTypeRequest"/> cannot express.
+    /// </summary>
+    [Put("api/jobs/{id}/title-type")]
+    Task<HttpResponseMessage> UpdateTitleType([Path] long id, [Body] HttpContent body);
+
+    [Put("api/jobs/{id}/review")]
+    Task<HttpResponseMessage> UpdateReview([Path] long id, [Body] UpdateReviewRequest request);
+
+    /// <summary>
+    /// Sends a raw body, for requests the typed <see cref="UpdateReviewRequest"/> cannot express.
+    /// </summary>
+    [Put("api/jobs/{id}/review")]
+    Task<HttpResponseMessage> UpdateReview([Path] long id, [Body] HttpContent body);
 }

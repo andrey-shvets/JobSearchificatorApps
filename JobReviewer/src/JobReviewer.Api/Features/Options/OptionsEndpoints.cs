@@ -1,16 +1,12 @@
-using System.Text.Json;
-using JobReviewer.Api.Features.Jobs;
+using JobReviewer.Api.Data;
 using JobReviewer.Api.Features.Review;
+using JobReviewer.Api.Features.TitleType;
 using Microsoft.Extensions.Options;
 
 namespace JobReviewer.Api.Features.Options;
 
 internal static class OptionsEndpoints
 {
-    private static IReadOnlyList<string> ReviewStatuses { get; } = NamesOf<ReviewStatus>();
-
-    private static IReadOnlyList<string> Verdicts { get; } = NamesOf<Verdict>();
-
     public static IEndpointRouteBuilder MapOptionsEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/options", GetOptions);
@@ -18,10 +14,22 @@ internal static class OptionsEndpoints
         return app;
     }
 
-    private static OptionsResponse GetOptions(IOptions<ReviewOptions> reviewOptions) =>
-        new(ReviewStatuses, Verdicts, reviewOptions.Value.SkipReasons);
+    private static async Task<OptionsResponse> GetOptions(
+        IOptions<ReviewOptions> reviewOptions,
+        IOptions<TitleTypeOptions> titleTypeOptions,
+        IJobsRepository jobsRepository,
+        CancellationToken cancellationToken)
+    {
+        var titleTypeChoices = titleTypeOptions.Value.Choices;
+        var storedTitleTypes = await jobsRepository.GetTitleTypesAsync(cancellationToken);
+        var configuredTitleTypes = titleTypeChoices.Intersect(storedTitleTypes, StringComparer.OrdinalIgnoreCase);
+        var otherTitleTypes = storedTitleTypes.Except(titleTypeChoices, StringComparer.OrdinalIgnoreCase);
 
-    // Enum.GetNames returns names ordered by value, which is the declared order for these enums.
-    private static string[] NamesOf<TEnum>()
-        where TEnum : struct, Enum => [.. Enum.GetNames<TEnum>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+        return new OptionsResponse(
+            FilterChoices.ReviewStatuses,
+            FilterChoices.Verdicts,
+            reviewOptions.Value.SkipReasons,
+            titleTypeChoices,
+            [.. configuredTitleTypes, .. otherTitleTypes]);
+    }
 }

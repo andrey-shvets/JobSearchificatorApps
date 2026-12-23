@@ -2,6 +2,46 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../kickoff-prompt.md`, earlier ones in `../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 3 (2026-12-21 – 2026-12-23): JobReviewer API
+
+**Goal:** agree on the structure of `JobReviewer.Api` and its tests; health check with integration test; then the API endpoints test-first.
+
+**Decisions**
+- Layout: one API project, endpoints grouped in `Features/<Feature>/` (Health, Jobs, Options, TitleType, Review); all data access in `Data/` (repository interfaces, Dapper implementations, connection factory, schema). Tests mirror `Features/`; no repository tests.
+- Data access with Dapper; EF Core judged overkill. `design.md` no longer treats "no shared code" as a rule: later the apps are expected to use one shared database component (likely in `Core/`).
+- Tests run the API in memory (`WebApplicationFactory`) against SQLite files in `bin/.../TestDatabases`, cleared once per test session. `ApiFactory` (fluent, `Create()`) creates the database and seeds it: `WithDatabase`, `WithNewDatabase`, `WithJobs`, `WithEvaluations`, `WithConfiguration`, `WithTimeProvider`. A class fixture only when every test of the class can share one service instance.
+- Seeding of tables owned by other apps goes through `JobsSeeder` (test project) with schema copies `jobs.sql` / `evaluation.sql`; it stands in for the future shared repository.
+- RestEase clients use System.Text.Json (Core `ClientFor<T>(jsonOptions)`, default `JsonSerializerOptions.Web`). Tests use `ApiJson.Options`: camelCase string enums, numbers rejected. The API also rejects enum numbers (`allowIntegerValues: false`).
+- Tests use the API's own request/response types. No concrete values in test names.
+- Connection string `ConnectionStrings:Default` (default `Data Source=JobSearch.db`). Connections open with `Mode=ReadWrite`: the API never creates the file. The service starts without the file; database endpoints return 503.
+- `/health`: 200 when the database file exists, 503 otherwise.
+- `/api/options`: single source of the value lists for the frontend. Now: `reviewStatuses`, `verdicts` (enum declaration order), `skipReasons` (`Review:SkipReasons`, no default), `titleTypeChoices` (`TitleTypes`, default `Software Developer, SDET, QA, Other`). Configured lists are cleaned: blank dropped, trimmed, case-insensitive duplicates dropped. Lists read from data (`titleTypes` present in `jobs`, search names) come with the filters.
+- `GET /api/jobs`: fields `id, title, company, location, titleType, verdict, evaluationScore, evaluationStatus, linkedInMatch, reviewStatus, fetchedAt`; sorted `fetched_at DESC, job_id DESC`; offset paging `page` (default 1) / `pageSize` (default 50, max 200), response `{ items, totalCount }`; invalid paging → 400; page past the end → empty items.
+- `GET /api/jobs/{id}`: flat `JobDetail` with all `jobs` columns, evaluation fields (verdict, score, reasons, missing requirements only for `completed`; model, evaluated-at for both; error only for `failed`), review fields including `reviewUpdatedAt`. Unknown job or no `jobs` table → 404.
+- `PUT /api/jobs/{id}/title-type`: value must be in `TitleTypes` (trimmed, case-insensitive, stored in configured spelling); 204 / 400 / 404.
+- `PUT /api/jobs/{id}/review`: `status` required; `reason` required for `skipped`, rejected otherwise, must be a configured skip reason; `note` optional, trimmed, blank → null; `status = new` keeps a row and its note; upsert; `updated_at` from `TimeProvider`. 204 / 400 / 404; 503 when the `review` table is missing.
+- `review` table is created by the API at startup when the database file exists (embedded `Data/Schema/review.sql`); missing file → warning, restart needed.
+- Partial databases: reads check `sqlite_master`; missing `jobs` → empty list / 404, missing `evaluation` → null evaluation fields, missing `review` → status `new`.
+- Schema recorded in `design.md`: `linkedin_match` (nullable `TEXT`, LinkedIn's match label, open set), `evaluation_score` (`INTEGER` 0–10, renamed from `score`), `verdict` / `review.status` / `evaluation.status` (lowercase `TEXT`), `reasons` / `missing_requirements` (`TEXT`, JSON array), `job_id INTEGER PRIMARY KEY`, `fetched_at` ISO 8601 UTC text, title type values and display order.
+- `global.json` opts in to Microsoft.Testing.Platform: `dotnet test --project <test project>` works.
+
+**Changes**
+- `JobReviewer.Api`: health, options, jobs list and detail, title-type and review endpoints; `Data/` with connection factory, repositories, schema helper, startup table creation, 503 exception handler.
+- `JobReviewer.Api.Tests`: infrastructure (`ApiFactory`, `ApiFixture<T>`, `TestDatabase`, `JobsSeeder`, row records, `ApiJson`, session hooks) and tests per feature.
+- Core: System.Text.Json RestEase serializers; `ClientFor` uses them by default.
+- `JobSearchificatorApps/CLAUDE.md`: C# style rules and API test conventions.
+
+**Verified:** `JobReviewer.Api.Tests` 75/75 pass; Core tests 25/25 pass; both builds 0 warnings.
+
+**Open**
+- Review endpoint work (and the review fixes) is not committed; last commit adds the title-type endpoint.
+- A JSON body of literal `null` for the PUT endpoints is not tested (400 from binding or 500 from the endpoint is unverified).
+- Formats of other timestamp columns (`evaluated_at`, `visited_at`, `runs.*`) are not decided; the API reads `evaluated_at` and `review.updated_at` as ISO 8601 UTC.
+- Full `.slnx` build still fails with NU1012 in `JobReviewer.UI.esproj`.
+- `Directory.Build.Props` → `Directory.Build.props` rename still not recorded in git.
+
+**Next iteration (4):** filters for `GET /api/jobs`, with the data-based option lists they need. Later: mutation testing (Stryker.NET), coverage review.
+
 ## Iteration 2 (2026-12-21): Core test framework cleanup
 
 **Goal:** clean up `Core/` (copied from another solution): remove references to absent projects, share build configuration with the rest of the solution, clean up the README, add `Core/CLAUDE.md`. `Core` will host the in-memory integration tests of the solution's ASP.NET Core APIs.

@@ -4,7 +4,7 @@ using ServicesTestFramework.WebAppTools.Extensions;
 namespace JobReviewer.Api.Tests.Infrastructure;
 
 /// <summary>
-/// The API running in memory on a SQLite database file. By default a new database is created at a new path in
+/// The API running in memory on a SQLite database file. By default a new database with all tables is created at a new path in
 /// <see cref="TestDatabase.Folder"/>; configure the database before the first call to <see cref="Factory"/> or <see cref="ClientFor{TClient}"/>.
 /// </summary>
 public sealed class ApiFactory : IAsyncDisposable
@@ -21,9 +21,9 @@ public sealed class ApiFactory : IAsyncDisposable
 
     private WebApplicationBuilder<Program> Builder { get; } = new();
 
-    private List<JobRow>? Jobs { get; set; }
+    private List<JobRow> Jobs { get; } = [];
 
-    private List<EvaluationRow>? Evaluations { get; set; }
+    private List<EvaluationRow> Evaluations { get; } = [];
 
     public static ApiFactory Create() => new();
 
@@ -60,21 +60,31 @@ public sealed class ApiFactory : IAsyncDisposable
     }
 
     /// <summary>
-    /// Creates the <c>jobs</c> table and inserts <paramref name="jobs"/>; with no arguments the table stays empty.
+    /// Inserts <paramref name="jobs"/> into the new database.
     /// </summary>
     public ApiFactory WithJobs(params JobRow[] jobs)
     {
-        Jobs = [.. Jobs ?? [], .. jobs];
+        Jobs.AddRange(jobs);
 
         return this;
     }
 
     /// <summary>
-    /// Creates the <c>evaluation</c> table and inserts <paramref name="evaluations"/>; with no arguments the table stays empty.
+    /// Inserts <paramref name="evaluations"/> into the new database.
     /// </summary>
     public ApiFactory WithEvaluations(params EvaluationRow[] evaluations)
     {
-        Evaluations = [.. Evaluations ?? [], .. evaluations];
+        Evaluations.AddRange(evaluations);
+
+        return this;
+    }
+
+    /// <summary>
+    /// Replaces the API's clock, e.g. with a <c>FakeTimeProvider</c> for a fixed current time.
+    /// </summary>
+    public ApiFactory WithTimeProvider(TimeProvider timeProvider)
+    {
+        Builder.Swap(timeProvider);
 
         return this;
     }
@@ -87,29 +97,22 @@ public sealed class ApiFactory : IAsyncDisposable
     private WebApplicationFactory<Program> Build()
     {
         if (CreatesDatabase)
-            TestDatabase.Create(DatabasePath);
-
-        Seed();
+            CreateDatabase();
 
         return Builder
             .AddConfiguration("ConnectionStrings:Default", TestDatabase.ConnectionString(DatabasePath))
             .Build();
     }
 
-    private void Seed()
+    // The review table is created by the API at startup.
+    private void CreateDatabase()
     {
+        TestDatabase.Create(DatabasePath);
+
         var seeder = new JobsSeeder(DatabasePath);
-
-        if (Jobs is not null)
-        {
-            seeder.CreateJobsTable();
-            seeder.InsertJobs(Jobs);
-        }
-
-        if (Evaluations is not null)
-        {
-            seeder.CreateEvaluationTable();
-            seeder.InsertEvaluations(Evaluations);
-        }
+        seeder.CreateJobsTable();
+        seeder.InsertJobs(Jobs);
+        seeder.CreateEvaluationTable();
+        seeder.InsertEvaluations(Evaluations);
     }
 }

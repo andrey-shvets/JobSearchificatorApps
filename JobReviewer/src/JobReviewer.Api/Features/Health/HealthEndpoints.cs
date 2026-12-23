@@ -6,7 +6,7 @@ internal static class HealthEndpoints
 {
     public static IServiceCollection AddHealthFeature(this IServiceCollection services)
     {
-        services.AddHealthChecks().AddCheck<DatabaseFileHealthCheck>("database");
+        services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
     }

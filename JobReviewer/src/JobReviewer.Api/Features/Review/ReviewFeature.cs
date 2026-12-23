@@ -1,3 +1,5 @@
+using JobReviewer.Api.Features.Options;
+
 namespace JobReviewer.Api.Features.Review;
 
 internal static class ReviewFeature
@@ -6,18 +8,8 @@ internal static class ReviewFeature
     {
         services.AddOptions<ReviewOptions>()
             .BindConfiguration(ReviewOptions.SectionKey)
-            .PostConfigure(options => options.SkipReasons = CleanSkipReasons(options.SkipReasons));
+            .PostConfigure(options => options.SkipReasons = ChoiceList.Clean(options.SkipReasons));
 
         return services;
-    }
-
-    private static string[] CleanSkipReasons(IEnumerable<string> skipReasons)
-    {
-        var cleanedSkipReasons = skipReasons
-            .Where(reason => !string.IsNullOrWhiteSpace(reason))
-            .Select(reason => reason.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase);
-
-        return [.. cleanedSkipReasons];
     }
 }

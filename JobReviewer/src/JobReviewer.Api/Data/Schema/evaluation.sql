@@ -1,5 +1,5 @@
--- Copy of the Evaluator's evaluation table (design.md, "Evaluator").
-CREATE TABLE evaluation (
+-- Owned by the Evaluator (design.md, "Evaluator"); created here at startup when missing.
+CREATE TABLE IF NOT EXISTS evaluation (
     job_id               INTEGER PRIMARY KEY REFERENCES jobs (job_id),
     evaluation_score     INTEGER NULL,
     verdict              TEXT    NULL,

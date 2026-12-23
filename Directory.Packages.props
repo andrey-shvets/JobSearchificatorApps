@@ -16,6 +16,7 @@
 		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.*" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.*" />
+		<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.*" />
 	</ItemGroup>
 
 	<ItemGroup Label="Transitive pins">

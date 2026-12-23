@@ -30,6 +30,7 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="ReviewStatus">Review status; <see cref="Review.ReviewStatus.New"/> when the job has no review.</param>
 /// <param name="ReviewReason">Skip reason of the review.</param>
 /// <param name="ReviewNote">Free-text note of the review.</param>
+/// <param name="ReviewUpdatedAt">When the review was last saved; <see langword="null"/> when the job has no review.</param>
 public sealed record JobDetail(
     long Id,
     string Url,
@@ -55,4 +56,5 @@ public sealed record JobDetail(
     string? EvaluationError,
     ReviewStatus ReviewStatus,
     string? ReviewReason,
-    string? ReviewNote);
+    string? ReviewNote,
+    DateTimeOffset? ReviewUpdatedAt);

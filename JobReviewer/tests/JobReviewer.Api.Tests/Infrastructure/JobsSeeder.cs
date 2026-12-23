@@ -17,6 +17,8 @@ public sealed class JobsSeeder(string databasePath)
 
     public void CreateEvaluationTable() => Execute(File.ReadAllText(Path.Combine(SchemaFolder, "evaluation.sql")));
 
+    public void DropTable(string table) => Execute($"DROP TABLE {table}");
+
     public void InsertJobs(IEnumerable<JobRow> jobs)
     {
         const string InsertSql = """

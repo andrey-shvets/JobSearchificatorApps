@@ -5,4 +5,8 @@
 		<PackageReference Include="Microsoft.Data.Sqlite" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Include="Data\Schema\*.sql" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
+
 </Project>

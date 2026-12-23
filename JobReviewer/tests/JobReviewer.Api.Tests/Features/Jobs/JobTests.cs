@@ -2,6 +2,7 @@ using System.Net;
 using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Infrastructure;
+using Microsoft.Extensions.Time.Testing;
 using RestEase;
 
 namespace JobReviewer.Api.Tests.Features.Jobs;
@@ -23,18 +24,6 @@ public class JobTests
 
         var exception = await getJob.Should().ThrowAsync<ApiException>();
         exception.Which.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-    }
-
-    [Test]
-    public async Task GetJob_NoJobsTable_ReturnsNotFound()
-    {
-        await using var apiFactory = ApiFactory.Create();
-        var jobsClient = apiFactory.ClientFor<IJobsApi>();
-
-        var getJob = () => jobsClient.GetJob(JobId);
-
-        var exception = await getJob.Should().ThrowAsync<ApiException>();
-        exception.Which.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Test]
@@ -92,17 +81,6 @@ public class JobTests
     }
 
     [Test]
-    public async Task GetJob_NoEvaluationTable_ReturnsNullEvaluationFields()
-    {
-        await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(JobId));
-        var jobsClient = apiFactory.ClientFor<IJobsApi>();
-
-        var job = await jobsClient.GetJob(JobId);
-
-        ShouldHaveNoEvaluation(job);
-    }
-
-    [Test]
     public async Task GetJob_NoEvaluation_ReturnsNullEvaluationFields()
     {
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(JobId)).WithEvaluations();
@@ -118,7 +96,7 @@ public class JobTests
     {
         var completedEvaluation = new EvaluationRow(JobId)
         {
-            Verdict = "maybe",
+            Verdict = "stretch",
             EvaluationScore = 6,
             Status = "completed",
             Reasons = ["Strong test automation match", "Fintech domain"],
@@ -132,7 +110,7 @@ public class JobTests
 
         var job = await jobsClient.GetJob(JobId);
 
-        job.Verdict.Should().Be(Verdict.Maybe);
+        job.Verdict.Should().Be(Verdict.Stretch);
         job.EvaluationScore.Should().Be(completedEvaluation.EvaluationScore);
         job.EvaluationStatus.Should().Be(EvaluationStatus.Completed);
         job.Reasons.Should().Equal(completedEvaluation.Reasons);
@@ -160,7 +138,7 @@ public class JobTests
     {
         var failedEvaluationWithOldResult = new EvaluationRow(JobId)
         {
-            Verdict = "match",
+            Verdict = "strong",
             EvaluationScore = 9,
             Status = "failed",
             Reasons = ["Old reason"],
@@ -186,16 +164,44 @@ public class JobTests
     }
 
     [Test]
-    public async Task GetJob_NoReviewTable_ReturnsReviewStatusNewAndNullReviewFields()
+    public async Task GetJob_NoReview_ReturnsReviewStatusNewAndNullReviewFields()
     {
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(JobId));
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var job = await jobsClient.GetJob(JobId);
 
+        ShouldHaveNoReview(job);
+    }
+
+    [Test]
+    public async Task GetJob_ReviewedJob_ReturnsReviewFields()
+    {
+        const string SkipReason = "Salary too low";
+        var reviewTime = new DateTimeOffset(2026, 12, 22, 10, 15, 0, TimeSpan.Zero);
+        var fixedClock = new FakeTimeProvider(reviewTime);
+        var skippedReview = new UpdateReviewRequest(ReviewStatus.Skipped, SkipReason, "Below the market rate");
+        await using var apiFactory = ApiFactory.Create()
+            .WithConfiguration("Review:SkipReasons:0", SkipReason)
+            .WithTimeProvider(fixedClock)
+            .WithJobs(new JobRow(JobId));
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+        await jobsClient.UpdateReview(JobId, skippedReview);
+
+        var job = await jobsClient.GetJob(JobId);
+
+        job.ReviewStatus.Should().Be(ReviewStatus.Skipped);
+        job.ReviewReason.Should().Be(skippedReview.Reason);
+        job.ReviewNote.Should().Be(skippedReview.Note);
+        job.ReviewUpdatedAt.Should().Be(reviewTime);
+    }
+
+    private static void ShouldHaveNoReview(JobDetail job)
+    {
         job.ReviewStatus.Should().Be(ReviewStatus.New);
         job.ReviewReason.Should().BeNull();
         job.ReviewNote.Should().BeNull();
+        job.ReviewUpdatedAt.Should().BeNull();
     }
 
     private static void ShouldHaveNoEvaluation(JobDetail job)

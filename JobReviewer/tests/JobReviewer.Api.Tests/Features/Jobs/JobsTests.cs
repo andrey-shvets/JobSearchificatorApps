@@ -24,18 +24,6 @@ public class JobsTests
     }
 
     [Test]
-    public async Task GetJobs_NoJobsTable_ReturnsEmptyItemsAndZeroTotalCount()
-    {
-        await using var apiFactory = ApiFactory.Create();
-        var jobsClient = apiFactory.ClientFor<IJobsApi>();
-
-        var jobs = await jobsClient.GetJobs();
-
-        jobs.Items.Should().BeEmpty();
-        jobs.TotalCount.Should().Be(0);
-    }
-
-    [Test]
     public async Task GetJobs_NoJobs_ReturnsEmptyItemsAndZeroTotalCount()
     {
         await using var apiFactory = ApiFactory.Create().WithJobs();
@@ -48,21 +36,7 @@ public class JobsTests
     }
 
     [Test]
-    public async Task GetJobs_NoEvaluationTable_ReturnsNullEvaluationFields()
-    {
-        await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1));
-        var jobsClient = apiFactory.ClientFor<IJobsApi>();
-
-        var jobs = await jobsClient.GetJobs();
-
-        var job = jobs.Items.Should().ContainSingle().Subject;
-        job.Verdict.Should().BeNull();
-        job.EvaluationScore.Should().BeNull();
-        job.EvaluationStatus.Should().BeNull();
-    }
-
-    [Test]
-    public async Task GetJobs_NoReviewTable_ReturnsReviewStatusNew()
+    public async Task GetJobs_NoReview_ReturnsReviewStatusNew()
     {
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1));
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
@@ -70,6 +44,18 @@ public class JobsTests
         var jobs = await jobsClient.GetJobs();
 
         jobs.Items.Should().ContainSingle().Which.ReviewStatus.Should().Be(ReviewStatus.New);
+    }
+
+    [Test]
+    public async Task GetJobs_ReviewedJob_ReturnsReviewStatus()
+    {
+        await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1));
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+        await jobsClient.UpdateReview(1, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
+
+        var jobs = await jobsClient.GetJobs();
+
+        jobs.Items.Should().ContainSingle().Which.ReviewStatus.Should().Be(ReviewStatus.Applied);
     }
 
     [Test]
@@ -117,14 +103,14 @@ public class JobsTests
     [Test]
     public async Task GetJobs_CompletedEvaluation_ReturnsVerdictScoreAndStatus()
     {
-        var completedEvaluation = new EvaluationRow(1) { Verdict = "maybe", EvaluationScore = 6, Status = "completed" };
+        var completedEvaluation = new EvaluationRow(1) { Verdict = "stretch", EvaluationScore = 6, Status = "completed" };
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1)).WithEvaluations(completedEvaluation);
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs();
 
         var job = jobs.Items.Should().ContainSingle().Subject;
-        job.Verdict.Should().Be(Verdict.Maybe);
+        job.Verdict.Should().Be(Verdict.Stretch);
         job.EvaluationScore.Should().Be(completedEvaluation.EvaluationScore);
         job.EvaluationStatus.Should().Be(EvaluationStatus.Completed);
     }
@@ -132,7 +118,7 @@ public class JobsTests
     [Test]
     public async Task GetJobs_FailedEvaluation_ReturnsStatusWithoutVerdictAndScore()
     {
-        var failedEvaluationWithOldResult = new EvaluationRow(1) { Verdict = "match", EvaluationScore = 9, Status = "failed", Error = "Schema mismatch" };
+        var failedEvaluationWithOldResult = new EvaluationRow(1) { Verdict = "strong", EvaluationScore = 9, Status = "failed", Error = "Schema mismatch" };
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1)).WithEvaluations(failedEvaluationWithOldResult);
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
