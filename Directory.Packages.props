@@ -34,6 +34,7 @@
 		<PackageVersion Include="AwesomeAssertions" Version="*" />
 		<PackageVersion Include="NSubstitute" Version="*" />
 		<PackageVersion Include="TUnit" Version="*" />
+		<PackageVersion Include="TUnit.Playwright" Version="*" />
 	</ItemGroup>
 
 	<ItemGroup Label="Analyzers">

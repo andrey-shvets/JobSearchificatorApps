@@ -1,0 +1,118 @@
+<mat-toolbar class="header">
+  <h1>Job Reviewer</h1>
+  @if (jobs.hasValue()) {
+    <span class="count"
+      >Showing {{ jobs.value().items.length }} of {{ jobs.value().totalCount }}</span
+    >
+  }
+</mat-toolbar>
+
+<main>
+  <section class="list" aria-label="Jobs">
+    @if (jobs.isLoading()) {
+      <p class="message">Loading jobs…</p>
+    } @else if (jobs.error()) {
+      <p class="message">Could not load jobs.</p>
+    } @else if (jobs.hasValue()) {
+      @for (item of jobs.value().items; track item.id) {
+        <button
+          type="button"
+          class="card"
+          [class.selected]="item.id === selectedId()"
+          [attr.aria-pressed]="item.id === selectedId()"
+          (click)="selectedId.set(item.id)"
+        >
+          <span class="title">{{ item.title }}</span>
+          <span>{{ item.company }} · {{ item.location }}</span>
+          <span class="tags">
+            <span class="tag" [class]="item.verdict">{{ evaluationLabel(item) }}</span>
+            <span class="tag">{{ item.titleType }}</span>
+            <span class="tag">{{ item.reviewStatus }}</span>
+            @if (item.linkedInMatch) {
+              <span class="tag">LinkedIn: {{ item.linkedInMatch }}</span>
+            }
+          </span>
+          <span class="secondary">{{ item.fetchedAt | date: 'd MMM y' }}</span>
+        </button>
+      } @empty {
+        <p class="message">No jobs.</p>
+      }
+    }
+  </section>
+
+  <section class="detail" aria-label="Job details">
+    @if (job.isLoading()) {
+      <p class="message">Loading job…</p>
+    } @else if (job.error()) {
+      <p class="message">Could not load the job.</p>
+    } @else if (job.hasValue()) {
+      @let detail = job.value();
+      <h2>{{ detail.title }}</h2>
+      <p>{{ detail.company }} · {{ detail.location }} · {{ detail.workplaceType }}</p>
+      <p class="tags">
+        <span class="tag" [class]="detail.verdict">{{ evaluationLabel(detail) }}</span>
+        <span class="tag">{{ detail.titleType }}</span>
+        <span class="tag">{{ detail.reviewStatus }}</span>
+        @if (detail.linkedInMatch) {
+          <span class="tag">LinkedIn: {{ detail.linkedInMatch }}</span>
+        }
+        @if (detail.employmentType) {
+          <span class="tag">{{ detail.employmentType }}</span>
+        }
+        @if (detail.salary) {
+          <span class="tag">{{ detail.salary }}</span>
+        }
+        @if (detail.easyApply) {
+          <span class="tag">Easy Apply</span>
+        }
+      </p>
+      <p class="secondary">
+        Fetched {{ detail.fetchedAt | date: 'd MMM y, HH:mm' }} by search “{{ detail.searchName }}”
+      </p>
+      <a matButton="filled" [href]="detail.url" target="_blank" rel="noopener noreferrer">
+        Open on LinkedIn
+      </a>
+
+      @if (detail.reviewReason || detail.reviewNote) {
+        <h3>Review</h3>
+        @if (detail.reviewReason) {
+          <p>Reason: {{ detail.reviewReason }}</p>
+        }
+        @if (detail.reviewNote) {
+          <p class="text">{{ detail.reviewNote }}</p>
+        }
+      }
+
+      @if (detail.evaluationStatus) {
+        <h3>Evaluation</h3>
+        @if (detail.evaluationError) {
+          <p>{{ detail.evaluationError }}</p>
+        }
+        @if (detail.reasons?.length) {
+          <h4>Reasons</h4>
+          <ul>
+            @for (reason of detail.reasons; track $index) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        }
+        @if (detail.missingRequirements?.length) {
+          <h4>Missing requirements</h4>
+          <ul>
+            @for (requirement of detail.missingRequirements; track $index) {
+              <li>{{ requirement }}</li>
+            }
+          </ul>
+        }
+        <p class="secondary">
+          {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
+        </p>
+      }
+
+      <h3>Description</h3>
+      <p class="text">{{ detail.description }}</p>
+    } @else {
+      <p class="message">Select a job to see its details.</p>
+    }
+  </section>
+</main>

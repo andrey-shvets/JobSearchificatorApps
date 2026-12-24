@@ -20,6 +20,7 @@
   </Folder>
   <Folder Name="/JobReviewer/tests/">
     <Project Path="JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj" Id="3ea839d8-df87-4053-b4ff-ca7834f330a5" />
+    <Project Path="JobReviewer/tests/JobReviewer.UI.Tests/JobReviewer.UI.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />

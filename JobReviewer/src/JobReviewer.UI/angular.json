@@ -61,11 +61,16 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 63181
+            "port": 63181,
+            "proxyConfig": "proxy.conf.json"
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageExclude": ["src/app/testing/**"],
+            "coverageReporters": ["text-summary", "html"]
+          }
         }
       }
     }

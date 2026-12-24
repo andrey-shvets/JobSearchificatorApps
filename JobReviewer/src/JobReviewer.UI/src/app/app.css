@@ -1,0 +1,132 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  flex: none;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.header h1 {
+  font: var(--mat-sys-title-large);
+}
+
+.count {
+  font: var(--mat-sys-body-medium);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.list,
+.detail {
+  overflow-y: auto;
+}
+
+.list {
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--mat-sys-surface-container);
+}
+
+.card.selected {
+  background: var(--mat-sys-surface-container);
+  box-shadow: inset 4px 0 var(--mat-sys-primary);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
+
+.title {
+  font: var(--mat-sys-title-medium);
+}
+
+.secondary {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+  font: var(--mat-sys-label-medium);
+}
+
+.tag.strong {
+  background: #1b5e20;
+}
+
+.tag.stretch {
+  background: #665200;
+}
+
+.tag.weak {
+  background: #7a3e00;
+}
+
+.tag.skip {
+  background: #8c1d18;
+}
+
+.detail {
+  padding: 24px 32px;
+}
+
+.detail h2 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.detail h3 {
+  margin: 24px 0 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.detail h4 {
+  margin: 12px 0 4px;
+  font: var(--mat-sys-title-small);
+}
+
+.text {
+  max-width: 80ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -2,6 +2,39 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../kickoff-prompt.md`, earlier ones in `../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 4 (2026-12-23 – 2026-12-24): job list filters
+
+**Goal:** filters for `GET /api/jobs` and the data-based lists in `/api/options` they need, test-first.
+
+**Decisions**
+- Verdict values are `strong`, `stretch`, `weak`, `skip` (were `match`, `maybe`, `no`), best first; `skip` = hard stop. A missing verdict is null in the database and in responses.
+- Filter parameters: `title`, `verdict`, `titleType`, `reviewStatus`, `fetchedFrom`, `fetchedTo`. `verdict`, `titleType` and `reviewStatus` are repeatable: OR within a filter, AND between filters. An omitted or blank filter does not restrict the list. `totalCount` counts the filtered jobs.
+- `title`: one value, contained anywhere in the job title; `%` and `_` are ordinary characters.
+- `verdict=none` (filter only, never stored) returns jobs without a verdict, whatever the reason.
+- `fetchedFrom` / `fetchedTo`: inclusive UTC days, `yyyy-MM-dd`. The API stores and returns UTC; the UI displays local time. A mismatch near midnight is accepted.
+- Letter case is ignored in all filters (A–Z only, SQLite `NOCASE` / `lower`).
+- Unknown verdict or review status, malformed date, `fetchedFrom` later than `fetchedTo` → 400 naming the parameter. A title type not in the data → empty list.
+- `/api/options`: `verdicts` renamed to `verdictFilters` (verdicts, then `none`); `titleTypes` added (types present in `jobs`, configured ones first in configured order, then alphabetically; case duplicates once). 503 when the database file is missing.
+- A missing table is an error, not a normal state (replaces the "partial databases" rule of iteration 3). The API creates missing `jobs`, `evaluation` and `review` tables at startup; `/health` returns 503 when one is missing; endpoints do not check for tables. The owning apps must create theirs with `IF NOT EXISTS` and the same schema.
+- All timestamp columns: ISO 8601 UTC text with seconds (`design.md`, "System overview"). `runs.ended_at` is null until the run ends.
+- Filter by the search that found the job (`search_name`) moved to the backlog (`design.md`, "Deferred").
+- Rejected jobs and runs (endpoints and UI) moved to the backlog until the Collector is implemented (`design.md`, "Deferred").
+- Tests: one class per filter in `Features/Jobs/Filters/`; one test covers several cases; combined filters are tested separately.
+
+**Changes**
+- API: `JobsQuery` (parsing, validation), `JobsFilter`, `FilterChoices`; `JobsRepository` filters and title type list; `DatabaseHealthCheck` replaces `DatabaseFileHealthCheck`; `ReviewUpdateResult` removed.
+- `jobs.sql` and `evaluation.sql` moved from the test project to the API's `Data/Schema`; the tests link them.
+- `Directory.Build.props`: analyzer packages apply only to `.csproj` projects; this fixes the NU1012 error of the `.slnx` build.
+- Tests: filter classes, `DatabaseInitializationTests`, options and health tests, `null` JSON body tests for both PUT endpoints (400, no API change needed). Tests of the old missing-table behavior removed. A database created by `ApiFactory` always has all tables.
+
+**Verified:** `JobReviewer.Api.Tests` 120/120 pass; Core tests 25/25 pass; full `.slnx` build 0 errors, 0 warnings.
+
+**Open**
+- `runs.status` has no value for a run in progress.
+- `Directory.Build.Props` → `Directory.Build.props` rename still not recorded in git.
+
+**Next iteration (5):** the simplest possible UI with a job board look; flows and tests are discussed after it. Later: mutation testing (Stryker.NET), coverage review.
+
 ## Iteration 3 (2026-12-21 – 2026-12-23): JobReviewer API
 
 **Goal:** agree on the structure of `JobReviewer.Api` and its tests; health check with integration test; then the API endpoints test-first.
