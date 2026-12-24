@@ -16,20 +16,28 @@ public class CombinedFiltersTests
         var otherReviewStatusJob = matchingJob with { JobId = 4 };
         var otherDateJob = matchingJob with { JobId = 5, FetchedAt = FetchDate.AddDays(1) };
         var otherTitleJob = matchingJob with { JobId = 6, Title = "QA Engineer" };
+        var otherWorkplaceTypeJob = matchingJob with { JobId = 7, WorkplaceType = "On-site" };
         await using var apiFactory = ApiFactory.Create()
-            .WithJobs(matchingJob, otherVerdictJob, otherTitleTypeJob, otherReviewStatusJob, otherDateJob, otherTitleJob)
+            .WithJobs(matchingJob, otherVerdictJob, otherTitleTypeJob, otherReviewStatusJob, otherDateJob, otherTitleJob, otherWorkplaceTypeJob)
             .WithEvaluations(
                 new EvaluationRow(matchingJob.JobId) { Verdict = "strong" },
                 new EvaluationRow(otherVerdictJob.JobId) { Verdict = "weak" },
                 new EvaluationRow(otherTitleTypeJob.JobId) { Verdict = "strong" },
                 new EvaluationRow(otherReviewStatusJob.JobId) { Verdict = "strong" },
                 new EvaluationRow(otherDateJob.JobId) { Verdict = "strong" },
-                new EvaluationRow(otherTitleJob.JobId) { Verdict = "strong" });
+                new EvaluationRow(otherTitleJob.JobId) { Verdict = "strong" },
+                new EvaluationRow(otherWorkplaceTypeJob.JobId) { Verdict = "strong" });
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
         await jobsClient.UpdateReview(otherReviewStatusJob.JobId, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
 
         var jobs = await jobsClient.GetJobs(
-            title: "senior", verdict: ["strong"], titleType: ["QA"], reviewStatus: ["new"], fetchedFrom: "2026-12-10", fetchedTo: "2026-12-10");
+            title: "senior",
+            verdict: ["strong"],
+            titleType: ["QA"],
+            workplaceType: ["Remote"],
+            reviewStatus: ["new"],
+            fetchedFrom: "2026-12-10",
+            fetchedTo: "2026-12-10");
 
         jobs.Items.Should().ContainSingle().Which.Id.Should().Be(matchingJob.JobId);
         jobs.TotalCount.Should().Be(1);

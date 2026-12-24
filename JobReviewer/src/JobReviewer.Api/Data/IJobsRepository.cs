@@ -23,4 +23,9 @@ internal interface IJobsRepository
     /// Returns the title types present in <c>jobs</c>, alphabetically; types that differ only in case are returned once.
     /// </summary>
     Task<IReadOnlyList<string>> GetTitleTypesAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns the workplace types present in <c>jobs</c>, alphabetically; types that differ only in case are returned once.
+    /// </summary>
+    Task<IReadOnlyList<string>> GetWorkplaceTypesAsync(CancellationToken cancellationToken);
 }

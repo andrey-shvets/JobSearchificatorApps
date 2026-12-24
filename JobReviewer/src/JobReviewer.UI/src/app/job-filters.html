@@ -1,0 +1,83 @@
+<search aria-label="Job filters">
+  <mat-form-field class="title" subscriptSizing="dynamic">
+    <mat-label>Title contains</mat-label>
+    <input
+      matInput
+      type="text"
+      #titleInput
+      [value]="title()"
+      (input)="typeTitle(titleInput.value)"
+    />
+    @if (title()) {
+      <button
+        matIconButton
+        matSuffix
+        type="button"
+        aria-label="Clear title"
+        (click)="clearTitle(); titleInput.focus()"
+      >
+        ✕
+      </button>
+    }
+  </mat-form-field>
+
+  @let choices = options.hasValue() ? options.value() : undefined;
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Verdict</mat-label>
+    <mat-select multiple (selectionChange)="change({ verdict: $event.value })">
+      @for (verdict of choices?.verdictFilters; track verdict) {
+        <mat-option [value]="verdict">{{ verdict }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Title type</mat-label>
+    <mat-select multiple (selectionChange)="change({ titleType: $event.value })">
+      @for (titleType of choices?.titleTypes; track titleType) {
+        <mat-option [value]="titleType">{{ titleType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Workplace type</mat-label>
+    <mat-select multiple (selectionChange)="change({ workplaceType: $event.value })">
+      @for (workplaceType of choices?.workplaceTypes; track workplaceType) {
+        <mat-option [value]="workplaceType">{{ workplaceType }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Review status</mat-label>
+    <mat-select multiple (selectionChange)="change({ reviewStatus: $event.value })">
+      @for (reviewStatus of choices?.reviewStatuses; track reviewStatus) {
+        <mat-option [value]="reviewStatus">{{ reviewStatus }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Fetched from</mat-label>
+    <input
+      matInput
+      type="date"
+      #fetchedFrom
+      [max]="filter().fetchedTo"
+      (change)="change({ fetchedFrom: fetchedFrom.value })"
+    />
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Fetched to</mat-label>
+    <input
+      matInput
+      type="date"
+      #fetchedTo
+      [min]="filter().fetchedFrom"
+      (change)="change({ fetchedTo: fetchedTo.value })"
+    />
+  </mat-form-field>
+</search>

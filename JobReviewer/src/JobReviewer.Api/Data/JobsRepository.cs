@@ -50,6 +50,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
             filter.Title,
             filter.Verdicts,
             filter.TitleTypes,
+            filter.WorkplaceTypes,
             filter.ReviewStatuses,
             FetchedFrom = ToIsoDate(filter.FetchedFrom),
             FetchedTo = ToIsoDate(filter.FetchedTo),
@@ -112,6 +113,16 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         return [.. titleTypes];
     }
 
+    public async Task<IReadOnlyList<string>> GetWorkplaceTypesAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+
+        const string WorkplaceTypesSql = "SELECT MIN(workplace_type) FROM jobs GROUP BY workplace_type COLLATE NOCASE ORDER BY workplace_type COLLATE NOCASE";
+        var workplaceTypes = await connection.QueryAsync<string>(new CommandDefinition(WorkplaceTypesSql, cancellationToken: cancellationToken));
+
+        return [.. workplaceTypes];
+    }
+
     // Contains only fixed text; the filter values are passed as query parameters.
     private static string WhereClause(JobsFilter filter)
     {
@@ -125,6 +136,9 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
 
         if (filter.TitleTypes.Count > 0)
             conditions.Add("j.title_type COLLATE NOCASE IN @TitleTypes");
+
+        if (filter.WorkplaceTypes.Count > 0)
+            conditions.Add("j.workplace_type COLLATE NOCASE IN @WorkplaceTypes");
 
         if (filter.ReviewStatuses.Count > 0)
             conditions.Add($"{ReviewStatusExpression} IN @ReviewStatuses");

@@ -1,7 +1,11 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from '../app';
-import { JobDetail, JobListItem } from '../jobs';
+import { JobDetail, JobListItem, Options } from '../jobs';
 
 /** The rendered app with a mocked API: answers its requests and reads what the user sees. */
 export class AppPage {
@@ -13,6 +17,14 @@ export class AppPage {
     this.http = TestBed.inject(HttpTestingController);
     this.fixture = TestBed.createComponent(App);
     this.fixture.detectChanges();
+    const options: Options = {
+      reviewStatuses: [],
+      verdictFilters: [],
+      titleTypes: [],
+      workplaceTypes: [],
+    };
+    // The filters load their choices when the page opens.
+    this.http.match('/api/options').forEach((request) => request.flush(options));
   }
 
   /** Renders the app; the job list request stays pending. */
@@ -54,6 +66,66 @@ export class AppPage {
 
   async respondWithJobs(items: JobListItem[], totalCount = items.length): Promise<void> {
     this.http.expectOne('/api/jobs').flush({ items, totalCount });
+    await this.fixture.whenStable();
+  }
+
+  get titleFilterText(): string {
+    return this.titleFilter.value;
+  }
+
+  /** The button that clears the title filter; null when it is not shown. */
+  get clearTitleButton(): HTMLButtonElement | null {
+    return this.filters.querySelector('button[aria-label="Clear title"]');
+  }
+
+  private get filters(): HTMLElement {
+    return this.find('[aria-label="Job filters"]');
+  }
+
+  private get titleFilter(): HTMLInputElement {
+    return this.filters.querySelector<HTMLInputElement>('input[type="text"]')!;
+  }
+
+  /** Types into the title filter letter by letter, faster than the pause that starts a request. */
+  async typeTitleFilter(text: string): Promise<void> {
+    const timeBetweenLetters = 20;
+    const input = this.titleFilter;
+
+    for (const letter of text) {
+      input.value += letter;
+      input.dispatchEvent(new Event('input'));
+      TestBed.tick();
+      await new Promise((resolve) => setTimeout(resolve, timeBetweenLetters));
+    }
+  }
+
+  /** Enters a date in the filter with the given label. */
+  enterDateFilter(label: 'Fetched from' | 'Fetched to', date: string): void {
+    const fields = Array.from(this.filters.querySelectorAll('mat-form-field'));
+    const field = fields.find((element) => element.textContent.includes(label))!;
+    const input = field.querySelector('input')!;
+
+    input.value = date;
+    input.dispatchEvent(new Event('change'));
+    TestBed.tick();
+  }
+
+  expectNoJobsRequest(): void {
+    this.http.expectNone((request) => request.url.split('?')[0] === '/api/jobs');
+  }
+
+  /** Waits for job list requests and takes them, so each is returned only once. */
+  async takeJobsRequests(): Promise<TestRequest[]> {
+    return vi.waitFor(() => {
+      const requests = this.http.match((request) => request.url.split('?')[0] === '/api/jobs');
+
+      if (requests.length === 0) throw new Error('No request for the job list.');
+
+      return requests;
+    });
+  }
+
+  async stable(): Promise<void> {
     await this.fixture.whenStable();
   }
 

@@ -7,9 +7,13 @@
   }
 </mat-toolbar>
 
+<app-job-filters [(filter)]="filter" />
+
 <main>
   <section class="list" aria-label="Jobs">
-    @if (jobs.isLoading()) {
+    @if (wrongDateRange()) {
+      <p class="message">Fetched from must not be later than Fetched to.</p>
+    } @else if (jobs.isLoading()) {
       <p class="message">Loading jobs…</p>
     } @else if (jobs.error()) {
       <p class="message">Could not load jobs.</p>
@@ -73,44 +77,52 @@
         Open on LinkedIn
       </a>
 
-      @if (detail.reviewReason || detail.reviewNote) {
-        <h3>Review</h3>
-        @if (detail.reviewReason) {
-          <p>Reason: {{ detail.reviewReason }}</p>
-        }
-        @if (detail.reviewNote) {
-          <p class="text">{{ detail.reviewNote }}</p>
-        }
-      }
+      <div class="columns">
+        <div class="description">
+          <h3>Description</h3>
+          <p class="text">{{ detail.description }}</p>
+        </div>
 
-      @if (detail.evaluationStatus) {
-        <h3>Evaluation</h3>
-        @if (detail.evaluationError) {
-          <p>{{ detail.evaluationError }}</p>
-        }
-        @if (detail.reasons?.length) {
-          <h4>Reasons</h4>
-          <ul>
-            @for (reason of detail.reasons; track $index) {
-              <li>{{ reason }}</li>
+        @if (detail.reviewReason || detail.reviewNote || detail.evaluationStatus) {
+          <div class="assessment">
+            @if (detail.reviewReason || detail.reviewNote) {
+              <h3>Review</h3>
+              @if (detail.reviewReason) {
+                <p>Reason: {{ detail.reviewReason }}</p>
+              }
+              @if (detail.reviewNote) {
+                <p class="text">{{ detail.reviewNote }}</p>
+              }
             }
-          </ul>
-        }
-        @if (detail.missingRequirements?.length) {
-          <h4>Missing requirements</h4>
-          <ul>
-            @for (requirement of detail.missingRequirements; track $index) {
-              <li>{{ requirement }}</li>
-            }
-          </ul>
-        }
-        <p class="secondary">
-          {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
-        </p>
-      }
 
-      <h3>Description</h3>
-      <p class="text">{{ detail.description }}</p>
+            @if (detail.evaluationStatus) {
+              <h3>Evaluation</h3>
+              @if (detail.evaluationError) {
+                <p>{{ detail.evaluationError }}</p>
+              }
+              @if (detail.reasons?.length) {
+                <h4>Reasons</h4>
+                <ul>
+                  @for (reason of detail.reasons; track $index) {
+                    <li>{{ reason }}</li>
+                  }
+                </ul>
+              }
+              @if (detail.missingRequirements?.length) {
+                <h4>Missing requirements</h4>
+                <ul>
+                  @for (requirement of detail.missingRequirements; track $index) {
+                    <li>{{ requirement }}</li>
+                  }
+                </ul>
+              }
+              <p class="secondary">
+                {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
+              </p>
+            }
+          </div>
+        }
+      </div>
     } @else {
       <p class="message">Select a job to see its details.</p>
     }

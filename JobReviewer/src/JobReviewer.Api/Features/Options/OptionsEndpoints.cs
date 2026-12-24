@@ -24,12 +24,14 @@ internal static class OptionsEndpoints
         var storedTitleTypes = await jobsRepository.GetTitleTypesAsync(cancellationToken);
         var configuredTitleTypes = titleTypeChoices.Intersect(storedTitleTypes, StringComparer.OrdinalIgnoreCase);
         var otherTitleTypes = storedTitleTypes.Except(titleTypeChoices, StringComparer.OrdinalIgnoreCase);
+        var workplaceTypes = await jobsRepository.GetWorkplaceTypesAsync(cancellationToken);
 
         return new OptionsResponse(
             FilterChoices.ReviewStatuses,
             FilterChoices.Verdicts,
             reviewOptions.Value.SkipReasons,
             titleTypeChoices,
-            [.. configuredTitleTypes, .. otherTitleTypes]);
+            [.. configuredTitleTypes, .. otherTitleTypes],
+            workplaceTypes);
     }
 }

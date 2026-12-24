@@ -92,16 +92,6 @@ public sealed class ApiFactory : IAsyncDisposable
     public TClient ClientFor<TClient>()
         where TClient : class => Factory.CreateClient().ClientFor<TClient>(ApiJson.Options);
 
-    /// <summary>
-    /// Starts the API on <c>http://localhost:port</c> instead of in memory, so other processes can call it. Call it before <see cref="ClientFor{TClient}"/>.
-    /// </summary>
-    public void StartServer(int port)
-    {
-        // UseKestrel(int) ignores the port here: the API listens on 5000 instead.
-        Factory.UseKestrel(options => options.ListenLocalhost(port));
-        Factory.StartServer();
-    }
-
     public ValueTask DisposeAsync() => Factory.DisposeAsync();
 
     private WebApplicationFactory<Program> Build()

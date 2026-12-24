@@ -27,6 +27,15 @@
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="CHANGELOG.md" />
+    <File Path="CLAUDE.md" />
     <File Path="coverage.settings.xml" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/Solution Items/ReviewerAPI/">
+    <File Path="JobReviewer/src/JobReviewer.Api/README.md" />
+  </Folder>
+  <Folder Name="/Solution Items/ReviewerUI/">
+    <File Path="JobReviewer/src/JobReviewer.UI/README.md" />
   </Folder>
 </Solution>

@@ -14,6 +14,7 @@ public interface IJobsApi
         [Query] string? title = null,
         [Query] IEnumerable<string>? verdict = null,
         [Query] IEnumerable<string>? titleType = null,
+        [Query] IEnumerable<string>? workplaceType = null,
         [Query] IEnumerable<string>? reviewStatus = null,
         [Query] string? fetchedFrom = null,
         [Query] string? fetchedTo = null);

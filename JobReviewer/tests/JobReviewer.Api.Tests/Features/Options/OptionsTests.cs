@@ -180,4 +180,43 @@ public class OptionsTests
 
         options.TitleTypes.Should().BeEmpty();
     }
+
+    [Test]
+    public async Task GetOptions_ReturnsWorkplaceTypesOfJobsAlphabetically()
+    {
+        await using var apiFactory = ApiFactory.Create().WithJobs(
+            new JobRow(1) { WorkplaceType = "Remote" },
+            new JobRow(2) { WorkplaceType = "Hybrid" },
+            new JobRow(3) { WorkplaceType = "On-site" },
+            new JobRow(4) { WorkplaceType = "Remote" });
+        var optionsClient = apiFactory.ClientFor<IOptionsApi>();
+
+        var options = await optionsClient.GetOptions();
+
+        options.WorkplaceTypes.Should().Equal("Hybrid", "On-site", "Remote");
+    }
+
+    [Test]
+    public async Task GetOptions_WorkplaceTypesDifferingOnlyInCase_ReturnsOne()
+    {
+        await using var apiFactory = ApiFactory.Create().WithJobs(
+            new JobRow(1) { WorkplaceType = "remote" },
+            new JobRow(2) { WorkplaceType = "Remote" });
+        var optionsClient = apiFactory.ClientFor<IOptionsApi>();
+
+        var options = await optionsClient.GetOptions();
+
+        options.WorkplaceTypes.Should().ContainSingle().Which.Should().BeEquivalentTo("Remote");
+    }
+
+    [Test]
+    public async Task GetOptions_NoJobs_ReturnsEmptyWorkplaceTypes()
+    {
+        await using var apiFactory = ApiFactory.Create();
+        var optionsClient = apiFactory.ClientFor<IOptionsApi>();
+
+        var options = await optionsClient.GetOptions();
+
+        options.WorkplaceTypes.Should().BeEmpty();
+    }
 }

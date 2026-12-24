@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+		<PackageReference Include="RestEase" />
+		<PackageReference Include="TUnit.Playwright" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="TestData\JobSearch.test.db" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Core\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<ProjectReference Include="..\..\src\JobReviewer.Api\JobReviewer.Api.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="AwesomeAssertions" />
+	</ItemGroup>
+
+</Project>

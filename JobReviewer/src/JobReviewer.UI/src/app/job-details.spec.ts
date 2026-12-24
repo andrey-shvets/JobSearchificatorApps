@@ -104,10 +104,10 @@ describe('Job details', () => {
     const page = await AppPage.openWithDetails(job);
 
     expect(sectionHeadingsOf(page.details)).toEqual([
+      'Description',
       'Evaluation',
       'Reasons',
       'Missing requirements',
-      'Description',
     ]);
     const listItems = Array.from(page.details.querySelectorAll('li'), (item) => item.textContent);
     expect(listItems).toEqual([...reasons, ...missingRequirements]);
@@ -122,7 +122,7 @@ describe('Job details', () => {
 
     const page = await AppPage.openWithDetails(job);
 
-    expect(sectionHeadingsOf(page.details)).toEqual(['Evaluation', 'Description']);
+    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation']);
   });
 
   it('shows the error of a failed evaluation', async () => {
@@ -131,7 +131,7 @@ describe('Job details', () => {
 
     const page = await AppPage.openWithDetails(job);
 
-    expect(sectionHeadingsOf(page.details)).toEqual(['Evaluation', 'Description']);
+    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation']);
     expect(page.details.textContent).toContain(evaluationError);
   });
 

@@ -1,4 +1,22 @@
-// Response types of the JobReviewer API.
+// Request and response types of the JobReviewer API.
+
+/** Query parameters of the job list. An empty value does not restrict the list. */
+export type JobsFilter = {
+  title: string;
+  verdict: string[];
+  titleType: string[];
+  workplaceType: string[];
+  reviewStatus: string[];
+  fetchedFrom: string;
+  fetchedTo: string;
+};
+
+export interface Options {
+  reviewStatuses: string[];
+  verdictFilters: string[];
+  titleTypes: string[];
+  workplaceTypes: string[];
+}
 
 export interface JobList {
   items: JobListItem[];

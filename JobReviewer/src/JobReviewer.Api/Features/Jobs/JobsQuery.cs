@@ -9,6 +9,7 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="Title">Text the job title contains.</param>
 /// <param name="Verdict">Verdicts, or <c>none</c> for jobs without one; repeatable.</param>
 /// <param name="TitleType">Title types; repeatable.</param>
+/// <param name="WorkplaceType">Workplace types; repeatable.</param>
 /// <param name="ReviewStatus">Review statuses; repeatable.</param>
 /// <param name="FetchedFrom">First UTC day of fetching, <c>yyyy-MM-dd</c>.</param>
 /// <param name="FetchedTo">Last UTC day of fetching, <c>yyyy-MM-dd</c>.</param>
@@ -18,6 +19,7 @@ internal sealed record JobsQuery(
     string? Title,
     string[]? Verdict,
     string[]? TitleType,
+    string[]? WorkplaceType,
     string[]? ReviewStatus,
     string? FetchedFrom,
     string? FetchedTo,
@@ -42,7 +44,14 @@ internal sealed record JobsQuery(
         if (fetchedFrom > fetchedTo)
             errors["fetchedFrom"] = ["Must not be later than fetchedTo."];
 
-        return new JobsFilter(title, verdicts, ChoiceList.Clean(TitleType ?? []), reviewStatuses, fetchedFrom, fetchedTo);
+        return new JobsFilter(
+            title,
+            verdicts,
+            ChoiceList.Clean(TitleType ?? []),
+            ChoiceList.Clean(WorkplaceType ?? []),
+            reviewStatuses,
+            fetchedFrom,
+            fetchedTo);
     }
 
     private static string[] ParseChoices(string parameter, string[]? values, IReadOnlyList<string> choices, Dictionary<string, string[]> errors)

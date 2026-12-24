@@ -2,6 +2,37 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../kickoff-prompt.md`, earlier ones in `../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 5 (2026-12-24): first UI
+
+**Goal:** the simplest UI with a job board look on top of the API, then user flows and tests.
+
+**Decisions**
+- One page: job list on the left, details of the selected job on the right. Always dark, no switch. No router; a selected job has no URL. The list shows the first 50 jobs, without paging.
+- Details: job header on top; description on the left, review and evaluation on the right. In a narrow window the right column goes below the description.
+- Filters apply as soon as they change, the title after a 300 ms pause in typing. Choices come from `/api/options`. The title field has a clear button. Details of a selected job stay open when the job is filtered out.
+- `Fetched from` later than `Fetched to`: the UI shows a message and sends no request.
+- New filter `workplaceType` in the API, with the same rules as `titleType`; `/api/options` returns `workplaceTypes` (types present in `jobs`, alphabetically).
+- The Angular dev server proxies `/api` to `http://localhost:5224`; `API_URL` overrides the target. Serving the UI build from the API process (`design.md`) comes later.
+- UI tests at two levels. Component tests (Vitest, mocked API): display variants, loading and error states. Browser tests (Playwright for .NET, `JobReviewer.UI.Tests`): flows against the real API and Angular server, with expected values taken from the API where possible.
+- Browser tests use copies of a fixed database, `TestData/JobSearch.test.db` (55 jobs), which also serves for looking at the UI by hand. A seeded API started as an endless explicit test was rejected and removed.
+- UI coverage without a minimum threshold. No mutation testing for the UI; for the API it is in the backlog.
+- Initial bundle warning limit raised from 500 kB to 750 kB.
+
+**Changes**
+- `JobReviewer.UI`: job list, details, filters, component tests, `npm run test:coverage`, `proxy.conf.mjs`, README.
+- `JobReviewer.Api`: `workplaceType` filter and options list, README.
+- `JobReviewer.UI.Tests`: new project with `ApiServer`, `UiServer` and the shared `Site`.
+- `design.md`: workplace type filter; backlog entries for API mutation testing, the version shown in the UI, and review actions.
+
+**Verified:** `JobReviewer.Api.Tests` 129/129, `JobReviewer.UI.Tests` 30/30, UI component tests 37/37, Core tests 25/25 pass; full `.slnx` build 0 errors, 0 warnings.
+
+**Open**
+- `Review:SkipReasons` has no values, so no job can be skipped until it is configured.
+- `runs.status` has no value for a run in progress.
+- `Directory.Build.Props` → `Directory.Build.props` rename still not recorded in git.
+
+**Next iteration (6):** review actions in the UI (applied, skipped with a reason, including `Other`), tests first. Later: version shown in the UI, API mutation testing (Stryker.NET).
+
 ## Iteration 4 (2026-12-23 – 2026-12-24): job list filters
 
 **Goal:** filters for `GET /api/jobs` and the data-based lists in `/api/options` they need, test-first.

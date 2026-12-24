@@ -28,15 +28,17 @@ The default is `JobSearch.db` in the API project folder. To use another file, se
 $env:ConnectionStrings__Default = "Data Source=C:\path\to\JobSearch.db"
 ```
 
-### Run with sample data
+### Run with the test database
 
-Starts the API on the same port with 60 sample jobs in a new database, until stopped with Ctrl+C:
+`JobSearch.test.db` holds 55 fixed jobs that cover the cases the UI displays. The UI tests use it too, so run the API on a copy (PowerShell):
 
 ```
-dotnet run --project JobReviewer/tests/JobReviewer.Api.Tests -- --treenode-filter "/*/*/SeededApi/*"
+Copy-Item JobReviewer/tests/JobReviewer.UI.Tests/TestData/JobSearch.test.db $env:TEMP
+$env:ConnectionStrings__Default = "Data Source=$env:TEMP\JobSearch.test.db"
+dotnet run --project JobReviewer/src/JobReviewer.Api
 ```
 
-Stop it before running the API tests: they clear the folder that holds its database.
+The connection string stays set until the terminal is closed.
 
 ### Configuration
 
