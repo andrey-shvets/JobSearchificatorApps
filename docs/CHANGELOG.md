@@ -1,6 +1,6 @@
 # Change history
 
-One entry per iteration, newest first. Kickoff prompts: current one in `../kickoff-prompt.md`, earlier ones in `../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
+One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
 ## Iteration 5 (2026-12-24): first UI
 
