@@ -1,4 +1,4 @@
-import { JobDetail } from './jobs';
+import { JobDetail } from './api/api';
 import { AppPage, tagsOf } from './testing/app-page';
 import { createJob } from './testing/job-data';
 

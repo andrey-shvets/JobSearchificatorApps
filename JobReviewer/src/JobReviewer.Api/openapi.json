@@ -1,0 +1,773 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "JobReviewer.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/jobs": {
+      "get": {
+        "tags": [
+          "JobsEndpoints"
+        ],
+        "operationId": "getJobs",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Text the job title contains.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "verdict",
+            "in": "query",
+            "description": "Verdicts, or `none` for jobs without one; repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "titleType",
+            "in": "query",
+            "description": "Title types; repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "workplaceType",
+            "in": "query",
+            "description": "Workplace types; repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "reviewStatus",
+            "in": "query",
+            "description": "Review statuses; repeatable.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "fetchedFrom",
+            "in": "query",
+            "description": "First UTC day of fetching, `yyyy-MM-dd`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fetchedTo",
+            "in": "query",
+            "description": "Last UTC day of fetching, `yyyy-MM-dd`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Jobs per page.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponseOfJobListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}": {
+      "get": {
+        "tags": [
+          "JobsEndpoints"
+        ],
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/options": {
+      "get": {
+        "tags": [
+          "OptionsEndpoints"
+        ],
+        "operationId": "getOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}/review": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "updateReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}/title-type": {
+      "put": {
+        "tags": [
+          "TitleTypeEndpoints"
+        ],
+        "operationId": "updateTitleType",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTitleTypeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EvaluationStatus": {
+        "enum": [
+          "completed",
+          "failed",
+          null
+        ]
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "JobDetail": {
+        "required": [
+          "id",
+          "url",
+          "title",
+          "company",
+          "location",
+          "workplaceType",
+          "titleType",
+          "description",
+          "employmentType",
+          "salary",
+          "easyApply",
+          "linkedInMatch",
+          "searchName",
+          "fetchedAt",
+          "verdict",
+          "evaluationScore",
+          "evaluationStatus",
+          "reasons",
+          "missingRequirements",
+          "model",
+          "evaluatedAt",
+          "evaluationError",
+          "reviewStatus",
+          "reviewReason",
+          "reviewNote",
+          "reviewUpdatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "LinkedIn job ID.",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string",
+            "description": "LinkedIn job URL."
+          },
+          "title": {
+            "type": "string",
+            "description": "Job title."
+          },
+          "company": {
+            "type": "string",
+            "description": "Company name."
+          },
+          "location": {
+            "type": "string",
+            "description": "Job location."
+          },
+          "workplaceType": {
+            "type": "string",
+            "description": "Workplace type as shown on LinkedIn."
+          },
+          "titleType": {
+            "type": "string",
+            "description": "Title classification."
+          },
+          "description": {
+            "type": "string",
+            "description": "Job description, plain text."
+          },
+          "employmentType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Employment type, if shown."
+          },
+          "salary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Salary, if shown."
+          },
+          "easyApply": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether LinkedIn Easy Apply is available, if known."
+          },
+          "linkedInMatch": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "LinkedIn's match label as shown on the page."
+          },
+          "searchName": {
+            "type": "string",
+            "description": "Name of the configured search that found the job."
+          },
+          "fetchedAt": {
+            "type": "string",
+            "description": "When the Collector saved the job.",
+            "format": "date-time"
+          },
+          "verdict": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Evaluation verdict; `null` unless the evaluation is completed.",
+                "$ref": "#/components/schemas/Verdict"
+              }
+            ]
+          },
+          "evaluationScore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Evaluation score, 0–10; `null` unless the evaluation is completed.",
+            "format": "int32"
+          },
+          "evaluationStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Evaluation status; `null` when the job has not been evaluated.",
+                "$ref": "#/components/schemas/EvaluationStatus"
+              }
+            ]
+          },
+          "reasons": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Evaluation reasons; `null` unless the evaluation is completed."
+          },
+          "missingRequirements": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Requirements the CV does not meet; `null` unless the evaluation is completed."
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Model that evaluated the job; `null` when the job has not been evaluated."
+          },
+          "evaluatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the job was evaluated; `null` when the job has not been evaluated.",
+            "format": "date-time"
+          },
+          "evaluationError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Error of a failed evaluation; `null` otherwise."
+          },
+          "reviewStatus": {
+            "description": "Review status; ReviewStatus.New when the job has no review.",
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "reviewReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Skip reason of the review."
+          },
+          "reviewNote": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Free-text note of the review."
+          },
+          "reviewUpdatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the review was last saved; `null` when the job has no review.",
+            "format": "date-time"
+          }
+        },
+        "description": "One job with its evaluation and review."
+      },
+      "JobListItem": {
+        "required": [
+          "id",
+          "title",
+          "company",
+          "location",
+          "titleType",
+          "verdict",
+          "evaluationScore",
+          "evaluationStatus",
+          "linkedInMatch",
+          "reviewStatus",
+          "fetchedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "LinkedIn job ID.",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string",
+            "description": "Job title."
+          },
+          "company": {
+            "type": "string",
+            "description": "Company name."
+          },
+          "location": {
+            "type": "string",
+            "description": "Job location."
+          },
+          "titleType": {
+            "type": "string",
+            "description": "Title classification."
+          },
+          "verdict": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Evaluation verdict; `null` unless the evaluation is completed.",
+                "$ref": "#/components/schemas/Verdict"
+              }
+            ]
+          },
+          "evaluationScore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Evaluation score, 0–10; `null` unless the evaluation is completed.",
+            "format": "int32"
+          },
+          "evaluationStatus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Evaluation status; `null` when the job has not been evaluated.",
+                "$ref": "#/components/schemas/EvaluationStatus"
+              }
+            ]
+          },
+          "linkedInMatch": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "LinkedIn's match label as shown on the page."
+          },
+          "reviewStatus": {
+            "description": "Review status; ReviewStatus.New when the job has no review.",
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "description": "When the Collector saved the job.",
+            "format": "date-time"
+          }
+        },
+        "description": "One row of the job list."
+      },
+      "OptionsResponse": {
+        "required": [
+          "reviewStatuses",
+          "verdictFilters",
+          "skipReasons",
+          "titleTypeChoices",
+          "titleTypes",
+          "workplaceTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Review statuses, in declared order."
+          },
+          "verdictFilters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Choices of the verdict filter: evaluation verdicts in declared order, then `none`."
+          },
+          "skipReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Reasons for skipping a job, in configured order."
+          },
+          "titleTypeChoices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Title types a job can be set to, in configured order."
+          },
+          "titleTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Title types present in `jobs`: configured ones in configured order, then the rest alphabetically."
+          },
+          "workplaceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workplace types present in `jobs`, alphabetically."
+          }
+        },
+        "description": "Value lists the frontend offers as choices."
+      },
+      "PagedResponseOfJobListItem": {
+        "required": [
+          "items",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobListItem"
+            },
+            "description": "Items of the requested page."
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items in the whole list.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list."
+      },
+      "ReviewStatus": {
+        "enum": [
+          "new",
+          "applied",
+          "skipped"
+        ],
+        "description": "Review status of a job (`review.status`)."
+      },
+      "UpdateReviewRequest": {
+        "required": [
+          "status",
+          "reason",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Review status; required.",
+                "$ref": "#/components/schemas/ReviewStatus"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Skip reason; required for ReviewStatus.Skipped, not allowed otherwise. Must be a configured skip reason."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional free-text note; stored trimmed, blank stored as `null`."
+          }
+        },
+        "description": "New review of a job."
+      },
+      "UpdateTitleTypeRequest": {
+        "required": [
+          "titleType"
+        ],
+        "type": "object",
+        "properties": {
+          "titleType": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Title type; must not be blank. Stored trimmed."
+          }
+        },
+        "description": "New title classification of a job."
+      },
+      "Verdict": {
+        "enum": [
+          "strong",
+          "stretch",
+          "weak",
+          "skip",
+          null
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "JobsEndpoints"
+    },
+    {
+      "name": "OptionsEndpoints"
+    },
+    {
+      "name": "ReviewEndpoints"
+    },
+    {
+      "name": "TitleTypeEndpoints"
+    }
+  ]
+}

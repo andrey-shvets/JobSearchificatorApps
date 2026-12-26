@@ -68,11 +68,11 @@ public class FakeToken
 
     public FakeToken And<T>(string claimType, T claimValue) => AndClaim(claimType, claimValue);
 
-    public static implicit operator Claim[](FakeToken token) => token.Claims.ToArray();
+    public static implicit operator Claim[](FakeToken token) => [.. token.Claims];
 
     public static implicit operator string(FakeToken token) => token.ToString();
 
-    public override string ToString() => FromClaims(Claims.ToArray());
+    public override string ToString() => FromClaims([.. Claims]);
 
     public static string FromClaims(params Claim[] claims)
     {

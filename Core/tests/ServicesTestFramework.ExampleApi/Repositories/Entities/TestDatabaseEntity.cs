@@ -1,15 +1,8 @@
 ﻿namespace ServicesTestFramework.ExampleApi.Repositories.Entities;
 
-public class TestDatabaseEntity
+public class TestDatabaseEntity(Guid id, string name, int intData)
 {
-    public TestDatabaseEntity(Guid id, string name, int intData)
-    {
-        Id = id;
-        Name = name;
-        IntData = intData;
-    }
-
-    public Guid Id { get; private set; }
-    public string Name { get; private set; }
-    public int IntData { get; private set; }
+    public Guid Id { get; private set; } = id;
+    public string Name { get; private set; } = name;
+    public int IntData { get; private set; } = intData;
 }

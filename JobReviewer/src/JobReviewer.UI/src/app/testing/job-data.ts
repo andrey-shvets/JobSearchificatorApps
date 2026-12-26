@@ -1,4 +1,4 @@
-import { JobDetail } from '../jobs';
+import { JobDetail } from '../api/api';
 
 /**
  * A job without evaluation, review and optional fields, so a test sets only what it checks.

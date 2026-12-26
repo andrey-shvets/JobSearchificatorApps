@@ -10,6 +10,10 @@ All commands run from the solution root (`JobSearchificatorApps`).
 dotnet build JobReviewer/src/JobReviewer.Api
 ```
 
+Each build also writes `openapi.json` in the project folder: the API contract that the UI's API code is generated from (see the [UI README](../JobReviewer.UI/README.md#api-code)). Commit it together with the change in the API. For this the build starts the API without opening the database.
+
+Every endpoint needs a name, for example `.WithName("getJobs")`: it becomes the name of the generated UI function.
+
 ## Run
 
 ```

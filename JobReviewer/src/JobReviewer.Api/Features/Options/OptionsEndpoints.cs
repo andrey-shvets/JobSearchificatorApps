@@ -9,7 +9,7 @@ internal static class OptionsEndpoints
 {
     public static IEndpointRouteBuilder MapOptionsEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/options", GetOptions);
+        app.MapGet("/api/options", GetOptions).WithName("getOptions");
 
         return app;
     }

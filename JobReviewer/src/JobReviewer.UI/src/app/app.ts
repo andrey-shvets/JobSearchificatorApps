@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { httpResource } from '@angular/common/http';
 import { Component, computed, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { getJobResource, getJobsResource, GetJobsParams, JobListItem } from './api/api';
 import { JobFilters } from './job-filters';
-import { JobDetail, JobList, JobListItem, JobsFilter } from './jobs';
+import { JobsFilter } from './jobs';
 
 @Component({
   selector: 'app-root',
@@ -32,21 +32,19 @@ export class App {
     return fetchedFrom !== '' && fetchedTo !== '' && fetchedFrom > fetchedTo;
   });
 
-  // No request is sent for a wrong date range: the API rejects it.
-  protected readonly jobs = httpResource<JobList>(() => {
+  // Undefined sends no request: the API rejects a wrong date range.
+  private readonly jobsParams = computed<GetJobsParams | undefined>(() => {
     if (this.wrongDateRange()) return undefined;
 
     const usedFilters = Object.entries(this.filter()).filter(([, value]) => value.length > 0);
 
-    return { url: '/api/jobs', params: Object.fromEntries(usedFilters) };
+    return Object.fromEntries(usedFilters);
   });
 
-  // No request is sent while the URL is undefined.
-  protected readonly job = httpResource<JobDetail>(() => {
-    const id = this.selectedId();
+  protected readonly jobs = getJobsResource(this.jobsParams);
 
-    return id === undefined ? undefined : `/api/jobs/${id}`;
-  });
+  // No request is sent while no job is selected.
+  protected readonly job = getJobResource(this.selectedId);
 
   protected evaluationLabel(job: JobListItem): string {
     if (job.evaluationStatus === null) return 'not evaluated';

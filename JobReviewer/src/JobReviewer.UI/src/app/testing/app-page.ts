@@ -4,8 +4,8 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { JobDetail, JobListItem, OptionsResponse } from '../api/api';
 import { App } from '../app';
-import { JobDetail, JobListItem, Options } from '../jobs';
 
 /** The rendered app with a mocked API: answers its requests and reads what the user sees. */
 export class AppPage {
@@ -17,11 +17,13 @@ export class AppPage {
     this.http = TestBed.inject(HttpTestingController);
     this.fixture = TestBed.createComponent(App);
     this.fixture.detectChanges();
-    const options: Options = {
+    const options: OptionsResponse = {
       reviewStatuses: [],
       verdictFilters: [],
       titleTypes: [],
       workplaceTypes: [],
+      skipReasons: [],
+      titleTypeChoices: [],
     };
     // The filters load their choices when the page opens.
     this.http.match('/api/options').forEach((request) => request.flush(options));

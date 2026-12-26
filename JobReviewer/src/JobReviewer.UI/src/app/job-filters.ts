@@ -1,10 +1,10 @@
-import { httpResource } from '@angular/common/http';
 import { Component, model, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { JobsFilter, Options } from './jobs';
+import { getOptionsResource } from './api/api';
+import { JobsFilter } from './jobs';
 
 const TYPING_PAUSE_MS = 300;
 
@@ -17,7 +17,7 @@ const TYPING_PAUSE_MS = 300;
 export class JobFilters {
   readonly filter = model.required<JobsFilter>();
 
-  protected readonly options = httpResource<Options>(() => '/api/options');
+  protected readonly options = getOptionsResource();
 
   /** The text in the field; it reaches the filter after a pause in typing. */
   protected readonly title = signal('');

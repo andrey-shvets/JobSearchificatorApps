@@ -6,11 +6,17 @@ using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Options;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Features.TitleType;
+using JobReviewer.Api.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
+
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOpenApiContract();
 builder.Services.AddData();
 builder.Services.AddHealthFeature();
 builder.Services.AddReviewFeature();
@@ -26,7 +32,10 @@ app.MapOptionsEndpoints();
 app.MapReviewEndpoints();
 app.MapTitleTypeEndpoints();
 
-await app.InitializeDatabaseAsync();
+// A build must not touch the database.
+if (!OpenApiContract.IsBeingGenerated)
+    await app.InitializeDatabaseAsync();
+
 await app.RunAsync();
 
 /// <summary>

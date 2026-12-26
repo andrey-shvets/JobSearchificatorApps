@@ -50,11 +50,8 @@ public class ExceptionInterceptorTests
         }
     }
 
-    public class CustomTestException : Exception
+    public class CustomTestException(string message, string additionalData) : Exception(message)
     {
-        public string AdditionalData { get; }
-
-        public CustomTestException(string message, string additionalData) : base(message)
-            => AdditionalData = additionalData;
+        public string AdditionalData { get; } = additionalData;
     }
 }

@@ -9,7 +9,7 @@ internal static class ReviewEndpoints
 {
     public static IEndpointRouteBuilder MapReviewEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/api/jobs/{id:long}/review", UpdateReview);
+        app.MapPut("/api/jobs/{id:long}/review", UpdateReview).WithName("updateReview");
 
         return app;
     }

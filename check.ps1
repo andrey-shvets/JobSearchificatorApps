@@ -4,6 +4,8 @@
   Rebuilds the solution and the UI, runs all test suites in parallel and prints a short result.
 .DESCRIPTION
   Build errors stop the check before the tests. Warnings do not, but the check still fails.
+  The API build writes openapi.json, and the UI's API code is generated from it. When this changes a file, the check
+  fails and leaves the new files in place, to be reviewed and committed.
   Test projects are the *.Tests.csproj files listed in the solution; the UI component tests run with them.
   Exit code: 0 when everything passed without warnings, 1 otherwise.
 .PARAMETER Configuration
@@ -27,6 +29,8 @@ $root = $PSScriptRoot
 $solution = Join-Path $root 'JobSearchificatorApps.slnx'
 $uiFolder = Join-Path $root 'JobReviewer/src/JobReviewer.UI'
 $angularCli = Join-Path $uiFolder 'node_modules/@angular/cli/bin/ng.js'
+$orval = Join-Path $uiFolder 'node_modules/orval/dist/bin/orval.mjs'
+$generatedFiles = @('JobReviewer/src/JobReviewer.Api/openapi.json', 'JobReviewer/src/JobReviewer.UI/src/app/api/api.ts')
 $reportFolder = Join-Path $root 'TestResults/check'
 
 # Runs the commands at the same time. Each one has Name, Folder, File and Arguments.
@@ -62,6 +66,18 @@ function Get-AngularMessages([string[]] $Output, [string] $Level) {
     if ($line -match '^\S') { $inBlock = $line -match "\[$Level\]" }
     if ($inBlock -and $line.Trim()) { $line }
   })
+}
+
+# Line endings are ignored: git may change them on checkout.
+function Read-GeneratedFiles {
+  $contents = @{}
+
+  foreach ($file in $generatedFiles) {
+    $path = Join-Path $root $file
+    $contents[$file] = (Test-Path $path) ? ((Get-Content $path -Raw) -replace '\r\n', "`n") : ''
+  }
+
+  $contents
 }
 
 function Get-ErrorText([string] $Message, [string] $StackTrace) {
@@ -120,7 +136,7 @@ function Read-VitestReport([string] $Path) {
 }
 
 function Invoke-Check {
-  if (-not (Test-Path $angularCli)) {
+  if (-not (Test-Path $angularCli) -or -not (Test-Path $orval)) {
     Write-Host "UI packages are not installed. Run: npm ci --prefix $uiFolder" -ForegroundColor Red
     return $false
   }
@@ -129,15 +145,25 @@ function Invoke-Check {
   Write-Host "Building ($Configuration)..."
 
   # --no-incremental: a project that is not recompiled does not repeat its warnings.
-  $builds = Invoke-Parallel @(
-    @{ Name = '.NET'; Folder = $root; File = 'dotnet'; Arguments = @('build', $solution, '-c', $Configuration, '--no-incremental', '--nologo', '--tl:off') }
-    @{ Name = 'UI'; Folder = $uiFolder; File = 'node'; Arguments = @($angularCli, 'build') }
-  )
+  $dotnetBuild = @{ Name = '.NET'; Folder = $root; File = 'dotnet'; Arguments = @('build', $solution, '-c', $Configuration, '--no-incremental', '--nologo', '--tl:off') }
+  $generation = @{ Name = 'API code'; Folder = $uiFolder; File = 'node'; Arguments = @($orval) }
+  $uiBuild = @{ Name = 'UI'; Folder = $uiFolder; File = 'node'; Arguments = @($angularCli, 'build') }
+
+  # One after another: each step uses the files written by the previous one.
+  $filesBefore = Read-GeneratedFiles
+  $builds = @(foreach ($step in $dotnetBuild, $generation, $uiBuild) { Invoke-Parallel $step })
+  $filesAfter = Read-GeneratedFiles
+
+  $changedFiles = @($generatedFiles | Where-Object { $filesBefore[$_] -cne $filesAfter[$_] })
+
+  if ($changedFiles) {
+    Write-Section 'Generated files were out of date and have been updated. Review and commit them:' $changedFiles 'Red'
+  }
 
   $warningCount = 0
   $buildFailed = $false
 
-  foreach ($build in $builds | Sort-Object Name) {
+  foreach ($build in $builds) {
     $readMessages = $build.Name -eq 'UI' ? ${function:Get-AngularMessages} : ${function:Get-DotnetMessages}
 
     # Warnings of a failed build are left out: with a locked file they are ten copy retries that hide the error.
@@ -222,7 +248,7 @@ function Invoke-Check {
   Write-Host ($rows | Format-Table -AutoSize | Out-String).TrimEnd()
 
   $seconds = [int] $stopwatch.Elapsed.TotalSeconds
-  $checkPassed = $testsPassed -and $warningCount -eq 0
+  $checkPassed = $testsPassed -and $warningCount -eq 0 -and -not $changedFiles
 
   if ($checkPassed) {
     Write-Host "`nPASSED in $seconds s" -ForegroundColor Green
@@ -231,6 +257,7 @@ function Invoke-Check {
     $reasons = @(
       if (-not $testsPassed) { 'tests failed' }
       if ($warningCount -gt 0) { 'build warnings' }
+      if ($changedFiles) { 'generated files were out of date' }
     )
     Write-Host "`nFAILED in $seconds s: $($reasons -join ', ')" -ForegroundColor Red
   }

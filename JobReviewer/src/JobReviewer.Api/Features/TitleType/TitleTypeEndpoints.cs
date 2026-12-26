@@ -21,7 +21,7 @@ internal static class TitleTypeEndpoints
 
     public static IEndpointRouteBuilder MapTitleTypeEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/api/jobs/{id:long}/title-type", UpdateTitleType);
+        app.MapPut("/api/jobs/{id:long}/title-type", UpdateTitleType).WithName("updateTitleType");
 
         return app;
     }

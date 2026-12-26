@@ -35,13 +35,9 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private sealed class MockAuthenticationSchemeProvider : AuthenticationSchemeProvider
+    private sealed class MockAuthenticationSchemeProvider(IOptions<AuthenticationOptions> options)
+        : AuthenticationSchemeProvider(options, new Dictionary<string, AuthenticationScheme>())
     {
-        public MockAuthenticationSchemeProvider(IOptions<AuthenticationOptions> options)
-            : base(options, new Dictionary<string, AuthenticationScheme>())
-        {
-        }
-
         public override void AddScheme(AuthenticationScheme scheme)
         {
             RemoveScheme(scheme.Name);

@@ -7,8 +7,8 @@ internal static class JobsEndpoints
 {
     public static IEndpointRouteBuilder MapJobsEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/jobs", GetJobs);
-        app.MapGet("/api/jobs/{id:long}", GetJob);
+        app.MapGet("/api/jobs", GetJobs).WithName("getJobs");
+        app.MapGet("/api/jobs/{id:long}", GetJob).WithName("getJob");
 
         return app;
     }
