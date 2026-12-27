@@ -26,9 +26,10 @@
     <mat-select
       multiple
       [disabled]="!choices()"
+      [value]="query().verdict"
       (selectionChange)="change({ verdict: $event.value })"
     >
-      @for (verdict of choices()?.verdictFilters; track verdict) {
+      @for (verdict of shownChoices().verdict; track verdict) {
         <mat-option [value]="verdict">{{ verdict }}</mat-option>
       }
     </mat-select>
@@ -39,9 +40,10 @@
     <mat-select
       multiple
       [disabled]="!choices()"
+      [value]="query().titleType"
       (selectionChange)="change({ titleType: $event.value })"
     >
-      @for (titleType of choices()?.titleTypes; track titleType) {
+      @for (titleType of shownChoices().titleType; track titleType) {
         <mat-option [value]="titleType">{{ titleType }}</mat-option>
       }
     </mat-select>
@@ -52,9 +54,10 @@
     <mat-select
       multiple
       [disabled]="!choices()"
+      [value]="query().workplaceType"
       (selectionChange)="change({ workplaceType: $event.value })"
     >
-      @for (workplaceType of choices()?.workplaceTypes; track workplaceType) {
+      @for (workplaceType of shownChoices().workplaceType; track workplaceType) {
         <mat-option [value]="workplaceType">{{ workplaceType }}</mat-option>
       }
     </mat-select>
@@ -65,9 +68,10 @@
     <mat-select
       multiple
       [disabled]="!choices()"
+      [value]="query().reviewStatus"
       (selectionChange)="change({ reviewStatus: $event.value })"
     >
-      @for (reviewStatus of choices()?.reviewStatuses; track reviewStatus) {
+      @for (reviewStatus of shownChoices().reviewStatus; track reviewStatus) {
         <mat-option [value]="reviewStatus">{{ reviewStatus }}</mat-option>
       }
     </mat-select>
@@ -79,7 +83,7 @@
       matInput
       type="date"
       #fetchedFrom
-      [max]="filter().fetchedTo"
+      [max]="query().fetchedTo"
       (change)="change({ fetchedFrom: fetchedFrom.value })"
     />
   </mat-form-field>
@@ -90,7 +94,7 @@
       matInput
       type="date"
       #fetchedTo
-      [min]="filter().fetchedFrom"
+      [min]="query().fetchedFrom"
       (change)="change({ fetchedTo: fetchedTo.value })"
     />
   </mat-form-field>

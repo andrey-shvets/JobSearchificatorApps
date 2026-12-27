@@ -4,7 +4,7 @@ using JobReviewer.Api.Features.Options;
 namespace JobReviewer.Api.Features.Jobs;
 
 /// <summary>
-/// Query parameters of the job list. Blank filter values are ignored.
+/// Query parameters of the job list. Blank values of the filters and of <paramref name="Sort"/> are ignored.
 /// </summary>
 /// <param name="Title">Text the job title contains.</param>
 /// <param name="Verdict">Verdicts, or <c>none</c> for jobs without one; repeatable.</param>
@@ -13,6 +13,8 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="ReviewStatus">Review statuses; repeatable.</param>
 /// <param name="FetchedFrom">First UTC day of fetching, <c>yyyy-MM-dd</c>.</param>
 /// <param name="FetchedTo">Last UTC day of fetching, <c>yyyy-MM-dd</c>.</param>
+/// <param name="Sort">Field to sort by: <c>fetchedAt</c> (default), <c>verdict</c>, <c>title</c>, <c>company</c>, <c>location</c>, <c>titleType</c>, <c>reviewStatus</c> or <c>linkedInMatch</c>.</param>
+/// <param name="Reverse">Whether the natural order of the field is reversed.</param>
 /// <param name="Page">Page number, from 1.</param>
 /// <param name="PageSize">Jobs per page.</param>
 internal sealed record JobsQuery(
@@ -23,9 +25,13 @@ internal sealed record JobsQuery(
     string[]? ReviewStatus,
     string? FetchedFrom,
     string? FetchedTo,
+    string? Sort,
+    bool Reverse = false,
     int Page = 1,
     int PageSize = JobsPaging.DefaultPageSize)
 {
+    private static IReadOnlyList<string> SortFields { get; } = FilterChoices.NamesOf<JobSortField>();
+
     /// <summary>
     /// Converts the filter parameters; adds an entry to <paramref name="errors"/> for each invalid one.
     /// </summary>
@@ -52,6 +58,24 @@ internal sealed record JobsQuery(
             reviewStatuses,
             fetchedFrom,
             fetchedTo);
+    }
+
+    /// <summary>
+    /// Converts the sort parameters; adds an entry to <paramref name="errors"/> when the field is unknown.
+    /// </summary>
+    public JobsOrder ToOrder(Dictionary<string, string[]> errors)
+    {
+        if (string.IsNullOrWhiteSpace(Sort))
+            return new JobsOrder(JobSortField.FetchedAt, Reverse);
+
+        var sortField = ChoiceList.Find(SortFields, Sort.Trim());
+
+        if (sortField is not null)
+            return new JobsOrder(Enum.Parse<JobSortField>(sortField, ignoreCase: true), Reverse);
+
+        errors["sort"] = [ChoiceList.MustBeOneOf(SortFields)];
+
+        return new JobsOrder(JobSortField.FetchedAt, Reverse);
     }
 
     private static string[] ParseChoices(string parameter, string[]? values, IReadOnlyList<string> choices, Dictionary<string, string[]> errors)

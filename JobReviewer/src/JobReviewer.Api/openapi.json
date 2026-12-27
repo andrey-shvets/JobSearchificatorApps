@@ -81,6 +81,23 @@
             }
           },
           {
+            "name": "sort",
+            "in": "query",
+            "description": "Field to sort by: `fetchedAt` (default), `verdict`, `title`, `company`, `location`, `titleType`, `reviewStatus` or `linkedInMatch`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reverse",
+            "in": "query",
+            "description": "Whether the natural order of the field is reversed.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "Page number, from 1.",

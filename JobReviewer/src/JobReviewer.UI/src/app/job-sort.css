@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+mat-form-field {
+  flex: 1;
+}
+
+button[aria-pressed='true'] {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}

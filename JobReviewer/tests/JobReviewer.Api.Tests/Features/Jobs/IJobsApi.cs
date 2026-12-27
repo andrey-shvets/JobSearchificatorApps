@@ -17,7 +17,15 @@ public interface IJobsApi
         [Query] IEnumerable<string>? workplaceType = null,
         [Query] IEnumerable<string>? reviewStatus = null,
         [Query] string? fetchedFrom = null,
-        [Query] string? fetchedTo = null);
+        [Query] string? fetchedTo = null,
+        [Query] string? sort = null,
+        [Query] bool? reverse = null);
+
+    /// <summary>
+    /// Sends any text as <c>reverse</c>, which the typed parameter of <see cref="GetJobs"/> cannot express.
+    /// </summary>
+    [Get("api/jobs")]
+    Task<PagedResponse<JobListItem>> GetJobsWithRawReverse([Query] string reverse);
 
     [Get("api/jobs/{id}")]
     Task<JobDetail> GetJob([Path] long id);

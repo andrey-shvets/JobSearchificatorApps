@@ -4,18 +4,22 @@ using Dapper;
 using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Options;
 using JobReviewer.Api.Features.Review;
+using JobReviewer.Api.Features.TitleType;
+using Microsoft.Extensions.Options;
 
 namespace JobReviewer.Api.Data;
 
-internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) : IJobsRepository
+internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, IOptions<TitleTypeOptions> titleTypeOptions) : IJobsRepository
 {
     private const string VerdictExpression = "CASE WHEN e.status = 'completed' THEN e.verdict END";
+
+    private const string ScoreExpression = "CASE WHEN e.status = 'completed' THEN e.evaluation_score END";
 
     private const string ReviewStatusExpression = "COALESCE(r.status, 'new')";
 
     private const string EvaluationColumns = $"""
         {VerdictExpression} AS Verdict,
-        CASE WHEN e.status = 'completed' THEN e.evaluation_score END AS EvaluationScore,
+        {ScoreExpression} AS EvaluationScore,
         e.status AS EvaluationStatus
         """;
 
@@ -25,7 +29,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         LEFT JOIN review r ON r.job_id = j.job_id
         """;
 
-    public async Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, JobsOrder order, int page, int pageSize, CancellationToken cancellationToken)
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
@@ -37,7 +41,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
                    j.linkedin_match AS LinkedInMatch, {ReviewStatusExpression} AS ReviewStatus, j.fetched_at AS FetchedAt
             {JobsWithEvaluationAndReview}
             {where}
-            ORDER BY j.fetched_at DESC, j.job_id DESC
+            ORDER BY {OrderByTerms(order)}, j.fetched_at DESC, j.job_id DESC
             LIMIT @Limit OFFSET @Offset;
 
             SELECT COUNT(*)
@@ -54,6 +58,9 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
             filter.ReviewStatuses,
             FetchedFrom = ToIsoDate(filter.FetchedFrom),
             FetchedTo = ToIsoDate(filter.FetchedTo),
+            VerdictOrder = JsonSerializer.Serialize(FilterChoices.Verdicts),
+            ReviewStatusOrder = JsonSerializer.Serialize(FilterChoices.ReviewStatuses),
+            TitleTypeOrder = JsonSerializer.Serialize(titleTypeOptions.Value.Choices),
             Limit = pageSize,
             Offset = (long)(page - 1) * pageSize,
         };
@@ -155,6 +162,33 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
 
         return $"WHERE {string.Join(" AND ", conditions)}";
     }
+
+    // Contains only fixed text, like the filters.
+    private static string OrderByTerms(JobsOrder order)
+    {
+        const string TextOrder = $"COLLATE {SqliteConnectionFactory.TextCollation}";
+        var direction = order.IsReversed ? "DESC" : "ASC";
+        var highestFirst = order.IsReversed ? "ASC" : "DESC";
+
+        return order.Field switch
+        {
+            JobSortField.FetchedAt => $"j.fetched_at {highestFirst}",
+            JobSortField.Verdict => $"{PositionIn("@VerdictOrder", VerdictExpression)} {direction} NULLS LAST, {ScoreExpression} {highestFirst} NULLS LAST",
+            JobSortField.Title => $"j.title {TextOrder} {direction}",
+            JobSortField.Company => $"j.company {TextOrder} {direction}",
+            JobSortField.Location => $"j.location {TextOrder} {direction}",
+            JobSortField.TitleType => $"COALESCE({PositionIn("@TitleTypeOrder", "j.title_type")}, json_array_length(@TitleTypeOrder)) {direction}, j.title_type {TextOrder} {direction}",
+            JobSortField.ReviewStatus => $"{PositionIn("@ReviewStatusOrder", ReviewStatusExpression)} {direction}",
+            JobSortField.LinkedInMatch => $"j.linkedin_match {TextOrder} {direction} NULLS LAST",
+            _ => throw new ArgumentOutOfRangeException(nameof(order), order.Field, "Unknown sort field."),
+        };
+    }
+
+    /// <summary>
+    /// SQL for the position of a value in a JSON array; null when the array does not hold it.
+    /// </summary>
+    private static string PositionIn(string jsonArrayParameter, string valueExpression) =>
+        $"(SELECT key FROM json_each({jsonArrayParameter}) WHERE value = {valueExpression} COLLATE NOCASE)";
 
     private static string? ToIsoDate(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 

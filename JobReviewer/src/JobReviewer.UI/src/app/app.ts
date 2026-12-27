@@ -5,12 +5,13 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { getVersionResource } from './api/api';
 import { JobFilters } from './job-filters';
 import { jobIdOf, jobLink } from './job-link';
+import { JobSort } from './job-sort';
 import { evaluationLabel } from './jobs';
 import { JobsStore } from './jobs-store';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, JobFilters, MatToolbarModule, RouterLink, RouterOutlet],
+  imports: [DatePipe, JobFilters, JobSort, MatToolbarModule, RouterLink, RouterOutlet],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

@@ -20,6 +20,7 @@ internal static class JobsEndpoints
     {
         var errors = new Dictionary<string, string[]>();
         var filter = query.ToFilter(errors);
+        var order = query.ToOrder(errors);
 
         if (query.Page < 1)
             errors["page"] = ["Must be 1 or greater."];
@@ -30,7 +31,7 @@ internal static class JobsEndpoints
         if (errors.Count > 0)
             return TypedResults.ValidationProblem(errors);
 
-        var jobList = await jobsRepository.GetPageAsync(filter, query.Page, query.PageSize, cancellationToken);
+        var jobList = await jobsRepository.GetPageAsync(filter, order, query.Page, query.PageSize, cancellationToken);
 
         return TypedResults.Ok(jobList);
     }

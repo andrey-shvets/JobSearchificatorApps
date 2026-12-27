@@ -32,6 +32,18 @@ describe('Job filters', () => {
     expect(sentUrls).toEqual([`/api/jobs?title=${title}`]);
   });
 
+  it('keeps the space when typing pauses between two words', async () => {
+    const page = await AppPage.openWithJobs(createJob(1));
+    await page.typeTitleFilter('qa ');
+    await page.takeJobsRequests();
+
+    await page.typeTitleFilter('engineer');
+
+    const [request] = await page.takeJobsRequests();
+    expect(request.request.urlWithParams).toBe('/api/jobs?title=qa%20engineer');
+    expect(page.titleFilterText).toBe('qa engineer');
+  });
+
   it('shows the button to clear the title only when there is text', async () => {
     const page = await AppPage.openWithJobs(createJob(1));
     expect(page.clearTitleButton).toBeNull();

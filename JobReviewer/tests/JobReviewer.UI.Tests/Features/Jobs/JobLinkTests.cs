@@ -110,7 +110,7 @@ public class JobLinkTests(Site site) : JobsTestBase(site)
 
         await JobsPage.CardOf(job.Title).ClickAsync();
 
-        await Expect(Page).ToHaveURLAsync(AddressOf(job));
+        await Expect(Page).ToHaveURLAsync($"{AddressOf(job)}?titleType={TitleType}");
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(job.Title);
         await Expect(JobsPage.CardTitles).ToHaveTextAsync(filteredTitles);
     }
@@ -137,6 +137,20 @@ public class JobLinkTests(Site site) : JobsTestBase(site)
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         var job = await JobsClient.GetJob(TestJobs.AllFields);
         await JobsPage.CardOf(job.Title).ClickAsync();
+
+        await CopyLink.ClickAsync();
+
+        await Expect(CopyLink).ToHaveTextAsync("Copied");
+        var copiedText = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
+        copiedText.Should().Be(AddressOf(job));
+    }
+
+    [Test]
+    public async Task CopyLinkFromFilteredList_CopiesAddressWithoutFilters()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        var job = await JobsClient.GetJob(TestJobs.AllFields);
+        await Page.GotoAsync($"{AddressOf(job)}?titleType={job.TitleType}&sort=company");
 
         await CopyLink.ClickAsync();
 

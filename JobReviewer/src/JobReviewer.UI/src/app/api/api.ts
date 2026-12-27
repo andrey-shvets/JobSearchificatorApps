@@ -285,6 +285,10 @@ export type GetJobsParams = {
   fetchedFrom?: string;
   /** Last UTC day of fetching, `yyyy-MM-dd`. */
   fetchedTo?: string;
+  /** Field to sort by: `fetchedAt` (default), `verdict`, `title`, `company`, `location`, `titleType`, `reviewStatus` or `linkedInMatch`. */
+  sort?: string;
+  /** Whether the natural order of the field is reversed. */
+  reverse?: boolean;
   /** Page number, from 1. */
   page?: number;
   /** Jobs per page. */

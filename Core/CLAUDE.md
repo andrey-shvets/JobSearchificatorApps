@@ -10,7 +10,6 @@ In-memory test host for the solution's ASP.NET Core services. `ServicesTestFrame
 ## Build configuration
 - No `Directory.Build.props` / `Directory.Packages.props` in this folder: both live in the solution root and apply to every project (net11.0, Nullable, ImplicitUsings, analyzers with `EnforceCodeStyleInBuild`, `GenerateDocumentationFile`, central package management with floating versions).
 - Package references carry no `Version`; add new packages to the root `Directory.Packages.props`. Runtime-bound packages (ASP.NET Core, EF Core, Microsoft.Extensions.*) stay on `11.*`.
-- `Microsoft.Bcl.Cryptography` is a transitive pin for a vulnerability; restore shows NU1903 without it.
 - Builds must stay at 0 warnings.
 
 ## Commands (from the solution root)

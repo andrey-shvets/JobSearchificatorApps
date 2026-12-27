@@ -300,6 +300,15 @@ export class AppPage {
     return textsOf(document.body, 'mat-option');
   }
 
+  /** Opens the list of sort fields and chooses one. */
+  async chooseSort(field: string): Promise<void> {
+    this.find('app-job-sort .mat-mdc-select-trigger').click();
+    await this.settle();
+    const options = Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+    options.find((option) => option.textContent.trim() === field)!.click();
+    await this.settle();
+  }
+
   get copyLinkButtonName(): string {
     return this.copyLinkButton.textContent.trim();
   }

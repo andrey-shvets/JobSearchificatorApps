@@ -5,9 +5,9 @@ namespace JobReviewer.Api.Data;
 internal interface IJobsRepository
 {
     /// <summary>
-    /// Returns one page of the jobs that pass <paramref name="filter"/>, newest fetched first, and their total count.
+    /// Returns one page of the jobs that pass <paramref name="filter"/>, in the given <paramref name="order"/>, and their total count.
     /// </summary>
-    Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, int page, int pageSize, CancellationToken cancellationToken);
+    Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, JobsOrder order, int page, int pageSize, CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns the job with <paramref name="id"/>, or <see langword="null"/> when it does not exist.

@@ -350,6 +350,53 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await ExpectListShows(newAndSkippedJobs);
     }
 
+    // Not in parallel: reviews saved by other tests would change the sorted list.
+    [Test]
+    [NotInParallel]
+    public async Task ReviewJobInListSortedByReviewStatus_JobKeepsPlaceUntilReload()
+    {
+        const long JobId = 46;
+        var job = await JobsClient.GetJob(JobId);
+        var otherJob = await JobsClient.GetJob(47);
+        var jobsBeforeReview = await JobsClient.GetJobs(sort: "reviewStatus");
+        await new SortBar(Page).ChooseAsync("Review status");
+        await ExpectListShows(jobsBeforeReview);
+
+        await JobsPage.CardOf(job.Title).ClickAsync();
+        await ReviewSection.Applied.ClickAsync();
+        await ReviewSection.Save.ClickAsync();
+        await ExpectStatus(job, ReviewStatus.Applied);
+        await ExpectListShows(jobsBeforeReview);
+
+        await JobsPage.CardOf(otherJob.Title).ClickAsync();
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(otherJob.Title);
+        await Page.GoBackAsync();
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(job.Title);
+        await ExpectListShows(jobsBeforeReview);
+
+        await Page.ReloadAsync();
+
+        var jobsAfterReview = await JobsClient.GetJobs(sort: "reviewStatus");
+        jobsAfterReview.Items.Select(item => item.Id).Should().NotEqual(jobsBeforeReview.Items.Select(item => item.Id));
+        await ExpectListShows(jobsAfterReview);
+    }
+
+    [Test]
+    public async Task ChangeOrderWithUnsavedReview_KeepsChanges()
+    {
+        const long JobId = 48;
+        var job = await OpenJobWithReview(JobId, ReviewStatus.New);
+        await ReviewSection.Applied.ClickAsync();
+        await ReviewSection.Note.FillAsync(NewNote);
+
+        await new SortBar(Page).ChooseAsync("Company");
+
+        await Expect(Page).ToHaveURLAsync($"{AddressOf(job)}?sort=company");
+        await Expect(ReviewSection.UnsavedReviewWindow).ToBeHiddenAsync();
+        await Expect(ReviewSection.Applied).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(ReviewSection.Note).ToHaveValueAsync(NewNote);
+    }
+
     /// <summary>
     /// Saves a review through the API, then opens the job on the page.
     /// </summary>

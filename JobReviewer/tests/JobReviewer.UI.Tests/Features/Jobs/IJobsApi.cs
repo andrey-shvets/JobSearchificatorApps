@@ -17,7 +17,9 @@ public interface IJobsApi
         [Query] IEnumerable<string>? workplaceType = null,
         [Query] IEnumerable<string>? reviewStatus = null,
         [Query] string? fetchedFrom = null,
-        [Query] string? fetchedTo = null);
+        [Query] string? fetchedTo = null,
+        [Query] string? sort = null,
+        [Query] bool? reverse = null);
 
     [Get("api/jobs/{id}")]
     Task<JobDetail> GetJob([Path] long id);

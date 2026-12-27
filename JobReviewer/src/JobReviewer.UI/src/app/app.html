@@ -13,44 +13,49 @@
 </mat-toolbar>
 
 <app-job-filters
-  [(filter)]="store.filter"
+  [(query)]="store.query"
   [choices]="store.choices()"
   [failed]="!!store.options.error()"
 />
 
 <main>
-  <section class="list" aria-label="Jobs">
-    @if (store.wrongDateRange()) {
-      <p class="message">Fetched from must not be later than Fetched to.</p>
-    } @else if (store.jobs.isLoading()) {
-      <p class="message">Loading jobs…</p>
-    } @else if (store.jobs.error()) {
-      <p class="message">Could not load jobs.</p>
-    } @else if (store.jobs.hasValue()) {
-      @for (item of store.jobs.value().items; track item.id) {
-        <a
-          class="card"
-          [routerLink]="jobLink(item)"
-          [class.selected]="item.id === openJobId()"
-          [attr.aria-current]="item.id === openJobId() ? 'page' : null"
-        >
-          <span class="title">{{ item.title }}</span>
-          <span>{{ item.company }} · {{ item.location }}</span>
-          <span class="tags">
-            <span class="tag" [class]="item.verdict">{{ evaluationLabel(item) }}</span>
-            <span class="tag">{{ item.titleType }}</span>
-            <span class="tag">{{ item.reviewStatus }}</span>
-            @if (item.linkedInMatch) {
-              <span class="tag">LinkedIn: {{ item.linkedInMatch }}</span>
-            }
-          </span>
-          <span class="secondary">{{ item.fetchedAt | date: 'd MMM y' }}</span>
-        </a>
-      } @empty {
-        <p class="message">No jobs.</p>
+  <div class="jobs">
+    <app-job-sort [(query)]="store.query" />
+
+    <section class="list" aria-label="Jobs">
+      @if (store.wrongDateRange()) {
+        <p class="message">Fetched from must not be later than Fetched to.</p>
+      } @else if (store.jobs.isLoading()) {
+        <p class="message">Loading jobs…</p>
+      } @else if (store.jobs.error()) {
+        <p class="message">Could not load jobs.</p>
+      } @else if (store.jobs.hasValue()) {
+        @for (item of store.jobs.value().items; track item.id) {
+          <a
+            class="card"
+            [routerLink]="jobLink(item)"
+            [queryParams]="store.params()"
+            [class.selected]="item.id === openJobId()"
+            [attr.aria-current]="item.id === openJobId() ? 'page' : null"
+          >
+            <span class="title">{{ item.title }}</span>
+            <span>{{ item.company }} · {{ item.location }}</span>
+            <span class="tags">
+              <span class="tag" [class]="item.verdict">{{ evaluationLabel(item) }}</span>
+              <span class="tag">{{ item.titleType }}</span>
+              <span class="tag">{{ item.reviewStatus }}</span>
+              @if (item.linkedInMatch) {
+                <span class="tag">LinkedIn: {{ item.linkedInMatch }}</span>
+              }
+            </span>
+            <span class="secondary">{{ item.fetchedAt | date: 'd MMM y' }}</span>
+          </a>
+        } @empty {
+          <p class="message">No jobs.</p>
+        }
       }
-    }
-  </section>
+    </section>
+  </div>
 
   <section class="detail" aria-label="Job details">
     <router-outlet />

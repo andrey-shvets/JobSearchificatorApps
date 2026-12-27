@@ -36,8 +36,15 @@ main {
   overflow-y: auto;
 }
 
-.list {
+.jobs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.list {
+  flex: 1;
 }
 
 .card {

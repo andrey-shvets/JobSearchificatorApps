@@ -1,0 +1,18 @@
+<mat-form-field subscriptSizing="dynamic">
+  <mat-label>Sort by</mat-label>
+  <mat-select [value]="query().sort" (selectionChange)="sortBy($event.value)">
+    @for (field of fields; track field.value) {
+      <mat-option [value]="field.value">{{ field.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<button
+  matIconButton
+  type="button"
+  aria-label="Reverse order"
+  title="Reverse order"
+  [attr.aria-pressed]="query().reverse"
+  (click)="toggleReverse()"
+>
+  ⇅
+</button>

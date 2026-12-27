@@ -2,6 +2,39 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 8 (2026-12-27): sorting of the job list
+
+**Goal:** the user can sort the job list in the UI. Added during the grilling: the filters and the order survive a page reload.
+
+**Decisions**
+- Sort fields: fetch date, verdict with score, title, company, location, title type, review status, LinkedIn match. Each has a natural order that can be reversed. The default stays newest first.
+- The API sorts (`sort`, `reverse`), because the UI loads only the first 50 jobs. Loading all jobs and sorting in the UI was rejected: it saves one local request per change of order, and the loaded amount grows with every Collector run.
+- `reverse` instead of `asc` / `desc`: best first is ascending by verdict, but descending by score. An unknown `sort` or `reverse` value returns 400. `/api/options` does not return the sort fields; the UI holds the list.
+- Verdict: best first, then the higher score. Title type and review status: the order of the filter lists. LinkedIn match: labels A to Z. Jobs without a verdict (failed evaluations included) or without a label are last in both directions.
+- Equal values: newest fetch date, then the higher job ID, in both directions.
+- Text is compared by language-neutral .NET rules, through a collation on the API's connection; the database file does not change. SQLite's `NOCASE` was rejected: it places `Łódź` after everything that starts with Z. The filters keep their A–Z rule.
+- Control: `Sort by` and `Reverse order` above the list, visible while it scrolls. Another field starts in its natural order. A new order shows the list from the top, and the open job stays open.
+- After a review or a title type change the job keeps its place until the filters or the order change, or the page is reloaded.
+- The page address holds the filters and the order, without empty and default values. This replaces the iteration 7 decision "The link holds no filters". Browser storage was rejected: a bookmark or a copied address would not hold them. `Copy link` still copies the job's address only.
+- A change of the filters or the order updates the current step of the browser history, so Back still opens the previous job, with the filters and the order of that step.
+- A filter value in a link that is not offered is shown as selected, so that it can be cleared. An unknown sort field or `reverse` value and a malformed date in a link are ignored.
+
+**Changes**
+- `JobReviewer.Api`: `JobSortField`, `JobsOrder`, `sort` and `reverse` in `JobsQuery`, the order in `JobsRepository`, the text collation in `SqliteConnectionFactory`; README (`TitleTypes` also sets the order of the menu, the filter and the sorting).
+- `JobReviewer.UI`: new `job-sort` and `jobs-query.ts` (reads and writes the link parameters); `jobs-store.ts` keeps the address and the list in step; `job-filters` shows the filters from the address.
+- Tests: `JobsSortTests` (API); `JobSortTests` and `JobListAddressTests` (browser), new cases in `JobReviewTests` and `JobLinkTests`; `jobs-query.spec.ts`, `job-sort.spec.ts`. `FilterAndSelectJob_KeepsFilteredList` now expects the filter in the address.
+- After a code review: tests for a pause between two typed words of the title filter, and for retyping a part of a date.
+- `SortBar.ChooseAsync` waits until the list of sort fields is closed. Without this, `ReturnToDefaultOrder_RemovesOrderFromAddress` failed in 5 of 60 repeated runs; with it, in none.
+- Repository: the pin of `Microsoft.Bcl.Cryptography` is removed; restore reports no vulnerability without it.
+- Documents: `design.md` (sorting, sort control, filters and order in the address; the backlog item about filters in the link is removed; `runs.status` is `running` until a run ends), `Core/CLAUDE.md`.
+
+**Verified:** `check.ps1` passes with 0 warnings: `JobReviewer.Api.Tests` 161/161, `JobReviewer.UI.Tests` 101/101, UI component tests 113/113, Core tests 25/25. With 30,000 generated jobs, `GET /api/jobs` takes 0.22–0.30 s for every sort field, the same as for the default order.
+
+**Open**
+- `Copy link` shows no message when the browser refuses access to the clipboard.
+
+**Next iteration (9):** mutation testing of the API, then of the UI.
+
 ## Iteration 7 (2026-12-27): app version, job link, title type
 
 **Goal:** three small UI features: show the app version, show the job ID and give each job a direct link, change the title type of a job.
