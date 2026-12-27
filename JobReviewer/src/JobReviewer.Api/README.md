@@ -12,6 +12,8 @@ dotnet build JobReviewer/src/JobReviewer.Api
 
 Each build also writes `openapi.json` in the project folder: the API contract that the UI's API code is generated from (see the [UI README](../JobReviewer.UI/README.md#api-code)). Commit it together with the change in the API. For this the build starts the API without opening the database.
 
+The build also sets the version of the app, which `GET /api/version` returns and the UI shows. [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning) takes the major and minor numbers from `version.json` in the solution root and counts the commits for the patch number. To raise the minor version, change `version` in that file; the patch number then starts again. Uncommitted changes do not change the patch number.
+
 Every endpoint needs a name, for example `.WithName("getJobs")`: it becomes the name of the generated UI function.
 
 ## Run

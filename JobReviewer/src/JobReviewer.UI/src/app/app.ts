@@ -7,6 +7,7 @@ import {
   getJobsResource,
   GetJobsParams,
   getOptionsResource,
+  getVersionResource,
   JobDetail,
   JobListItem,
 } from './api/api';
@@ -55,6 +56,8 @@ export class App {
   protected readonly job = getJobResource(this.selectedId);
 
   protected readonly options = getOptionsResource();
+
+  protected readonly version = getVersionResource();
 
   protected readonly choices = computed(() =>
     this.options.hasValue() ? this.options.value() : undefined,

@@ -1,5 +1,10 @@
 <mat-toolbar class="header">
-  <h1>Job Reviewer</h1>
+  <div class="name">
+    <h1>Job Reviewer</h1>
+    @if (version.hasValue()) {
+      <span class="secondary">v{{ version.value().version }}</span>
+    }
+  </div>
   @if (jobs.hasValue()) {
     <span class="count"
       >Showing {{ jobs.value().items.length }} of {{ jobs.value().totalCount }}</span

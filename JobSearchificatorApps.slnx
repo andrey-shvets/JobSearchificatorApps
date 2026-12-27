@@ -32,6 +32,7 @@
     <File Path="CLAUDE.md" />
     <File Path="coverage.settings.xml" />
     <File Path="global.json" />
+    <File Path="version.json" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">
     <File Path="JobReviewer/src/JobReviewer.Api/README.md" />

@@ -29,7 +29,7 @@ One entry per iteration, newest first. Kickoff prompts: current one in `../../ki
 - `design.md`: review behavior and layout; new backlog entries (log strategy, job ID and direct link, narrow window check, skip reasons in the database).
 - API contract for the UI (separate session, `tool-prep.md` item 6): the UI's API code is generated from `openapi.json` by Orval.
 
-**Verified:** `JobReviewer.Api.Tests` 136/136, `JobReviewer.UI.Tests` 55/55, UI component tests 70/70, Core tests 25/25 pass; full `.slnx` build and UI build 0 errors, 0 warnings.
+**Verified:** `JobReviewer.Api.Tests` 136/136, `JobReviewer.UI.Tests` 56/56, UI component tests 71/71, Core tests 25/25 pass; full `.slnx` build and UI build 0 errors, 0 warnings.
 
 **Open**
 - The review section was not checked in a narrow window (backlog, low priority).

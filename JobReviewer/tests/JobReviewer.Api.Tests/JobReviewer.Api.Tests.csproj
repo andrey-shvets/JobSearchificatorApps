@@ -16,6 +16,7 @@
 
 	<ItemGroup>
 		<None Include="..\..\src\JobReviewer.Api\Data\Schema\*.sql" Link="Infrastructure\Schema\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\..\..\version.json" Link="version.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>

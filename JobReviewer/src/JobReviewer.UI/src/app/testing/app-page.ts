@@ -10,16 +10,20 @@ import { App } from '../app';
 /** What the request for the choices returns; `pending` leaves it unanswered. */
 type Choices = { skipReasons: string[] } | 'pending' | 'failed';
 
+/** The version the API returns; `pending` leaves the request unanswered. */
+type Version = { number: string } | 'pending' | 'failed';
+
 /** The rendered app with a mocked API: answers its requests and reads what the user sees. */
 export class AppPage {
   private readonly http: HttpTestingController;
   private readonly fixture: ComponentFixture<App>;
 
-  private constructor(choices: Choices) {
+  private constructor(choices: Choices, version: Version) {
     TestBed.configureTestingModule({ imports: [App], providers: [provideHttpClientTesting()] });
     this.http = TestBed.inject(HttpTestingController);
     this.fixture = TestBed.createComponent(App);
     this.fixture.detectChanges();
+    this.answerVersion(version);
     // The app loads the choices when the page opens.
     const optionsRequests = this.http.match('/api/options');
 
@@ -45,8 +49,19 @@ export class AppPage {
   }
 
   /** Renders the app; the job list request stays pending. */
-  static open(choices: Choices = { skipReasons: [] }): AppPage {
-    return new AppPage(choices);
+  static open(
+    choices: Choices = { skipReasons: [] },
+    version: Version = { number: '0.1.1' },
+  ): AppPage {
+    return new AppPage(choices, version);
+  }
+
+  /** Renders the app with a loaded job list. */
+  static async openWithVersion(version: Version): Promise<AppPage> {
+    const page = AppPage.open({ skipReasons: [] }, version);
+    await page.respondWithJobs([]);
+
+    return page;
   }
 
   static async openWithJobs(...jobs: JobListItem[]): Promise<AppPage> {
@@ -74,6 +89,10 @@ export class AppPage {
 
   get header(): HTMLElement {
     return this.find('mat-toolbar');
+  }
+
+  get headerTexts(): string[] {
+    return textsOf(this.header, 'h1, span');
   }
 
   get list(): HTMLElement {
@@ -279,6 +298,20 @@ export class AppPage {
 
   async failDetails(job: JobListItem): Promise<void> {
     await this.fail(`/api/jobs/${job.id}`);
+  }
+
+  private answerVersion(version: Version): void {
+    const request = this.http.expectOne('/api/version');
+
+    if (version === 'pending') return;
+
+    if (version === 'failed') {
+      request.flush(null, { status: 503, statusText: 'Service Unavailable' });
+
+      return;
+    }
+
+    request.flush({ version: version.number });
   }
 
   private clickButton(container: HTMLElement, name: string): void {

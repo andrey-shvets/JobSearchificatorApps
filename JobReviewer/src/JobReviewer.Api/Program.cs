@@ -6,6 +6,7 @@ using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Options;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Features.TitleType;
+using JobReviewer.Api.Features.Version;
 using JobReviewer.Api.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,7 @@ app.MapJobsEndpoints();
 app.MapOptionsEndpoints();
 app.MapReviewEndpoints();
 app.MapTitleTypeEndpoints();
+app.MapVersionEndpoints();
 
 // A build must not touch the database.
 if (!OpenApiContract.IsBeingGenerated)

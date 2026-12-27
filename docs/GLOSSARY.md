@@ -4,6 +4,12 @@ Collects LinkedIn jobs, evaluates them with an LLM, and lets the user review the
 
 ## Language
 
+**Job ID**:
+The number LinkedIn gives a job. It identifies the job everywhere in the project.
+
+**Title Type**:
+The kind of role a job title stands for, such as SDET or QA. The Collector sets it, and the user can change it.
+
 **Verdict**:
 The Evaluator's conclusion about how well a job fits: strong, stretch, weak or skip. A job without a completed evaluation has none.
 

@@ -262,6 +262,14 @@ export interface UpdateTitleTypeRequest {
   titleType: string | null;
 }
 
+/**
+ * Version of the app.
+ */
+export interface VersionResponse {
+  /** Major, minor and patch, for example `0.1.15`. The patch number grows with each commit. */
+  version: string;
+}
+
 export type GetJobsParams = {
   /** Text the job title contains. */
   title?: string;
@@ -461,6 +469,12 @@ export function getOptionsResource(options?: OrvalHttpResourceOptions<OptionsRes
   return httpResource<OptionsResponse>(() => applyOrvalRequestExtension(`/api/options`, options), options);
 }
 
+export function getVersionResource(options: OrvalHttpResourceOptions<VersionResponse, unknown> & { defaultValue: NoInfer<VersionResponse> }): HttpResourceRef<VersionResponse>;
+export function getVersionResource(options?: OrvalHttpResourceOptions<VersionResponse, unknown>): HttpResourceRef<VersionResponse | undefined>;
+export function getVersionResource(options?: OrvalHttpResourceOptions<VersionResponse, unknown>): HttpResourceRef<VersionResponse | undefined> {
+  return httpResource<VersionResponse>(() => applyOrvalRequestExtension(`/api/version`, options), options);
+}
+
 
 interface HttpClientOptions {
   readonly headers?: HttpHeaders | Record<string, string | string[]>;
@@ -590,6 +604,9 @@ export class JobReviewerApiV1Service {
 export type GetJobsResourceResult = NonNullable<PagedResponseOfJobListItem>
 export type GetJobResourceResult = NonNullable<JobDetail>
 export type GetOptionsResourceResult = NonNullable<OptionsResponse>
+export type GetVersionResourceResult = NonNullable<VersionResponse>
+
+
 
 
 

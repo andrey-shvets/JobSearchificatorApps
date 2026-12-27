@@ -39,6 +39,10 @@
 		<PackageVersion Include="TUnit.Playwright" Version="*" />
 	</ItemGroup>
 
+	<ItemGroup Label="Build">
+		<PackageVersion Include="Nerdbank.GitVersioning" Version="*" />
+	</ItemGroup>
+
 	<ItemGroup Label="Analyzers">
 		<PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="*" />
 		<PackageVersion Include="StyleCop.Analyzers" Version="*" />

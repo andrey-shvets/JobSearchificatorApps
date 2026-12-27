@@ -263,6 +263,26 @@
           }
         }
       }
+    },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "JobReviewer.Api"
+        ],
+        "operationId": "getVersion",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -754,10 +774,26 @@
           "skip",
           null
         ]
+      },
+      "VersionResponse": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Major, minor and patch, for example `0.1.15`. The patch number grows with each commit."
+          }
+        },
+        "description": "Version of the app."
       }
     }
   },
   "tags": [
+    {
+      "name": "JobReviewer.Api"
+    },
     {
       "name": "JobsEndpoints"
     },
