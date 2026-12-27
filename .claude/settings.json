@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git -C * commit)",
+      "Bash(git -C * commit *)",
+      "Bash(*mutation-tests.ps1*)",
+      "Bash(dotnet stryker *)",
+      "Bash(*stryker run*)",
+      "Bash(npm *test:mutation*)",
+      "PowerShell(git commit *)",
+      "PowerShell(git -C * commit)",
+      "PowerShell(git -C * commit *)",
+      "PowerShell(*mutation-tests.ps1*)",
+      "PowerShell(dotnet stryker *)",
+      "PowerShell(*stryker run*)",
+      "PowerShell(npm *test:mutation*)"
+    ]
+  }
+}

@@ -2,6 +2,58 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 11 (2026-12-27 – 2026-12-28): plan of the Collector
+
+**Goal:** an agreed plan for the Collector. No application code.
+
+**Decisions**
+- A shared data project comes first (`Core/src/JobSearch.Data`). The API's repositories move now, not later: the API tests cover them.
+- The types the repositories return move out of the API, and the API returns them directly. Separate types with a mapping were rejected: only the Reviewer reads them.
+- One repository per subject for all apps. Interfaces per app were rejected for now.
+- Database upgrades with numbered SQL scripts from the start.
+- The Collector starts with LinkedIn's public pages, without login, because this is easier than handling the login. The logged-in browser is deferred.
+- The Playwright library loads the pages, and the data is extracted from the HTML. Rejected: Playwright MCP, which needs an AI call for every job, and extraction from plain text, which loses what is the title, company or location.
+- Only the title and company are filtered before a job is opened. Every opened job is saved, and the detailed filter marks it afterwards, so that the user can accept a rejected job. A staging table is not needed.
+- Searches are stored in the database, and a repeated run reads only newer jobs.
+- LinkedIn's match label is not collected.
+
+**Changes**
+- Documents: `plan-1-collector.md` is rewritten; `design.md` (system overview, Collector, Evaluator, UI app, backlog, rejected options, unverified facts); `GLOSSARY.md` (Search).
+- `mutation-tests-collector.ps1`: a placeholder.
+
+**Verified:** the README and `CLAUDE.md` files and `design.md` were compared with the code; nothing to correct. `check.ps1` was not run, because no application code changed.
+
+**Open:** nothing. The missing message of `Copy link` moved to "Small additions" in the backlog (`design.md`).
+
+**Next iteration (12):** move the data access code to the shared data project.
+
+## Iteration 10 (2026-12-27): checks instead of written rules
+
+**Goal:** replace as much of the text written for agents as possible with code, analyzers, tests and database constraints.
+
+**Decisions**
+- Architecture tests use ArchUnitNET. NetArchTest was rejected: its last release is from 2021. `BannedApiAnalyzers` is not needed next to them.
+- Our own analyzers report warnings `JSA0001` to `JSA0005`. Their compiler package has a fixed version, because an analyzer must not reference a newer compiler than the one that loads it.
+- `PUT` becomes `PATCH` for the review request; the title type stays `PUT`. `skipped` always needs a reason. A request with only a note keeps the saved reason.
+- The database refuses verdicts, statuses, scores and time formats that are not allowed, and a reason without `skipped`. Existing database files keep their old tables.
+- Claude Code asks before a commit and before a mutation run. The settings are in the outer folder and in `JobSearchificatorApps` until only the second one is needed.
+- Dropped: a trial of the remaining text, a script for the iteration skills, a rules review skill, a separate documentation check.
+- Kickoff prompts are short and name only what the next goal needs.
+
+**Changes**
+- `Core`: `CodeRules.Analyzers`, `CodeRules.Tests`; `WebApplicationBuilder<T>.Create()` replaces the public constructor.
+- `JobReviewer.Api`: `PATCH /api/jobs/{id}/review`; `CHECK` constraints in `Data/Schema`. The test database was created again.
+- Existing violations of the new rules are fixed, mostly missing empty lines in tests.
+- The unused `ApiFixture` is removed from the API tests.
+- Documents: rules that are now checked are removed from the `CLAUDE.md` files. `design.md` points to the tests for the behavior of the UI. `tool-prep.md`, two skill copies and three of Claude's notes are deleted.
+
+**Verified:** `check.ps1` passes with 0 warnings: `CodeRules.Tests` 43/43, `JobReviewer.Api.Tests` 174/174, `JobReviewer.UI.Tests` 101/101, UI component tests 133/133, `WebAppTools.Tests` 23/23. Each architecture test and analyzer was seen to fail on code that breaks its rule. Mutation score of the API: 95.10% (194 of 204); the `updated_at` mutant is killed.
+
+**Open**
+- `Copy link` shows no message when the browser refuses access to the clipboard.
+
+**Next iteration (11):** plan the Collector; at most a very small first implementation.
+
 ## Iteration 9 (2026-12-27): mutation testing
 
 **Goal:** mutation testing of the API, then of the UI: find mutants that no test kills, and write the tests that are worth having. Added at the end: partial review updates, and the removal of EF Core from the test framework.

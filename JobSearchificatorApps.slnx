@@ -35,6 +35,7 @@
     <File Path="coverage.settings.xml" />
     <File Path="dotnet-tools.json" />
     <File Path="global.json" />
+    <File Path="mutation-tests-collector.ps1" />
     <File Path="mutation-tests.ps1" />
     <File Path="version.json" />
   </Folder>

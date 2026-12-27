@@ -7,6 +7,9 @@ Collects LinkedIn jobs, evaluates them with an LLM, and lets the user review the
 **Job ID**:
 The number LinkedIn gives a job. It identifies the job everywhere in the project.
 
+**Search**:
+A LinkedIn job search that the Collector runs, saved as a link under a unique name. The link includes the filters set on LinkedIn.
+
 **Title Type**:
 The kind of role a job title stands for, such as SDET or QA. The Collector sets it, and the user can change it.
 
