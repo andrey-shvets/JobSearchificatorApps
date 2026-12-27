@@ -1,6 +1,6 @@
 # Core: in-memory test host for ASP.NET Core services
 
-`ServicesTestFramework.WebAppTools` starts an ASP.NET Core service in memory (`WebApplicationFactory`) for integration tests, and lets a test replace services, configuration, the EF Core `DbContext`, logging and authentication before the service starts.
+`ServicesTestFramework.WebAppTools` starts an ASP.NET Core service in memory (`WebApplicationFactory`) for integration tests, and lets a test replace services, configuration, logging and authentication before the service starts.
 
 Used by the solution's API test projects (e.g. `JobReviewer.Api.Tests`).
 
@@ -39,24 +39,6 @@ Removes every registration of `TService` and registers the replacement with the 
 - `Swap<TService>(TService implementationInstance)`
 - `Swap<TService, TImplementation>()`
 - `Swap<TService>(Func<IServiceProvider, TService> implementationFactory)`
-
-### SwapDbContext
-
-`SwapDbContext<TContext>(Action<DbContextOptionsBuilder> dbContextConfiguration)`
-
-Replaces the registered `TContext` configuration. To run against an in-memory SQLite database, the test owns an open connection, because the database lives only while its connection is open:
-
-```csharp
-await using var connection = new SqliteConnection("DataSource=:memory:");
-await connection.OpenAsync();
-
-await using var factory = new WebApplicationBuilder<Program>()
-    .SwapDbContext<JobsContext>(options => options.UseSqlite(connection))
-    .Build();
-
-await using (var scope = factory.Services.CreateAsyncScope())
-    await scope.ServiceProvider.GetRequiredService<JobsContext>().Database.EnsureCreatedAsync();
-```
 
 ### ConfigureServices
 

@@ -6,6 +6,7 @@
   "coverageAnalysis": "perTest",
   "ignorers": ["angular"],
   "concurrency": 6,
+  "timeoutMS": 20000,
   "reporters": ["progress", "clear-text", "html", "json"],
   "clearTextReporter": { "reportMutants": false, "reportTests": false }
 }

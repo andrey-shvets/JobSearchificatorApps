@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -57,18 +56,6 @@ public class WebApplicationBuilder<TEntryPoint> where TEntryPoint : class
         where TService : class
     {
         ServicesConfigurations.Add(services => services.Swap<TService>(implementationFactory));
-
-        return this;
-    }
-
-    /// <summary>
-    /// Replaces existing <typeparamref name="TContext"/> in <see cref="IServiceCollection"/> with context
-    /// configured by <paramref name="dbContextConfiguration"/>.
-    /// </summary>
-    public WebApplicationBuilder<TEntryPoint> SwapDbContext<TContext>(Action<DbContextOptionsBuilder> dbContextConfiguration)
-        where TContext : DbContext
-    {
-        ServicesConfigurations.Add(services => services.SwapDbContext<TContext>(dbContextConfiguration));
 
         return this;
     }

@@ -1,4 +1,4 @@
-import { JobDetail } from './api/api';
+import { JobDetail, UpdateReviewRequest } from './api/api';
 import { AppPage, isClosingPrevented, tagsOf } from './testing/app-page';
 import { createJob } from './testing/job-data';
 
@@ -166,9 +166,31 @@ describe('Job review', () => {
     expect(page.isSaveEnabled).toBe(true);
   });
 
-  it.each<{ name: string; typed: string; saved: string | null }>([
+  it.each<{ name: string; change: (page: AppPage) => void; request: UpdateReviewRequest }>([
+    {
+      name: 'status',
+      change: (page) => page.clickReviewButton('Applied'),
+      request: { status: 'applied', reason: null },
+    },
+    {
+      name: 'skip reason',
+      change: (page) => page.clickReviewButton('Low salary'),
+      request: { status: 'skipped', reason: 'Low salary' },
+    },
+    { name: 'note', change: (page) => page.typeNote(NOTE), request: { note: NOTE } },
+  ])('sends only what was changed: $name', async ({ change, request }) => {
+    const job = createJob(1, { ...SKIPPED, reviewNote: 'Old note' });
+    const page = await AppPage.openWithDetails(job, SKIP_REASONS);
+    change(page);
+
+    page.clickReviewButton('Save');
+
+    expect(page.takeReviewRequest(job).request.body).toEqual(request);
+  });
+
+  it.each<{ name: string; typed: string; saved: string }>([
     { name: 'text', typed: ' abc  ', saved: 'abc' },
-    { name: 'only spaces', typed: '  ', saved: null },
+    { name: 'only spaces', typed: '  ', saved: '' },
   ])('saves the note without the spaces around it: $name', async ({ typed, saved }) => {
     const job = createJob(1, { reviewNote: NOTE });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
@@ -177,7 +199,7 @@ describe('Job review', () => {
     page.clickReviewButton('Save');
 
     const { request } = page.takeReviewRequest(job);
-    expect(request.body).toEqual({ status: 'new', reason: null, note: saved });
+    expect(request.body).toEqual({ note: saved });
   });
 
   it('has nothing more to save after another skip reason is saved', async () => {
@@ -360,9 +382,17 @@ describe('Job review', () => {
     listRequest.flush(null, { status: 503, statusText: 'Service Unavailable' });
     await page.stable();
     page.clickReviewButton('Applied');
+    // Angular reports an error in the code that runs after the save only in the console.
+    const consoleError = vi.spyOn(console, 'error');
 
-    page.clickReviewButton('Save');
-    await page.respondToReview(job);
+    try {
+      page.clickReviewButton('Save');
+      await page.respondToReview(job);
+
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
 
     expect(page.currentReview).toEqual(['Current: Applied']);
     expect(page.reviewMessages).not.toContain(SAVE_ERROR);

@@ -23,8 +23,11 @@ internal static class ReviewEndpoints
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
-        if (request.Status is not { } status)
-            return Invalid("status", "Required.");
+        var status = request.Status;
+        var note = request.Note?.Trim();
+
+        if (status is null && note is null)
+            return Invalid("status", "Required when no note is sent.");
 
         var requestedReason = request.Reason?.Trim();
         var hasReason = !string.IsNullOrEmpty(requestedReason);
@@ -56,11 +59,6 @@ internal static class ReviewEndpoints
             if (reason is null)
                 return Invalid("reason", ChoiceList.MustBeOneOf(skipReasons));
         }
-
-        var note = request.Note?.Trim();
-
-        if (string.IsNullOrEmpty(note))
-            note = null;
 
         var updated = await reviewRepository.UpsertAsync(id, status, reason, note, timeProvider.GetUtcNow(), cancellationToken);
 

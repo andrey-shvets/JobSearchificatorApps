@@ -18,9 +18,10 @@ import { firstValueFrom } from 'rxjs';
 import { JobDetail, JobReviewerApiV1Service, ReviewStatus, UpdateReviewRequest } from './api/api';
 import { UnsavedReview, UnsavedReviewAnswer } from './unsaved-review';
 
-export type NewReview = UpdateReviewRequest & { status: ReviewStatus };
+type Choice = { status: ReviewStatus; reason: string | null };
 
-type Choice = Pick<NewReview, 'status' | 'reason'>;
+/** What the user changed in a review: the choice, the note, or both. */
+export type ReviewChanges = { choice?: Choice; note?: string };
 
 /** The review of a job: a status or a skip reason, and a note. Nothing is sent before Save. */
 @Component({
@@ -42,7 +43,7 @@ export class JobReview {
 
   readonly skipReasonsFailed = input(false);
 
-  readonly saved = output<NewReview>();
+  readonly saved = output<ReviewChanges>();
 
   protected readonly statuses: { status: ReviewStatus; label: string }[] = [
     { status: 'applied', label: 'Applied' },
@@ -87,8 +88,15 @@ export class JobReview {
     return reason !== null && skipReasons && !skipReasons.includes(reason) ? reason : undefined;
   });
 
+  /** The note without the spaces around it when it differs from the saved one; undefined otherwise. */
+  private readonly newNote = computed(() => {
+    const note = this.note().trim();
+
+    return note === this.savedNote().trim() ? undefined : note;
+  });
+
   private readonly changed = computed(
-    () => this.newChoice() !== undefined || this.note().trim() !== this.savedNote().trim(),
+    () => this.newChoice() !== undefined || this.newNote() !== undefined,
   );
 
   protected readonly canSave = computed(
@@ -186,14 +194,14 @@ export class JobReview {
   }
 
   private async sendReview(): Promise<boolean> {
-    // Without a reason the API keeps the current one of a skipped job.
-    const choice = this.newChoice() ?? { status: this.job().reviewStatus, reason: null };
-    const review: NewReview = { ...choice, note: this.note().trim() || null };
+    const changes: ReviewChanges = { choice: this.newChoice(), note: this.newNote() };
+    // The API keeps everything left out, so a page with old data does not overwrite newer values.
+    const request: UpdateReviewRequest = { ...changes.choice, note: changes.note };
     this.saving.set(true);
     this.failed.set(false);
 
     try {
-      await firstValueFrom(this.api.updateReview(this.job().id, review));
+      await firstValueFrom(this.api.updateReview(this.job().id, request));
     } catch {
       this.failed.set(true);
 
@@ -202,7 +210,7 @@ export class JobReview {
       this.saving.set(false);
     }
 
-    this.saved.emit(review);
+    this.saved.emit(changes);
 
     return true;
   }

@@ -13,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Title } from '@angular/platform-browser';
 import { getJobResource, JobDetail } from './api/api';
 import { jobIdOf, jobLink } from './job-link';
-import { JobReview, NewReview } from './job-review';
+import { JobReview, ReviewChanges } from './job-review';
 import { evaluationLabel } from './jobs';
 import { JobsStore } from './jobs-store';
 import { TitleType } from './title-type';
@@ -95,17 +95,18 @@ export class JobDetails {
   }
 
   /** Shows a saved review without reloading. */
-  protected showReview(id: number, { status, reason, note }: NewReview): void {
+  protected showReview(id: number, { choice, note }: ReviewChanges): void {
     this.job.update(
       (job) =>
         job && {
           ...job,
-          reviewStatus: status,
-          reviewReason: reason ?? (status === 'skipped' ? job.reviewReason : null),
-          reviewNote: note,
+          reviewStatus: choice?.status ?? job.reviewStatus,
+          reviewReason: choice ? choice.reason : job.reviewReason,
+          reviewNote: note ?? job.reviewNote,
         },
     );
-    this.store.updateJob(id, { reviewStatus: status });
+
+    if (choice) this.store.updateJob(id, { reviewStatus: choice.status });
   }
 
   /** Shows a saved title type without reloading. */

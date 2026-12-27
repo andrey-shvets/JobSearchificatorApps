@@ -22,6 +22,11 @@ describe('Jobs query', () => {
       params: { titleType: ['QA', 'SDET', 'QA'] },
       values: { titleType: ['QA', 'SDET'] },
     },
+    {
+      name: 'workplace type',
+      params: { workplaceType: 'Remote' },
+      values: { workplaceType: ['Remote'] },
+    },
     { name: 'a choice not offered', params: { verdict: 'best' }, values: { verdict: ['best'] } },
     { name: 'a blank choice', params: { verdict: ' ' }, values: {} },
     { name: 'title', params: { title: ' sdet ' }, values: { title: 'sdet' } },

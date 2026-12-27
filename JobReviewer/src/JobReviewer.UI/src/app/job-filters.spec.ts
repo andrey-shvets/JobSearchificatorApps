@@ -92,6 +92,20 @@ describe('Job filters', () => {
     expect(page.list.textContent.trim()).toBe('Fetched from must not be later than Fetched to.');
   });
 
+  it('requests the jobs of a single day', async () => {
+    const day = '2026-12-18';
+    const page = await AppPage.openWithJobs(createJob(1));
+
+    page.enterDateFilter('Fetched from', day);
+    page.enterDateFilter('Fetched to', day);
+
+    const requests = await page.takeJobsRequests();
+    expect(requests.at(-1)!.request.urlWithParams).toBe(
+      `/api/jobs?fetchedFrom=${day}&fetchedTo=${day}`,
+    );
+    expect(page.list.textContent).not.toContain('must not be later');
+  });
+
   it('requests jobs again when the date range is corrected', async () => {
     const page = await AppPage.openWithJobs(createJob(1));
     page.enterDateFilter('Fetched from', '2026-12-18');

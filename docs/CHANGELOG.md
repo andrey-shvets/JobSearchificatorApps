@@ -2,6 +2,39 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 9 (2026-12-27): mutation testing
+
+**Goal:** mutation testing of the API, then of the UI: find mutants that no test kills, and write the tests that are worth having. Added at the end: partial review updates, and the removal of EF Core from the test framework.
+
+**Decisions**
+- API: Stryker.NET as a local tool. UI: StrykerJS, which starts Vitest itself; AnalogJS compiles the Angular code for it. Running `ng test` for every mutant was rejected: about an hour per run.
+- Mutation tests are separate from `check.ps1` and are started when needed. There is no minimum score.
+- Mutants that are never of interest are excluded in the settings, not with comments in the code: error texts, names of invalid parameters, the startup warning, the name of the health check, and code that only affects `openapi.json`. Every other survived mutant stays in the report, including those without an effect on the behavior.
+- The SQL is not checked in another way: no mutation testing tool was found that fits SQLite and .NET.
+- Test databases: the session setup keeps them when Stryker runs the tests (`STRYKER_MUTANT_FILE`), because several test processes use the folder. `mutation-tests.ps1` deletes the old ones before each run.
+- Tests do not read the database directly, so the mutant that changes the text format of `updated_at` survives.
+- A behavior that a browser test covers also gets a component test when the component's own logic decides it. Six such tests were added; this is an exception to "each behavior is tested in one place".
+- Easy Apply is removed from the database schema, the API, the UI and the test data: nobody needs it.
+- A review request contains only what the user changed. The API keeps every field left out, and a blank note removes the saved one. Before, saving in an old browser tab replaced a newer note and status (`audit-report.md`, problem 1).
+- The test framework no longer supports EF Core: the solution uses Dapper, and only the framework's own tests used it.
+
+**Changes**
+- `JobReviewer.Api`: partial update in `ReviewEndpoints` and `ReviewRepository`; a request that changes nothing returns 400. `errors.Add(...)` in `JobsQuery` and `SqliteSchema.Tables` as a computed property, so that Stryker can exclude or test them. README: guide for the mutation tests.
+- `JobReviewer.UI`: Save sends only the changes; `stryker.config.json`, `vitest.mutation.config.mts`, `vitest.mutation.setup.ts`, `npm run test:mutation`, README. Patched versions of `minimatch` and `qs` for Stryker through `overrides`.
+- `Core`: `SwapDbContext`, its tests, the example database and two EF Core packages are removed (`audit-report.md`, problem 6).
+- Tests: new cases for the API (largest page size, no configured title types, error body, partial review updates) and for the components (filters, sorting, title type, review, unsaved review, job not found). `GoBackWithUnsavedReviewAndStay_KeepsJobChangesAddressAndHistory` also checks the browser history.
+- Repository: `dotnet-tools.json`, `mutation-tests.ps1`.
+- Documents: `design.md` (review; the backlog item about mutation testing is removed), `JobSearchificatorApps/CLAUDE.md` (tool versions, no comments that only control a tool, test database folder), `Core/CLAUDE.md` and `Core/README.md` (no EF Core), `audit-report.md` (problems 1 and 6 solved).
+
+**Verified:** `check.ps1` passes with 0 warnings: `JobReviewer.Api.Tests` 170/170, `JobReviewer.UI.Tests` 101/101, UI component tests 133/133, Core tests 23/23. Mutation score of the API: 94.76% (199 of 210 mutants killed). Mutation score of the UI: 83.52% (451 of 540). Both runs took place before the partial review update.
+
+**Open**
+- The mutation tests were not repeated after the partial review update, so its code has no mutation result yet.
+- `Copy link` shows no message when the browser refuses access to the clipboard.
+- Whether the review request becomes `PATCH`, and whether the API still accepts `skipped` without a reason, are open questions of iteration 10.
+
+**Next iteration (10):** replace the written rules for agents with architecture tests, analyzers, database constraints, permissions and scripts, then measure which of the remaining text is useful.
+
 ## Iteration 8 (2026-12-27): sorting of the job list
 
 **Goal:** the user can sort the job list in the UI. Added during the grilling: the filters and the order survive a page reload.

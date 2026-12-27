@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ServicesTestFramework.ExampleApi.Configuration.Options;
 using ServicesTestFramework.ExampleApi.Endpoints;
-using ServicesTestFramework.ExampleApi.Repositories;
 using ServicesTestFramework.ExampleApi.Services;
 using ServicesTestFramework.ExampleApi.Services.Interfaces;
 
@@ -45,8 +44,6 @@ services.AddTransient<ITestTransientService, TestTransientService>();
 services.AddScoped<IMultipleImplementationsService, MultipleImplementationsService>();
 services.AddScoped<IMultipleImplementationsService, MultipleImplementationsExtraService>();
 
-services.AddTestDatabaseContext();
-
 var app = builder.Build();
 
 app.UseAuthentication();
@@ -54,7 +51,6 @@ app.UseAuthorization();
 
 app.MapFirstEndpoints();
 app.MapSecondEndpoints();
-app.MapTestDatabaseEndpoints();
 
 await app.RunAsync();
 

@@ -724,11 +724,6 @@
         "description": "Review status of a job (`review.status`)."
       },
       "UpdateReviewRequest": {
-        "required": [
-          "status",
-          "reason",
-          "note"
-        ],
         "type": "object",
         "properties": {
           "status": {
@@ -737,7 +732,7 @@
                 "type": "null"
               },
               {
-                "description": "Review status; required.",
+                "description": "Review status. Required when no note is sent.",
                 "$ref": "#/components/schemas/ReviewStatus"
               }
             ]
@@ -747,17 +742,17 @@
               "null",
               "string"
             ],
-            "description": "Skip reason, one of the configured ones. Required to skip a job; when omitted for a job that is already skipped, its reason is kept. Not allowed for other statuses."
+            "description": "Skip reason, one of the configured ones. Required to skip a job that is not skipped yet. Allowed only together with the status `skipped`; any other status removes the saved reason."
           },
           "note": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Optional free-text note; stored trimmed, blank stored as `null`."
+            "description": "Free-text note, stored trimmed. A blank note removes the saved one."
           }
         },
-        "description": "New review of a job."
+        "description": "Changes to the review of a job. A field that is left out or `null` keeps its saved value."
       },
       "UpdateTitleTypeRequest": {
         "required": [

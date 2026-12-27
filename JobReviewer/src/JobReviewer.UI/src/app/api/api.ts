@@ -230,20 +230,20 @@ export interface PagedResponseOfJobListItem {
 }
 
 /**
- * New review of a job.
+ * Changes to the review of a job. A field that is left out or `null` keeps its saved value.
  */
 export interface UpdateReviewRequest {
-  status: null | ReviewStatus;
+  status?: null | ReviewStatus;
   /**
-     * Skip reason, one of the configured ones. Required to skip a job; when omitted for a job that is already skipped, its reason is kept. Not allowed for other statuses.
+     * Skip reason, one of the configured ones. Required to skip a job that is not skipped yet. Allowed only together with the status `skipped`; any other status removes the saved reason.
      * @nullable
      */
-  reason: string | null;
+  reason?: string | null;
   /**
-     * Optional free-text note; stored trimmed, blank stored as `null`.
+     * Free-text note, stored trimmed. A blank note removes the saved one.
      * @nullable
      */
-  note: string | null;
+  note?: string | null;
 }
 
 /**

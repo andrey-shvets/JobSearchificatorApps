@@ -137,5 +137,5 @@ What the report does not show:
 
 ### Settings
 
-- `stryker.config.json`: the files to modify, without the generated `src/app/api` and the test helpers in `src/app/testing`, and the number of parallel test processes (`concurrency`).
+- `stryker.config.json`: the files to modify, without the generated `src/app/api` and the test helpers in `src/app/testing`, the number of parallel test processes (`concurrency`), and the extra time a mutant gets before it counts as a timeout (`timeoutMS`, 20 seconds).
 - `vitest.mutation.config.mts` and `vitest.mutation.setup.ts`: start the component tests without `ng test`, because Stryker has to start Vitest itself. [AnalogJS](https://analogjs.org) compiles the Angular code for this.

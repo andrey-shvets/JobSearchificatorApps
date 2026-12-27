@@ -1,9 +1,9 @@
 namespace JobReviewer.Api.Features.Review;
 
 /// <summary>
-/// New review of a job.
+/// Changes to the review of a job. A field that is left out or <see langword="null"/> keeps its saved value.
 /// </summary>
-/// <param name="Status">Review status; required.</param>
-/// <param name="Reason">Skip reason, one of the configured ones. Required to skip a job; when omitted for a job that is already skipped, its reason is kept. Not allowed for other statuses.</param>
-/// <param name="Note">Optional free-text note; stored trimmed, blank stored as <see langword="null"/>.</param>
-public sealed record UpdateReviewRequest(ReviewStatus? Status, string? Reason, string? Note);
+/// <param name="Status">Review status. Required when no note is sent.</param>
+/// <param name="Reason">Skip reason, one of the configured ones. Required to skip a job that is not skipped yet. Allowed only together with the status <c>skipped</c>; any other status removes the saved reason.</param>
+/// <param name="Note">Free-text note, stored trimmed. A blank note removes the saved one.</param>
+public sealed record UpdateReviewRequest(ReviewStatus? Status = null, string? Reason = null, string? Note = null);
