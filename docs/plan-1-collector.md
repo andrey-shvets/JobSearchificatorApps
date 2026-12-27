@@ -5,7 +5,7 @@
 3. Schema and migrations owned by the Collector: `jobs`, `visited`, `runs`; WAL mode and busy timeout on open.
 4. Browser Session: start Chrome with the dedicated profile and a debugging port, attach over CDP, close on exit.
 5. `login` command: open the login page, wait for a logged-in signal, record success; `collect` refuses to run without it.
-6. Selector file (JSON) and Extractor: card fields (job ID, title, company, location, workplace type, "Viewed") and pane fields (description, employment type, salary, Easy Apply).
+6. Selector file (JSON) and Extractor: card fields (job ID, title, company, location, workplace type, "Viewed") and pane fields (description, employment type, salary).
 7. Required-field check: missing job ID, title or description stops the run with status `error` and names the selector; "no matching jobs" counts as a valid empty page.
 8. Guard: detect login, checkpoint and CAPTCHA pages; stop the run with status `stopped_guard`.
 9. Notifier interface with a console implementation; called by the Guard and on errors.

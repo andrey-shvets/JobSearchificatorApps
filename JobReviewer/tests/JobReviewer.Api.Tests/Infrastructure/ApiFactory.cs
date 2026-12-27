@@ -1,6 +1,7 @@
 using JobReviewer.Api.Features.Review;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Json;
 using ServicesTestFramework.WebAppTools.Extensions;
 
 namespace JobReviewer.Api.Tests.Infrastructure;
@@ -57,6 +58,22 @@ public sealed class ApiFactory : IAsyncDisposable
     public ApiFactory WithConfiguration(string key, string? value)
     {
         Builder.AddConfiguration(key, value);
+
+        return this;
+    }
+
+    /// <summary>
+    /// Runs the API without its <c>appsettings</c> files, so their values are missing, not blank.
+    /// </summary>
+    public ApiFactory WithoutConfigurationFiles()
+    {
+        Builder.AddConfiguration(configurationBuilder =>
+        {
+            var configurationFiles = configurationBuilder.Sources.OfType<JsonConfigurationSource>().ToArray();
+
+            foreach (var configurationFile in configurationFiles)
+                configurationBuilder.Sources.Remove(configurationFile);
+        });
 
         return this;
     }

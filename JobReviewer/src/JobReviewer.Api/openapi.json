@@ -368,7 +368,6 @@
           "description",
           "employmentType",
           "salary",
-          "easyApply",
           "linkedInMatch",
           "searchName",
           "fetchedAt",
@@ -433,13 +432,6 @@
               "string"
             ],
             "description": "Salary, if shown."
-          },
-          "easyApply": {
-            "type": [
-              "null",
-              "boolean"
-            ],
-            "description": "Whether LinkedIn Easy Apply is available, if known."
           },
           "linkedInMatch": {
             "type": [

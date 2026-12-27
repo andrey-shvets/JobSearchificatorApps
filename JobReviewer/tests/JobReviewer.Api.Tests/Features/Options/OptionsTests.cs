@@ -110,6 +110,17 @@ public class OptionsTests
     }
 
     [Test]
+    public async Task GetOptions_NoTitleTypesConfigured_ReturnsEmptyTitleTypeChoices()
+    {
+        await using var apiFactory = ApiFactory.Create().WithoutConfigurationFiles();
+        var optionsClient = apiFactory.ClientFor<IOptionsApi>();
+
+        var options = await optionsClient.GetOptions();
+
+        options.TitleTypeChoices.Should().BeEmpty();
+    }
+
+    [Test]
     public async Task GetOptions_TitleTypeChoicesWithBlankAndDuplicateEntries_ReturnsThemCleaned()
     {
         await using var apiFactory = ApiFactory.Create()

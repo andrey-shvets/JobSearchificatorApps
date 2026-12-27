@@ -15,7 +15,6 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="Description">Job description, plain text.</param>
 /// <param name="EmploymentType">Employment type, if shown.</param>
 /// <param name="Salary">Salary, if shown.</param>
-/// <param name="EasyApply">Whether LinkedIn Easy Apply is available, if known.</param>
 /// <param name="LinkedInMatch">LinkedIn's match label as shown on the page.</param>
 /// <param name="SearchName">Name of the configured search that found the job.</param>
 /// <param name="FetchedAt">When the Collector saved the job.</param>
@@ -42,7 +41,6 @@ public sealed record JobDetail(
     string Description,
     string? EmploymentType,
     string? Salary,
-    bool? EasyApply,
     string? LinkedInMatch,
     string SearchName,
     DateTimeOffset FetchedAt,

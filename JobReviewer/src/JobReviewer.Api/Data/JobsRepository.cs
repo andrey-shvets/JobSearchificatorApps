@@ -79,7 +79,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         const string DetailSql = $"""
             SELECT j.job_id AS Id, j.url AS Url, j.title AS Title, j.company AS Company, j.location AS Location,
                    j.workplace_type AS WorkplaceType, j.title_type AS TitleType, j.description AS Description,
-                   j.employment_type AS EmploymentType, j.salary AS Salary, j.easy_apply AS EasyApply,
+                   j.employment_type AS EmploymentType, j.salary AS Salary,
                    j.linkedin_match AS LinkedInMatch, j.search_name AS SearchName, j.fetched_at AS FetchedAt,
                    {EvaluationColumns},
                    CASE WHEN e.status = 'completed' THEN e.reasons END AS Reasons,
@@ -203,7 +203,6 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         row.Description,
         row.EmploymentType,
         row.Salary,
-        row.EasyApply is null ? null : row.EasyApply != 0,
         row.LinkedInMatch,
         row.SearchName,
         ParseTimestamp(row.FetchedAt),
@@ -299,8 +298,6 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         public string? EmploymentType { get; init; }
 
         public string? Salary { get; init; }
-
-        public long? EasyApply { get; init; }
 
         public string? LinkedInMatch { get; init; }
 

@@ -60,8 +60,6 @@ describe('Job details', () => {
       optionalTags: ['Full-time'],
     },
     { name: 'salary', values: { salary: '€80,000' }, optionalTags: ['€80,000'] },
-    { name: 'Easy Apply available', values: { easyApply: true }, optionalTags: ['Easy Apply'] },
-    { name: 'Easy Apply not available', values: { easyApply: false }, optionalTags: [] },
     { name: 'all null', values: {}, optionalTags: [] },
   ])('shows an optional tag only when it has a value: $name', async ({ values, optionalTags }) => {
     const job = createJob(1, values);

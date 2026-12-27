@@ -23,9 +23,9 @@ public sealed class JobsSeeder(string databasePath)
     {
         const string InsertSql = """
             INSERT INTO jobs (job_id, url, title, company, location, workplace_type, title_type, description,
-                              employment_type, salary, easy_apply, linkedin_match, search_name, fetched_at)
+                              employment_type, salary, linkedin_match, search_name, fetched_at)
             VALUES (@JobId, @Url, @Title, @Company, @Location, @WorkplaceType, @TitleType, @Description,
-                    @EmploymentType, @Salary, @EasyApply, @LinkedInMatch, @SearchName, @FetchedAt)
+                    @EmploymentType, @Salary, @LinkedInMatch, @SearchName, @FetchedAt)
             """;
 
         var parameters = jobs.Select(job => new
@@ -40,7 +40,6 @@ public sealed class JobsSeeder(string databasePath)
             job.Description,
             job.EmploymentType,
             job.Salary,
-            job.EasyApply,
             job.LinkedInMatch,
             job.SearchName,
             FetchedAt = ToIsoUtc(job.FetchedAt),

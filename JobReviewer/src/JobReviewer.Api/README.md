@@ -85,3 +85,72 @@ reportgenerator -reports:TestResults/<id>.cobertura.xml -targetdir:TestResults/c
 ```
 
 Open `TestResults/coverage/index.html`.
+
+## Mutation tests
+
+[Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) makes small modifications (mutants) in the API and runs the tests against each one. A mutant is killed when a test fails, and survives when all tests pass. A survived mutant shows a missing test or code that is not needed.
+
+The mutation tests are not part of `check.ps1`. Run them when needed, for example after adding a feature and its tests.
+
+### Run
+
+1. Make sure that all tests pass.
+2. Stop an API that runs in the Release configuration, and do not run `check.ps1` at the same time: they use the same build output. An API started with `dotnet run` as described above can stay open.
+3. Start the script (PowerShell 7.4 or newer):
+
+   ```
+   ./mutation-tests.ps1
+   ```
+
+It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. Survived mutants do not fail the run, and there is no minimum score.
+
+To test one file only, for example after adding a test, run Stryker directly:
+
+```
+cd JobReviewer/tests/JobReviewer.Api.Tests
+dotnet stryker --mutate "**/JobsQuery.cs"
+```
+
+### Read the report
+
+Stryker prints the address of the HTML report at the end. Each run has its own folder: `JobReviewer/tests/JobReviewer.Api.Tests/StrykerOutput/<date and time>/reports/mutation-report.html`. Git ignores these folders; delete old ones at any time.
+
+Open a file in the report and select a mutant to see the modified code.
+
+| Status | Meaning |
+|---|---|
+| Killed | At least one test failed |
+| Timeout | The tests did not finish in time; counts as killed |
+| Survived | All tests that run this code passed |
+| No coverage | No test runs this code |
+| Ignored | Excluded in the settings, or a duplicate of another mutant; not tested |
+| Compile error | The modified code does not compile; not tested |
+
+The mutation score is the share of killed mutants among the killed, survived and not covered ones.
+
+### Handle a survived mutant
+
+- **The behavior matters:** add a test that fails with the mutant, then test that file again.
+- **The code is not needed:** remove it.
+- **The mutant does not change the behavior,** for example `ASC` removed from `ORDER BY`: leave it in the report.
+- **Mutants of this kind are never of interest:** exclude them in the settings, not with comments in the code.
+
+SQL is checked only in part: Stryker replaces a string as a whole, so it does not try `>` instead of `>=`, and it skips `const` strings.
+
+### Settings
+
+The settings are in `stryker-config.json` in the test project. `concurrency` is the number of test processes; lower it if the computer becomes too slow during a run.
+
+`ignore-methods` and `mutate` exclude the following code:
+
+| Setting | Excluded |
+|---|---|
+| `Invalid`, `InvalidTitleType`, `errors.Add`, `ParseDate`, `Dictionary*.ctor`, `TypedResults.Problem`, `HealthCheckResult.Unhealthy`, `*Exception.ctor` | Texts of error messages, and names of invalid parameters |
+| `LogDatabaseFileMissing`, `AddCheck` | Startup warning, and name of the health check |
+| `WithName`, `AddOpenApiContract`, `OpenApiContract.cs` | API contract: `check.ps1` fails when `openapi.json` changes |
+
+Three of these settings exclude more than the texts. The report does not show whether a test notices that one of the following is missing:
+
+- `WithName`: an endpoint, or its address
+- `AddCheck`: the database health check
+- `errors.Add`: the error for an invalid parameter

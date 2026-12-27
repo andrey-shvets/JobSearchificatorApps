@@ -53,7 +53,6 @@ public class JobTests
             Description = "Test automation for payment services.",
             EmploymentType = "Full-time",
             Salary = "€70K/yr - €85K/yr",
-            EasyApply = true,
             LinkedInMatch = "match some",
             SearchName = "QA Berlin",
             FetchedAt = FetchDate,
@@ -74,7 +73,6 @@ public class JobTests
         job.Description.Should().Be(requestedJob.Description);
         job.EmploymentType.Should().Be(requestedJob.EmploymentType);
         job.Salary.Should().Be(requestedJob.Salary);
-        job.EasyApply.Should().Be(requestedJob.EasyApply);
         job.LinkedInMatch.Should().Be(requestedJob.LinkedInMatch);
         job.SearchName.Should().Be(requestedJob.SearchName);
         job.FetchedAt.Should().Be(requestedJob.FetchedAt);

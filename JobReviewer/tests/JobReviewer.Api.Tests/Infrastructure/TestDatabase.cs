@@ -3,13 +3,17 @@ using Microsoft.Data.Sqlite;
 namespace JobReviewer.Api.Tests.Infrastructure;
 
 /// <summary>
-/// SQLite database files used by tests. They live in the test run directory and are removed at the start of each test session.
+/// SQLite database files used by tests. They live in the test run directory and are removed at the start of each test session,
+/// except in a mutation run, where several test processes use the folder at the same time.
 /// </summary>
 public static class TestDatabase
 {
     public const string FolderName = "TestDatabases";
 
     public static string Folder { get; } = Path.Combine(AppContext.BaseDirectory, FolderName);
+
+    // Stryker.NET sets this variable in every test process it starts.
+    private static bool IsMutationRun => Environment.GetEnvironmentVariable("STRYKER_MUTANT_FILE") is not null;
 
     public static string NewPath() => Path.Combine(Folder, $"{Guid.NewGuid():N}.db");
 
@@ -26,10 +30,11 @@ public static class TestDatabase
 
     public static void ResetFolder()
     {
-        SqliteConnection.ClearAllPools();
-
-        if (Directory.Exists(Folder))
+        if (!IsMutationRun && Directory.Exists(Folder))
+        {
+            SqliteConnection.ClearAllPools();
             Directory.Delete(Folder, recursive: true);
+        }
 
         Directory.CreateDirectory(Folder);
     }

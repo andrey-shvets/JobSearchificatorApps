@@ -158,6 +158,9 @@ coverage*.xml
 !coverage.settings.xml
 coverage*.info
 
+# Stryker.NET mutation test reports
+StrykerOutput/
+
 # Visual Studio code coverage results
 *.coverage
 *.coveragexml

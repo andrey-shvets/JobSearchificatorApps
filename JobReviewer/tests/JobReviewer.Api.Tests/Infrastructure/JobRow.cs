@@ -23,8 +23,6 @@ public sealed record JobRow(long JobId)
 
     public string? Salary { get; init; }
 
-    public bool? EasyApply { get; init; }
-
     public string? LinkedInMatch { get; init; }
 
     public string SearchName { get; init; } = "Search";

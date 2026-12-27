@@ -28,9 +28,6 @@
         @if (detail.salary) {
           <span class="tag">{{ detail.salary }}</span>
         }
-        @if (detail.easyApply) {
-          <span class="tag">Easy Apply</span>
-        }
       </p>
       @if (titleType.failed()) {
         <p class="error" role="alert">Could not save the title type.</p>

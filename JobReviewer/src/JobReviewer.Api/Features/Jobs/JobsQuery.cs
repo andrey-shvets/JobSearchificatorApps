@@ -48,7 +48,7 @@ internal sealed record JobsQuery(
         var fetchedTo = ParseDate("fetchedTo", FetchedTo, errors);
 
         if (fetchedFrom > fetchedTo)
-            errors["fetchedFrom"] = ["Must not be later than fetchedTo."];
+            errors.Add("fetchedFrom", ["Must not be later than fetchedTo."]);
 
         return new JobsFilter(
             title,
@@ -73,7 +73,7 @@ internal sealed record JobsQuery(
         if (sortField is not null)
             return new JobsOrder(Enum.Parse<JobSortField>(sortField, ignoreCase: true), Reverse);
 
-        errors["sort"] = [ChoiceList.MustBeOneOf(SortFields)];
+        errors.Add("sort", [ChoiceList.MustBeOneOf(SortFields)]);
 
         return new JobsOrder(JobSortField.FetchedAt, Reverse);
     }
@@ -84,7 +84,7 @@ internal sealed record JobsQuery(
         var knownValues = requestedValues.Select(value => ChoiceList.Find(choices, value)).OfType<string>().ToArray();
 
         if (knownValues.Length < requestedValues.Length)
-            errors[parameter] = [ChoiceList.MustBeOneOf(choices)];
+            errors.Add(parameter, [ChoiceList.MustBeOneOf(choices)]);
 
         return knownValues;
     }
@@ -97,7 +97,7 @@ internal sealed record JobsQuery(
         if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
             return date;
 
-        errors[parameter] = ["Must be a date in the format yyyy-MM-dd."];
+        errors.Add(parameter, ["Must be a date in the format yyyy-MM-dd."]);
 
         return null;
     }

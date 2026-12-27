@@ -22,7 +22,6 @@ export function createJob(id: number, values: Partial<JobDetail> = {}): JobDetai
     description: 'Description',
     employmentType: null,
     salary: null,
-    easyApply: null,
     searchName: 'Search',
     reasons: null,
     missingRequirements: null,

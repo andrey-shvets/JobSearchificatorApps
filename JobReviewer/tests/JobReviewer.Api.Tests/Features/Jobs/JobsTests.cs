@@ -198,6 +198,17 @@ public class JobsTests
     }
 
     [Test]
+    public async Task GetJobs_MaxPageSize_ReturnsJobs()
+    {
+        await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(1));
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+
+        var jobs = await jobsClient.GetJobs(pageSize: JobsPaging.MaxPageSize);
+
+        jobs.Items.Should().ContainSingle();
+    }
+
+    [Test]
     [Arguments(0, 1)]
     [Arguments(1, 0)]
     [Arguments(1, JobsPaging.MaxPageSize + 1)]

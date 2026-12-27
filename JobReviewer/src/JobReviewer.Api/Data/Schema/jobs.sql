@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS jobs (
     description     TEXT    NOT NULL,
     employment_type TEXT    NULL,
     salary          TEXT    NULL,
-    easy_apply      INTEGER NULL,
     linkedin_match  TEXT    NULL,
     search_name     TEXT    NOT NULL,
     fetched_at      TEXT    NOT NULL

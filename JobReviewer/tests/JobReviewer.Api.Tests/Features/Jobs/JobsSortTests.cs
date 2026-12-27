@@ -196,6 +196,7 @@ public class JobsSortTests
 
         var exception = await getJobs.Should().ThrowAsync<ApiException>();
         exception.Which.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        exception.Which.HasContent.Should().BeTrue("the response has an error body");
     }
 
     [Test]

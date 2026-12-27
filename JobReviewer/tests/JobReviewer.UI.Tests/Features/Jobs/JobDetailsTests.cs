@@ -19,7 +19,6 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
             $"LinkedIn: {job.LinkedInMatch}",
             job.EmploymentType!,
             job.Salary!,
-            "Easy Apply",
         ];
 
         await JobsPage.CardOf(job.Title).ClickAsync();

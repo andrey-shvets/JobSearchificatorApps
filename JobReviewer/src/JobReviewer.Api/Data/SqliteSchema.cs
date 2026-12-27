@@ -9,7 +9,7 @@ namespace JobReviewer.Api.Data;
 internal static class SqliteSchema
 {
     // jobs first: evaluation references it.
-    private static IReadOnlyList<string> Tables { get; } = ["jobs", "evaluation", "review"];
+    private static IReadOnlyList<string> Tables => ["jobs", "evaluation", "review"];
 
     /// <summary>
     /// Returns the tables the API uses that do not exist in the database.

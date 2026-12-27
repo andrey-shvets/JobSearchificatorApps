@@ -1,9 +1,9 @@
-using Microsoft.Extensions.Diagnostics.HealthChecks;
+﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace JobReviewer.Api.Data;
 
 /// <summary>
-/// Reports unhealthy when the SQLite file named by the <c>Default</c> connection string, or a table the API uses, does not exist.
+/// Reports unhealthy when the SQLite file named by the <c>Default</c> connection string, or any of the tables the API uses, does not exist.
 /// </summary>
 internal sealed class DatabaseHealthCheck(SqliteConnectionFactory connectionFactory) : IHealthCheck
 {

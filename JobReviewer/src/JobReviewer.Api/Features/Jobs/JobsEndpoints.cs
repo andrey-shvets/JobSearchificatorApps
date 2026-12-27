@@ -23,10 +23,10 @@ internal static class JobsEndpoints
         var order = query.ToOrder(errors);
 
         if (query.Page < 1)
-            errors["page"] = ["Must be 1 or greater."];
+            errors.Add("page", ["Must be 1 or greater."]);
 
         if (query.PageSize is < 1 or > JobsPaging.MaxPageSize)
-            errors["pageSize"] = [$"Must be between 1 and {JobsPaging.MaxPageSize}."];
+            errors.Add("pageSize", [$"Must be between 1 and {JobsPaging.MaxPageSize}."]);
 
         if (errors.Count > 0)
             return TypedResults.ValidationProblem(errors);

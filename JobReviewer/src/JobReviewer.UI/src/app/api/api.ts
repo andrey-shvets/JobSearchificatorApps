@@ -110,11 +110,6 @@ export interface JobDetail {
      */
   salary: string | null;
   /**
-     * Whether LinkedIn Easy Apply is available, if known.
-     * @nullable
-     */
-  easyApply: boolean | null;
-  /**
      * LinkedIn's match label as shown on the page.
      * @nullable
      */

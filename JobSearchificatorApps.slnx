@@ -31,7 +31,9 @@
     <File Path="check.ps1" />
     <File Path="CLAUDE.md" />
     <File Path="coverage.settings.xml" />
+    <File Path="dotnet-tools.json" />
     <File Path="global.json" />
+    <File Path="mutation-tests.ps1" />
     <File Path="version.json" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">
