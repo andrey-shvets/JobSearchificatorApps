@@ -51,8 +51,8 @@ The connection string stays set until the terminal is closed.
 | Key | Purpose | Default |
 |---|---|---|
 | `ConnectionStrings:Default` | SQLite database | `Data Source=JobSearch.db` |
-| `TitleTypes` | Title types a job can be set to, in the order used by the menu, the filter and the sorting | `Software Developer`, `SDET`, `QA`, `Other` |
-| `Review:SkipReasons` | Reasons allowed when a job is skipped, in display order | `Missing skills`, `Wrong role`, `Spoken language`, `Location`, `Low salary`, `Company`, `Closed`, `Duplicate`, `Other` |
+| `TitleTypes` | Title types a job can be set to, in the order used by the menu, the filter and the sorting | See `appsettings.json` |
+| `Review:SkipReasons` | Reasons allowed when a job is skipped, in display order | See `appsettings.json` |
 
 ## Test
 
