@@ -11,6 +11,7 @@ Used by the solution's API test projects (e.g. `JobReviewer.Api.Tests`).
 | `src/ServicesTestFramework.WebAppTools` | The library. |
 | `tests/ServicesTestFramework.ExampleApi` | Minimal API used only as the system under test for the library's own tests. |
 | `tests/ServicesTestFramework.WebAppTools.Tests` | TUnit tests of the library. |
+| `tests/CodeRules.Tests` | Architecture tests for the whole solution. |
 
 Target framework, analyzers and package versions come from `Directory.Build.props` and `Directory.Packages.props` in the solution root.
 
@@ -19,7 +20,7 @@ Target framework, analyzers and package versions come from `Directory.Build.prop
 `TEntryPoint` is any public type in the service's assembly. For minimal hosting, expose the generated `Program` class by adding `public partial class Program;` to `Program.cs`.
 
 ```csharp
-var factory = new WebApplicationBuilder<Program>()
+var factory = WebApplicationBuilder<Program>.Create()
     .Swap<IJobRepository>(jobRepositoryMock)
     .Swap<IClock, FixedClock>()
     .AddConfiguration("appsettings.test.json", optional: true)
@@ -62,7 +63,7 @@ Applied after the service's `appsettings.json` and environment variables; later 
 `AddFakeLogging` captures the service's log records in memory (`Microsoft.Extensions.Diagnostics.Testing`):
 
 ```csharp
-var factory = new WebApplicationBuilder<Program>()
+var factory = WebApplicationBuilder<Program>.Create()
     .AddFakeLogging(options => options.OutputSink = Console.WriteLine)
     .Build();
 

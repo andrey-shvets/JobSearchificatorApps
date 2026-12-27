@@ -6,7 +6,7 @@ namespace ServicesTestFramework.WebAppTools.Tests;
 
 public class WebApplicationFactoryExtensionsTests : BaseTest
 {
-    private WebApplicationBuilder<Program> WebAppBuilder { get; } = new WebApplicationBuilder<Program>();
+    private WebApplicationBuilder<Program> WebAppBuilder { get; } = WebApplicationBuilder<Program>.Create();
 
     [Test]
     public async Task WithWebHostConfiguration_CreatesWorkingServiceThatCanBeAccessedThroughHttpClient()

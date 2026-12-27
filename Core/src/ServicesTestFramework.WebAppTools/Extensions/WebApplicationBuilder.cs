@@ -16,9 +16,11 @@ public class WebApplicationBuilder<TEntryPoint> where TEntryPoint : class
     private List<Action<IConfigurationBuilder>> ConfigureAppConfigurations { get; } = new List<Action<IConfigurationBuilder>>();
     private Dictionary<string, string?> InMemoryCollectionConfig { get; } = new Dictionary<string, string?>();
 
-    public WebApplicationBuilder() => Factory = new WebApplicationFactory<TEntryPoint>();
+    private WebApplicationBuilder() => Factory = new WebApplicationFactory<TEntryPoint>();
 
     private WebApplicationBuilder(WebApplicationFactory<TEntryPoint> factory) => Factory = factory;
+
+    public static WebApplicationBuilder<TEntryPoint> Create() => new();
 
     /// <summary>
     /// Removes all services in <see cref="IServiceCollection"/> with the same service type

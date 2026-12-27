@@ -9,7 +9,7 @@ public class FakeLoggingTests : BaseTest
     [Test]
     public void AddFakeLogging_CollectsRecordsLoggedByWebApp()
     {
-        var factory = new WebApplicationBuilder<Program>()
+        var factory = WebApplicationBuilder<Program>.Create()
             .AddFakeLogging()
             .Build();
 
@@ -26,7 +26,7 @@ public class FakeLoggingTests : BaseTest
     {
         var output = new List<string>();
 
-        var factory = new WebApplicationBuilder<Program>()
+        var factory = WebApplicationBuilder<Program>.Create()
             .AddFakeLogging(options => options.OutputSink = output.Add)
             .Build();
 

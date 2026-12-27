@@ -4,6 +4,7 @@
     <Project Path="Core/src/ServicesTestFramework.WebAppTools/ServicesTestFramework.WebAppTools.csproj" />
   </Folder>
   <Folder Name="/Core/tests/">
+    <Project Path="Core/tests/CodeRules.Tests/CodeRules.Tests.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.ExampleApi/ServicesTestFramework.ExampleApi.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.WebAppTools.Tests/ServicesTestFramework.WebAppTools.Tests.csproj" />
   </Folder>

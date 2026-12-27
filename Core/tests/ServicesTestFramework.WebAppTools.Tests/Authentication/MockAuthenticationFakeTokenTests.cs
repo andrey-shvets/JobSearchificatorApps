@@ -12,7 +12,7 @@ public class MockAuthenticationFakeTokenTests : BaseTest
     [Before(Class)]
     public static void ClassSetup()
     {
-        var httpClient = new WebApplicationBuilder<Program>()
+        var httpClient = WebApplicationBuilder<Program>.Create()
             .AddMockAuthentication()
             .CreateClient();
 

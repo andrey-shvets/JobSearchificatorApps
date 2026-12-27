@@ -39,7 +39,7 @@ public sealed class ApiServer : IAsyncDisposable
         // Without pooling the file is closed when the API stops, so it can be deleted.
         var connectionString = $"Data Source={databasePath};Pooling=False";
 
-        var factory = new WebApplicationBuilder<Program>()
+        var factory = WebApplicationBuilder<Program>.Create()
             .AddConfiguration("ConnectionStrings:Default", connectionString)
             .Build();
 

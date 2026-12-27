@@ -22,7 +22,7 @@ public sealed class ApiFactory : IAsyncDisposable
 
     private bool CreatesDatabase { get; set; } = true;
 
-    private WebApplicationBuilder<Program> Builder { get; } = new();
+    private WebApplicationBuilder<Program> Builder { get; } = WebApplicationBuilder<Program>.Create();
 
     private List<JobRow> Jobs { get; } = [];
 

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="TngTech.ArchUnitNET.TUnit" />
+		<PackageReference Include="TUnit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<ProjectReference Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
+		<ProjectReference Include="..\ServicesTestFramework.WebAppTools.Tests\ServicesTestFramework.WebAppTools.Tests.csproj" />
+		<ProjectReference Include="..\..\..\JobReviewer\src\JobReviewer.Api\JobReviewer.Api.csproj" />
+		<ProjectReference Include="..\..\..\JobReviewer\tests\JobReviewer.Api.Tests\JobReviewer.Api.Tests.csproj" />
+		<ProjectReference Include="..\..\..\JobReviewer\tests\JobReviewer.UI.Tests\JobReviewer.UI.Tests.csproj" />
+
+		<!--
+			The projects above are only checked: their built files are copied, but not referenced. With a normal reference TUnit
+			would also run the tests of the test projects.
+		-->
+		<ProjectReference Update="@(ProjectReference)" ReferenceOutputAssembly="false" Private="false" OutputItemType="Content"
+			CopyToOutputDirectory="PreserveNewest" Link="CheckedAssemblies\%(Filename).dll" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="AwesomeAssertions" />
+	</ItemGroup>
+
+</Project>
