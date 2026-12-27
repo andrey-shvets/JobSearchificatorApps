@@ -24,6 +24,6 @@ public interface IJobsApi
     [Get("api/jobs/{id}")]
     Task<JobDetail> GetJob([Path] long id);
 
-    [Put("api/jobs/{id}/review")]
+    [Patch("api/jobs/{id}/review")]
     Task UpdateReview([Path] long id, [Body] UpdateReviewRequest request);
 }

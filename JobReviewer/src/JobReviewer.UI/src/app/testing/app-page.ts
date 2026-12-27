@@ -355,16 +355,16 @@ export class AppPage {
 
   /** Takes the request that saves the review, without responding to it. */
   takeReviewRequest(job: JobListItem): TestRequest {
-    return this.http.expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/review` });
+    return this.http.expectOne({ method: 'PATCH', url: `/api/jobs/${job.id}/review` });
   }
 
   expectNoSaveRequest(): void {
-    this.http.expectNone((request) => request.method === 'PUT');
+    this.http.expectNone((request) => request.method !== 'GET');
   }
 
   async respondToReview(job: JobListItem): Promise<void> {
     this.http
-      .expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/review` })
+      .expectOne({ method: 'PATCH', url: `/api/jobs/${job.id}/review` })
       .flush(null, { status: 204, statusText: 'No Content' });
     await this.settle();
   }

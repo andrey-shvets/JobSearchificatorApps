@@ -235,7 +235,7 @@ export interface PagedResponseOfJobListItem {
 export interface UpdateReviewRequest {
   status?: null | ReviewStatus;
   /**
-     * Skip reason, one of the configured ones. Required to skip a job that is not skipped yet. Allowed only together with the status `skipped`; any other status removes the saved reason.
+     * Skip reason, one of the configured ones. Required with the status `skipped` and not allowed without it; any other status removes the saved reason.
      * @nullable
      */
   reason?: string | null;
@@ -532,7 +532,7 @@ export class JobReviewerApiV1Service {
     id: number,
     updateReviewRequest: UpdateReviewRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
-      return this.http.put<TData>(
+      return this.http.patch<TData>(
       `/api/jobs/${id}/review`,
       updateReviewRequest,{
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
@@ -542,7 +542,7 @@ export class JobReviewerApiV1Service {
     }
 
     if (options?.observe === 'response') {
-      return this.http.put<TData>(
+      return this.http.patch<TData>(
       `/api/jobs/${id}/review`,
       updateReviewRequest,{
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
@@ -551,7 +551,7 @@ export class JobReviewerApiV1Service {
     );
     }
 
-    return this.http.put<TData>(
+    return this.http.patch<TData>(
       `/api/jobs/${id}/review`,
       updateReviewRequest,{
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),

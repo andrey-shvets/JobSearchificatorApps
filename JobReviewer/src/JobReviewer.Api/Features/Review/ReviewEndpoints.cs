@@ -9,7 +9,7 @@ internal static class ReviewEndpoints
 {
     public static IEndpointRouteBuilder MapReviewEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/api/jobs/{id:long}/review", UpdateReview).WithName("updateReview");
+        app.MapPatch("/api/jobs/{id:long}/review", UpdateReview).WithName("updateReview");
 
         return app;
     }
@@ -18,7 +18,6 @@ internal static class ReviewEndpoints
         long id,
         UpdateReviewRequest request,
         IOptions<ReviewOptions> reviewOptions,
-        IJobsRepository jobsRepository,
         IReviewRepository reviewRepository,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
@@ -29,29 +28,14 @@ internal static class ReviewEndpoints
         if (status is null && note is null)
             return Invalid("status", "Required when no note is sent.");
 
-        var requestedReason = request.Reason?.Trim();
-        var hasReason = !string.IsNullOrEmpty(requestedReason);
+        var requestedReason = request.Reason?.Trim() ?? string.Empty;
 
-        if (status != ReviewStatus.Skipped && hasReason)
+        if (status != ReviewStatus.Skipped && requestedReason.Length > 0)
             return Invalid("reason", "Allowed only when status is skipped.");
 
         string? reason = null;
 
-        // Without a new reason a skipped job keeps its current one, even if it is no longer configured.
-        if (status == ReviewStatus.Skipped && !hasReason)
-        {
-            var job = await jobsRepository.GetByIdAsync(id, cancellationToken);
-
-            if (job is null)
-                return JobNotFound(id);
-
-            if (job.ReviewReason is null)
-                return Invalid("reason", "Required to skip a job that is not skipped yet.");
-
-            reason = job.ReviewReason;
-        }
-
-        if (!string.IsNullOrEmpty(requestedReason))
+        if (status == ReviewStatus.Skipped)
         {
             var skipReasons = reviewOptions.Value.SkipReasons;
             reason = ChoiceList.Find(skipReasons, requestedReason);

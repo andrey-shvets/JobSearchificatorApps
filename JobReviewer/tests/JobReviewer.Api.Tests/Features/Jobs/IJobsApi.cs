@@ -39,12 +39,12 @@ public interface IJobsApi
     [Put("api/jobs/{id}/title-type")]
     Task<HttpResponseMessage> UpdateTitleType([Path] long id, [Body] HttpContent body);
 
-    [Put("api/jobs/{id}/review")]
+    [Patch("api/jobs/{id}/review")]
     Task<HttpResponseMessage> UpdateReview([Path] long id, [Body] UpdateReviewRequest request);
 
     /// <summary>
     /// Sends a raw body, for requests the typed <see cref="UpdateReviewRequest"/> cannot express.
     /// </summary>
-    [Put("api/jobs/{id}/review")]
+    [Patch("api/jobs/{id}/review")]
     Task<HttpResponseMessage> UpdateReview([Path] long id, [Body] HttpContent body);
 }

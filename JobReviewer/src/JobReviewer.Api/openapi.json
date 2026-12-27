@@ -194,7 +194,7 @@
       }
     },
     "/api/jobs/{id}/review": {
-      "put": {
+      "patch": {
         "tags": [
           "ReviewEndpoints"
         ],
@@ -742,7 +742,7 @@
               "null",
               "string"
             ],
-            "description": "Skip reason, one of the configured ones. Required to skip a job that is not skipped yet. Allowed only together with the status `skipped`; any other status removes the saved reason."
+            "description": "Skip reason, one of the configured ones. Required with the status `skipped` and not allowed without it; any other status removes the saved reason."
           },
           "note": {
             "type": [
