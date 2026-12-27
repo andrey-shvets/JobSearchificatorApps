@@ -7,31 +7,46 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobDetail, JobListItem, OptionsResponse } from '../api/api';
 import { App } from '../app';
 
+/** What the request for the choices returns; `pending` leaves it unanswered. */
+type Choices = { skipReasons: string[] } | 'pending' | 'failed';
+
 /** The rendered app with a mocked API: answers its requests and reads what the user sees. */
 export class AppPage {
   private readonly http: HttpTestingController;
   private readonly fixture: ComponentFixture<App>;
 
-  private constructor() {
+  private constructor(choices: Choices) {
     TestBed.configureTestingModule({ imports: [App], providers: [provideHttpClientTesting()] });
     this.http = TestBed.inject(HttpTestingController);
     this.fixture = TestBed.createComponent(App);
     this.fixture.detectChanges();
+    // The app loads the choices when the page opens.
+    const optionsRequests = this.http.match('/api/options');
+
+    if (choices === 'pending') return;
+
+    if (choices === 'failed') {
+      optionsRequests.forEach((request) =>
+        request.flush(null, { status: 503, statusText: 'Service Unavailable' }),
+      );
+
+      return;
+    }
+
     const options: OptionsResponse = {
       reviewStatuses: [],
       verdictFilters: [],
       titleTypes: [],
       workplaceTypes: [],
-      skipReasons: [],
+      skipReasons: choices.skipReasons,
       titleTypeChoices: [],
     };
-    // The filters load their choices when the page opens.
-    this.http.match('/api/options').forEach((request) => request.flush(options));
+    optionsRequests.forEach((request) => request.flush(options));
   }
 
   /** Renders the app; the job list request stays pending. */
-  static open(): AppPage {
-    return new AppPage();
+  static open(choices: Choices = { skipReasons: [] }): AppPage {
+    return new AppPage(choices);
   }
 
   static async openWithJobs(...jobs: JobListItem[]): Promise<AppPage> {
@@ -42,10 +57,17 @@ export class AppPage {
   }
 
   /** Opens the app with one job and shows its details. */
-  static async openWithDetails(job: JobDetail): Promise<AppPage> {
-    const page = await AppPage.openWithJobs(job);
-    page.selectJob(job);
-    await page.respondWithDetails(job);
+  static async openWithDetails(job: JobDetail, skipReasons: string[] = []): Promise<AppPage> {
+    const page = AppPage.open({ skipReasons });
+    await page.showDetails(job);
+
+    return page;
+  }
+
+  /** Opens the app with one job and shows its details; the choices could not be loaded. */
+  static async openWithFailedOptions(job: JobDetail): Promise<AppPage> {
+    const page = AppPage.open('failed');
+    await page.showDetails(job);
 
     return page;
   }
@@ -62,13 +84,74 @@ export class AppPage {
     return this.find('[aria-label="Job details"]');
   }
 
+  get review(): HTMLElement {
+    return this.find('[aria-label="Review"]');
+  }
+
+  get note(): HTMLTextAreaElement {
+    return this.review.querySelector('textarea')!;
+  }
+
+  get reviewButtonNames(): string[] {
+    return textsOf(this.review, 'button');
+  }
+
+  get reviewMessages(): string[] {
+    return textsOf(this.review, 'p');
+  }
+
+  /** The line with the saved review; empty when it is not shown. */
+  get currentReview(): string[] {
+    return this.reviewMessages.filter((text) => text.startsWith('Current: '));
+  }
+
+  get chosenReviewButtons(): string[] {
+    return textsOf(this.review, 'button[aria-pressed="true"]');
+  }
+
+  /** The saved choice, marked while a different one is chosen. */
+  get previousReviewButtons(): string[] {
+    return textsOf(this.review, 'button[title="Saved choice"]');
+  }
+
+  get isSaveEnabled(): boolean {
+    return !this.disabledReviewButtons.includes('Save');
+  }
+
+  /** The window shown when another job is selected before the review is saved; null when it is closed. */
+  get unsavedReviewWindow(): HTMLElement | null {
+    return document.querySelector('mat-dialog-container');
+  }
+
+  get shownJobTitle(): string {
+    return textsOf(this.details, 'h2')[0];
+  }
+
+  get filterMessages(): string[] {
+    return textsOf(this.filters, 'p');
+  }
+
+  /** Labels of the filters that cannot be used. */
+  get disabledFilters(): string[] {
+    const fields = Array.from(this.filters.querySelectorAll('mat-form-field'));
+    const disabledFields = fields.filter((field) =>
+      field.querySelector('[aria-disabled="true"], input:disabled'),
+    );
+
+    return disabledFields.map((field) => field.querySelector('mat-label')!.textContent.trim());
+  }
+
+  get disabledReviewButtons(): string[] {
+    return textsOf(this.review, 'button:disabled');
+  }
+
   get selectedJobTitles(): string[] {
     return textsOf(this.list, '[aria-pressed="true"] .title');
   }
 
   async respondWithJobs(items: JobListItem[], totalCount = items.length): Promise<void> {
     this.http.expectOne('/api/jobs').flush({ items, totalCount });
-    await this.fixture.whenStable();
+    await this.settle();
   }
 
   get titleFilterText(): string {
@@ -137,13 +220,56 @@ export class AppPage {
 
   /** Clicks the job's card; the details request stays pending. */
   selectJob(job: JobListItem): void {
+    this.cardOf(job).click();
+    this.fixture.detectChanges();
+  }
+
+  cardOf(job: JobListItem): HTMLButtonElement {
     const cards = Array.from(this.list.querySelectorAll('button'));
     const card = cards.find((button) => button.textContent.includes(job.title));
 
     if (!card) throw new Error(`No card with the title "${job.title}".`);
 
-    card.click();
+    return card;
+  }
+
+  typeNote(text: string): void {
+    this.note.value = text;
+    this.note.dispatchEvent(new Event('input'));
     this.fixture.detectChanges();
+  }
+
+  /** Clicks a button of the review; after Save, the request stays pending. */
+  clickReviewButton(name: string): void {
+    this.clickButton(this.review, name);
+  }
+
+  /** Clicks a button of the window and waits until it is closed. */
+  async clickUnsavedReviewButton(name: string): Promise<void> {
+    this.clickButton(this.unsavedReviewWindow!, name);
+    await vi.waitFor(() => expect(this.unsavedReviewWindow).toBeNull());
+    await this.settle();
+  }
+
+  /** Selects a job while the review of the current one is not saved. */
+  async trySelectJob(job: JobListItem): Promise<void> {
+    this.selectJob(job);
+    await this.settle();
+  }
+
+  expectNoReviewRequest(): void {
+    this.http.expectNone((request) => request.method === 'PUT');
+  }
+
+  async respondToReview(job: JobListItem): Promise<void> {
+    this.http
+      .expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/review` })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await this.settle();
+  }
+
+  async failReview(job: JobListItem): Promise<void> {
+    await this.fail(`/api/jobs/${job.id}/review`);
   }
 
   async respondWithDetails(job: JobDetail): Promise<void> {
@@ -155,9 +281,31 @@ export class AppPage {
     await this.fail(`/api/jobs/${job.id}`);
   }
 
+  private clickButton(container: HTMLElement, name: string): void {
+    const buttons = Array.from(container.querySelectorAll('button'));
+    const button = buttons.find((element) => element.textContent.trim() === name);
+
+    if (!button) throw new Error(`No button "${name}".`);
+
+    button.click();
+    this.fixture.detectChanges();
+  }
+
+  /** Lets promises finish and renders the result. Unlike whenStable, it does not wait for pending requests. */
+  private async settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    this.fixture.detectChanges();
+  }
+
+  private async showDetails(job: JobDetail): Promise<void> {
+    await this.respondWithJobs([job]);
+    this.selectJob(job);
+    await this.respondWithDetails(job);
+  }
+
   private async fail(url: string): Promise<void> {
     this.http.expectOne(url).flush(null, { status: 503, statusText: 'Service Unavailable' });
-    await this.fixture.whenStable();
+    await this.settle();
   }
 
   private find(selector: string): HTMLElement {

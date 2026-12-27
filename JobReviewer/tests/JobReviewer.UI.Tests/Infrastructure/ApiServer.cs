@@ -28,6 +28,8 @@ public sealed class ApiServer : IAsyncDisposable
 
     private string DatabasePath { get; }
 
+    private Lock ClientCreationLock { get; } = new();
+
     public static ApiServer Start()
     {
         var testDatabasePath = Path.Combine(AppContext.BaseDirectory, "TestData", "JobSearch.test.db");
@@ -49,7 +51,16 @@ public sealed class ApiServer : IAsyncDisposable
     }
 
     public TClient ClientFor<TClient>()
-        where TClient : class => Factory.CreateClient().ClientFor<TClient>(JsonOptions);
+        where TClient : class
+    {
+        HttpClient httpClient;
+
+        // Tests run in parallel, and the factory keeps its clients in a list that is not thread-safe.
+        lock (ClientCreationLock)
+            httpClient = Factory.CreateClient();
+
+        return httpClient.ClientFor<TClient>(JsonOptions);
+    }
 
     public async ValueTask DisposeAsync()
     {

@@ -28,12 +28,6 @@ npm ci --prefix JobReviewer/src/JobReviewer.UI
    $env:ConnectionStrings__Default = "Data Source=$env:TEMP\JobSearch.test.db"
    ```
 
-   For your own database, set its path instead:
-
-   ```
-   $env:ConnectionStrings__Default = "Data Source=C:\path\to\JobSearch.db"
-   ```
-
 2. In the same terminal, start the API. It listens on `http://localhost:5224`:
 
    ```

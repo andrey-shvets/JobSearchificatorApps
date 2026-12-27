@@ -1,4 +1,6 @@
+using JobReviewer.Api.Features.Review;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 using ServicesTestFramework.WebAppTools.Extensions;
 
 namespace JobReviewer.Api.Tests.Infrastructure;
@@ -55,6 +57,30 @@ public sealed class ApiFactory : IAsyncDisposable
     public ApiFactory WithConfiguration(string key, string? value)
     {
         Builder.AddConfiguration(key, value);
+
+        return this;
+    }
+
+    /// <summary>
+    /// Replaces the whole list of skip reasons; the API's default reasons are removed.
+    /// </summary>
+    public ApiFactory WithSkipReasons(params string[] skipReasons)
+    {
+        const string SkipReasonsKey = $"{ReviewOptions.SectionKey}:{nameof(ReviewOptions.SkipReasons)}";
+
+        Builder.AddConfiguration(configurationBuilder =>
+        {
+            var configuration = configurationBuilder.Build();
+            var defaultSkipReasons = configuration.GetSection(SkipReasonsKey).GetChildren();
+
+            // Configured lists are merged by position, and the API drops blank entries.
+            var values = defaultSkipReasons.ToDictionary(reason => reason.Path, _ => (string?)string.Empty);
+
+            for (var index = 0; index < skipReasons.Length; index++)
+                values[$"{SkipReasonsKey}:{index}"] = skipReasons[index];
+
+            configurationBuilder.AddInMemoryCollection(values);
+        });
 
         return this;
     }

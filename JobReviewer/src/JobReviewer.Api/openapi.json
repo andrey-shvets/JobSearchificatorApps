@@ -688,6 +688,7 @@
       "ReviewStatus": {
         "enum": [
           "new",
+          "shortlisted",
           "applied",
           "skipped"
         ],
@@ -717,7 +718,7 @@
               "null",
               "string"
             ],
-            "description": "Skip reason; required for ReviewStatus.Skipped, not allowed otherwise. Must be a configured skip reason."
+            "description": "Skip reason, one of the configured ones. Required to skip a job; when omitted for a job that is already skipped, its reason is kept. Not allowed for other statuses."
           },
           "note": {
             "type": [

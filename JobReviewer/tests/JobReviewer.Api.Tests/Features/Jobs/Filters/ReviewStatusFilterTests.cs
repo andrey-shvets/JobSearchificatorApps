@@ -11,6 +11,7 @@ public class ReviewStatusFilterTests
 
     [Test]
     [Arguments(new[] { "applied" }, new long[] { 1 })]
+    [Arguments(new[] { "shortlisted" }, new long[] { 5 })]
     [Arguments(new[] { "applied", "skipped" }, new long[] { 1, 2 })]
     [Arguments(new[] { "applied", "applied" }, new long[] { 1 })]
     public async Task GetJobs_ReviewStatus_ReturnsJobsWithAnyOfTheStatuses(string[] reviewStatuses, long[] expectedJobIds)
@@ -78,15 +79,15 @@ public class ReviewStatusFilterTests
 
         var exception = await getJobs.Should().ThrowAsync<ApiException>();
         exception.Which.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        exception.Which.Content.Should().ContainAll("reviewStatus", "new", "applied", "skipped");
+        exception.Which.Content.Should().ContainAll("reviewStatus", "new", "shortlisted", "applied", "skipped");
     }
 
     private static ApiFactory CreateApiFactory()
     {
-        var jobs = Enumerable.Range(1, 4).Select(id => new JobRow(id));
+        var jobs = Enumerable.Range(1, 5).Select(id => new JobRow(id));
 
         return ApiFactory.Create()
-            .WithConfiguration("Review:SkipReasons:0", SkipReason)
+            .WithSkipReasons(SkipReason)
             .WithJobs([.. jobs]);
     }
 
@@ -96,5 +97,6 @@ public class ReviewStatusFilterTests
         await jobsClient.UpdateReview(1, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
         await jobsClient.UpdateReview(2, new UpdateReviewRequest(ReviewStatus.Skipped, SkipReason, null));
         await jobsClient.UpdateReview(3, new UpdateReviewRequest(ReviewStatus.New, null, "Read again"));
+        await jobsClient.UpdateReview(5, new UpdateReviewRequest(ReviewStatus.Shortlisted, null, null));
     }
 }

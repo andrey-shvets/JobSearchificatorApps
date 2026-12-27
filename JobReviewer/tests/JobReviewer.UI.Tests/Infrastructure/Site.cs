@@ -3,7 +3,7 @@ using TUnit.Core.Interfaces;
 namespace JobReviewer.UI.Tests.Infrastructure;
 
 /// <summary>
-/// The running site: API and Angular dev server, started once and shared by all tests that only read data.
+/// The running site: API and Angular dev server, started once and shared by all tests that only read data. Tests that save data use their own site.
 /// </summary>
 public sealed class Site : IAsyncInitializer, IAsyncDisposable
 {

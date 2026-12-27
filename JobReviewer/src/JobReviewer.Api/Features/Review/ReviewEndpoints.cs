@@ -18,6 +18,7 @@ internal static class ReviewEndpoints
         long id,
         UpdateReviewRequest request,
         IOptions<ReviewOptions> reviewOptions,
+        IJobsRepository jobsRepository,
         IReviewRepository reviewRepository,
         TimeProvider timeProvider,
         CancellationToken cancellationToken)
@@ -31,10 +32,21 @@ internal static class ReviewEndpoints
         if (status != ReviewStatus.Skipped && hasReason)
             return Invalid("reason", "Allowed only when status is skipped.");
 
-        if (status == ReviewStatus.Skipped && !hasReason)
-            return Invalid("reason", "Required when status is skipped.");
-
         string? reason = null;
+
+        // Without a new reason a skipped job keeps its current one, even if it is no longer configured.
+        if (status == ReviewStatus.Skipped && !hasReason)
+        {
+            var job = await jobsRepository.GetByIdAsync(id, cancellationToken);
+
+            if (job is null)
+                return JobNotFound(id);
+
+            if (job.ReviewReason is null)
+                return Invalid("reason", "Required to skip a job that is not skipped yet.");
+
+            reason = job.ReviewReason;
+        }
 
         if (!string.IsNullOrEmpty(requestedReason))
         {
@@ -53,10 +65,13 @@ internal static class ReviewEndpoints
         var updated = await reviewRepository.UpsertAsync(id, status, reason, note, timeProvider.GetUtcNow(), cancellationToken);
 
         if (!updated)
-            return TypedResults.Problem($"Job {id} not found.", statusCode: StatusCodes.Status404NotFound);
+            return JobNotFound(id);
 
         return TypedResults.NoContent();
     }
+
+    private static ProblemHttpResult JobNotFound(long id) =>
+        TypedResults.Problem($"Job {id} not found.", statusCode: StatusCodes.Status404NotFound);
 
     private static ValidationProblem Invalid(string field, string error) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [error] });

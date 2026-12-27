@@ -1,0 +1,49 @@
+/* Smaller buttons than the default 40px, so that Save stays closer to the top. */
+section {
+  --mat-button-filled-container-height: 32px;
+  --mat-button-filled-horizontal-padding: 12px;
+  --mat-button-outlined-container-height: 32px;
+  --mat-button-outlined-horizontal-padding: 12px;
+  --mat-button-tonal-container-height: 32px;
+  --mat-button-tonal-horizontal-padding: 12px;
+  --mat-button-text-container-height: 32px;
+  --mat-button-text-horizontal-padding: 12px;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.label {
+  margin: 12px 0 4px;
+  font: var(--mat-sys-title-small);
+}
+
+strong {
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+mat-form-field {
+  width: 100%;
+  margin: 16px 0 8px;
+}
+
+textarea {
+  max-height: 25lh;
+  resize: vertical;
+}
+
+.reset {
+  margin-left: auto;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

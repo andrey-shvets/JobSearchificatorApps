@@ -2,6 +2,42 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 6 (2026-12-26 – 2026-12-27): review actions
+
+**Goal:** review a job in the UI: mark it as applied, or as skipped with a reason.
+
+**Decisions**
+- The user chooses a status or a skip reason, writes a note, and presses one `Save` button; nothing is sent before that. This replaced a first version where each button saved at once.
+- New review status `shortlisted`: selected to apply to, not applied yet. Order: `new`, `shortlisted`, `applied`, `skipped`. No schema change.
+- Skip reasons stay in the API configuration, now with defaults: `Missing skills`, `Wrong role`, `Spoken language`, `Location`, `Low salary`, `Company`, `Closed`, `Duplicate`, `Other`. `Other` is a plain reason. Moving them to the database with IDs is in the backlog.
+- A note is optional for every status and can be changed later.
+- `PUT /api/jobs/{id}/review`: `reason` may be left out for a job that is already skipped; its reason is kept, even one that is no longer configured. Skipping any other job without a reason returns 400. A separate endpoint for the note was rejected.
+- A reason that is no longer configured is shown, with a message, and `Save` needs a new choice.
+- A "Current" line shows the saved review, except for `new`. The saved choice stays marked in a subdued color while another one is chosen. `Reset to new` removes the reason, keeps the note, and also waits for `Save`.
+- Selecting another job with unsaved changes opens a window with `Save`, `Discard` and `Back`; closing or reloading the page shows the browser's warning. A job selected while a save is running opens after the save succeeds.
+- A reviewed job stays in the list, and the count does not change, until the filters change.
+- Job details: title and description on the left, evaluation and then review on the right.
+- The note field opens as tall as its text plus one line, 25 lines at most, and can be resized by hand up to the same limit.
+- Filters that need choices are disabled until these are loaded; the filter bar has its own loading and error message.
+- Tests are not decided during the grilling: the test list is agreed as its own step.
+- `docs/GLOSSARY.md` holds the project's terms.
+
+**Changes**
+- `JobReviewer.Api`: `shortlisted`, optional `reason` for skipped jobs, default skip reasons, README.
+- `JobReviewer.UI`: components `job-review` and `unsaved-review`, new details layout, filter messages. `App` requests `/api/options` once for the filters and the review.
+- Tests: `JobReviewTests` with its own `Site`, `ReviewSection`, `job-review.spec.ts`, `ApiFactory.WithSkipReasons`.
+- `design.md`: review behavior and layout; new backlog entries (log strategy, job ID and direct link, narrow window check, skip reasons in the database).
+- API contract for the UI (separate session, `tool-prep.md` item 6): the UI's API code is generated from `openapi.json` by Orval.
+
+**Verified:** `JobReviewer.Api.Tests` 136/136, `JobReviewer.UI.Tests` 55/55, UI component tests 70/70, Core tests 25/25 pass; full `.slnx` build and UI build 0 errors, 0 warnings.
+
+**Open**
+- The review section was not checked in a narrow window (backlog, low priority).
+- `runs.status` has no value for a run in progress.
+- `Directory.Build.Props` → `Directory.Build.props` rename still not recorded in git.
+
+**Next iteration (7):** app version in the UI, then job ID and direct link, then changing the title type in the UI.
+
 ## Iteration 5 (2026-12-24): first UI
 
 **Goal:** the simplest UI with a job board look on top of the API, then user flows and tests.

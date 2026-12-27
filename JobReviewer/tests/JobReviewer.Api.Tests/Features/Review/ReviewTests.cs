@@ -12,8 +12,6 @@ public class ReviewTests
 {
     private const long JobId = 4012345678;
 
-    private const string SkipReasonsKey = "Review:SkipReasons";
-
     private const string ConfiguredSkipReason = "Salary too low";
 
     [Test]
@@ -43,19 +41,21 @@ public class ReviewTests
     }
 
     [Test]
-    public async Task UpdateReview_SeveralJobs_ReturnsNoContentAndChangesOnlyRequestedJob()
+    [Arguments(ReviewStatus.Shortlisted)]
+    [Arguments(ReviewStatus.Applied)]
+    public async Task UpdateReview_SeveralJobs_ReturnsNoContentAndChangesOnlyRequestedJob(ReviewStatus reviewStatus)
     {
         var otherJobId = JobId + 1;
-        var appliedReview = new UpdateReviewRequest(ReviewStatus.Applied, null, "Applied through a referral");
+        var review = new UpdateReviewRequest(reviewStatus, null, "Found through a referral");
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(JobId), new JobRow(otherJobId));
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
-        var response = await jobsClient.UpdateReview(JobId, appliedReview);
+        var response = await jobsClient.UpdateReview(JobId, review);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var reviewedJob = await jobsClient.GetJob(JobId);
-        reviewedJob.ReviewStatus.Should().Be(ReviewStatus.Applied);
-        reviewedJob.ReviewNote.Should().Be(appliedReview.Note);
+        reviewedJob.ReviewStatus.Should().Be(reviewStatus);
+        reviewedJob.ReviewNote.Should().Be(review.Note);
         var unchangedJob = await jobsClient.GetJob(otherJobId);
         unchangedJob.ReviewStatus.Should().Be(ReviewStatus.New);
         unchangedJob.ReviewNote.Should().BeNull();
@@ -183,6 +183,58 @@ public class ReviewTests
     }
 
     [Test]
+    [Arguments(ConfiguredSkipReason)]
+    [Arguments("Reason added later")]
+    public async Task UpdateReview_NoteOfSkippedJobWithoutReason_KeepsReason(string currentlyConfiguredReason)
+    {
+        const string NewNote = "Recruiter offered a higher range";
+        await using var firstApiFactory = CreateApiFactoryWithJobAndSkipReason();
+        var firstJobsClient = firstApiFactory.ClientFor<IJobsApi>();
+        await firstJobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Skipped, ConfiguredSkipReason, "Below the market rate"));
+        await using var apiFactory = ApiFactory.Create()
+            .WithDatabase(firstApiFactory.DatabasePath)
+            .WithSkipReasons(currentlyConfiguredReason);
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+
+        await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Skipped, null, NewNote));
+
+        var job = await jobsClient.GetJob(JobId);
+        job.ReviewStatus.Should().Be(ReviewStatus.Skipped);
+        job.ReviewReason.Should().Be(ConfiguredSkipReason);
+        job.ReviewNote.Should().Be(NewNote);
+    }
+
+    [Test]
+    public async Task UpdateReview_AppliedJobSkippedWithoutReason_ReturnsBadRequestAndKeepsReview()
+    {
+        var appliedReview = new UpdateReviewRequest(ReviewStatus.Applied, null, "Applied through a referral");
+        await using var apiFactory = CreateApiFactoryWithJobAndSkipReason();
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+        await jobsClient.UpdateReview(JobId, appliedReview);
+
+        var updateReview = () => jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Skipped, null, null));
+
+        var exception = await updateReview.Should().ThrowAsync<ApiException>();
+        exception.Which.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var job = await jobsClient.GetJob(JobId);
+        job.ReviewStatus.Should().Be(ReviewStatus.Applied);
+        job.ReviewNote.Should().Be(appliedReview.Note);
+    }
+
+    [Test]
+    public async Task UpdateReview_UnknownIdSkippedWithoutReason_ReturnsNotFound()
+    {
+        var unknownJobId = JobId + 1;
+        await using var apiFactory = CreateApiFactoryWithJobAndSkipReason();
+        var jobsClient = apiFactory.ClientFor<IJobsApi>();
+
+        var updateReview = () => jobsClient.UpdateReview(unknownJobId, new UpdateReviewRequest(ReviewStatus.Skipped, null, null));
+
+        var exception = await updateReview.Should().ThrowAsync<ApiException>();
+        exception.Which.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Test]
     public async Task UpdateReview_SkippedWithUnconfiguredReason_ReturnsBadRequest()
     {
         const string UnconfiguredReason = "Too far to commute";
@@ -197,6 +249,7 @@ public class ReviewTests
 
     [Test]
     [Arguments(ReviewStatus.New)]
+    [Arguments(ReviewStatus.Shortlisted)]
     [Arguments(ReviewStatus.Applied)]
     public async Task UpdateReview_ReasonWithoutSkippedStatus_ReturnsBadRequest(ReviewStatus statusOtherThanSkipped)
     {
@@ -211,7 +264,7 @@ public class ReviewTests
 
     private static ApiFactory CreateApiFactoryWithJobAndSkipReason() =>
         ApiFactory.Create()
-            .WithConfiguration($"{SkipReasonsKey}:0", ConfiguredSkipReason)
+            .WithSkipReasons(ConfiguredSkipReason)
             .WithJobs(new JobRow(JobId));
 
     [Test]

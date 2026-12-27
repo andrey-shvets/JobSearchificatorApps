@@ -182,7 +182,7 @@ public class JobTests
         var fixedClock = new FakeTimeProvider(reviewTime);
         var skippedReview = new UpdateReviewRequest(ReviewStatus.Skipped, SkipReason, "Below the market rate");
         await using var apiFactory = ApiFactory.Create()
-            .WithConfiguration("Review:SkipReasons:0", SkipReason)
+            .WithSkipReasons(SkipReason)
             .WithTimeProvider(fixedClock)
             .WithJobs(new JobRow(JobId));
         var jobsClient = apiFactory.ClientFor<IJobsApi>();

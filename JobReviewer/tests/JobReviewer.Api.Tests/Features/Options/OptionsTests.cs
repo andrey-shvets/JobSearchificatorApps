@@ -6,8 +6,6 @@ namespace JobReviewer.Api.Tests.Features.Options;
 
 public class OptionsTests
 {
-    private const string SkipReasonsKey = "Review:SkipReasons";
-
     private const string TitleTypesKey = "TitleTypes";
 
     [Test]
@@ -31,7 +29,7 @@ public class OptionsTests
 
         var options = await optionsClient.GetOptions();
 
-        options.ReviewStatuses.Should().Equal("new", "applied", "skipped");
+        options.ReviewStatuses.Should().Equal("new", "shortlisted", "applied", "skipped");
     }
 
     [Test]
@@ -48,10 +46,7 @@ public class OptionsTests
     [Test]
     public async Task GetOptions_ReturnsSkipReasonsInConfiguredOrder()
     {
-        await using var apiFactory = ApiFactory.Create()
-            .WithConfiguration($"{SkipReasonsKey}:0", "Salary too low")
-            .WithConfiguration($"{SkipReasonsKey}:1", "Relocation required")
-            .WithConfiguration($"{SkipReasonsKey}:2", "Wrong tech stack");
+        await using var apiFactory = ApiFactory.Create().WithSkipReasons("Salary too low", "Relocation required", "Wrong tech stack");
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -62,7 +57,7 @@ public class OptionsTests
     [Test]
     public async Task GetOptions_NoSkipReasonsConfigured_ReturnsEmptySkipReasons()
     {
-        await using var apiFactory = ApiFactory.Create();
+        await using var apiFactory = ApiFactory.Create().WithSkipReasons();
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -73,11 +68,7 @@ public class OptionsTests
     [Test]
     public async Task GetOptions_BlankSkipReasonsConfigured_DropsThem()
     {
-        await using var apiFactory = ApiFactory.Create()
-            .WithConfiguration($"{SkipReasonsKey}:0", "Salary too low")
-            .WithConfiguration($"{SkipReasonsKey}:1", string.Empty)
-            .WithConfiguration($"{SkipReasonsKey}:2", "   ")
-            .WithConfiguration($"{SkipReasonsKey}:3", "Wrong tech stack");
+        await using var apiFactory = ApiFactory.Create().WithSkipReasons("Salary too low", string.Empty, "   ", "Wrong tech stack");
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -88,8 +79,7 @@ public class OptionsTests
     [Test]
     public async Task GetOptions_SkipReasonWithSurroundingWhitespace_ReturnsItTrimmed()
     {
-        await using var apiFactory = ApiFactory.Create()
-            .WithConfiguration($"{SkipReasonsKey}:0", "  Salary too low \t");
+        await using var apiFactory = ApiFactory.Create().WithSkipReasons("  Salary too low \t");
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -100,10 +90,7 @@ public class OptionsTests
     [Test]
     public async Task GetOptions_DuplicateSkipReasonsIgnoringCase_KeepsFirstOccurrence()
     {
-        await using var apiFactory = ApiFactory.Create()
-            .WithConfiguration($"{SkipReasonsKey}:0", "Salary")
-            .WithConfiguration($"{SkipReasonsKey}:1", "Location")
-            .WithConfiguration($"{SkipReasonsKey}:2", "salary ");
+        await using var apiFactory = ApiFactory.Create().WithSkipReasons("Salary", "Location", "salary ");
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();

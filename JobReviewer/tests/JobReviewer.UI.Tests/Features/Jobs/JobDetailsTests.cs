@@ -36,7 +36,7 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
     }
 
     [Test]
-    public async Task SelectSkippedJob_ShowsEvaluationAndSkipReason()
+    public async Task SelectJobWithUnconfiguredReason_ShowsEvaluationAndReason()
     {
         var job = await JobsClient.GetJob(TestJobs.Skipped);
         string[] reasonsThenMissingRequirements = [.. job.Reasons!, .. job.MissingRequirements!];
@@ -44,7 +44,7 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
         await JobsPage.CardOf(job.Title).ClickAsync();
 
         await Expect(JobsPage.Details.GetByRole(AriaRole.Listitem)).ToHaveTextAsync(reasonsThenMissingRequirements);
-        await Expect(JobsPage.Details).ToContainTextAsync($"Reason: {job.ReviewReason}");
+        await Expect(JobsPage.Details).ToContainTextAsync($"The reason '{job.ReviewReason}' is no longer available.");
     }
 
     [Test]
@@ -59,16 +59,19 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
     }
 
     [Test]
-    public async Task SelectEvaluatedJob_ShowsDescriptionLeftOfEvaluation()
+    public async Task SelectEvaluatedJob_ShowsEvaluationRightOfTitleAndReviewBelowEvaluation()
     {
         var job = await JobsClient.GetJob(TestJobs.AllFields);
         await JobsPage.CardOf(job.Title).ClickAsync();
 
-        var descriptionPosition = await SectionHeading("Description").BoundingBoxAsync();
+        var titlePosition = await JobsPage.DetailsHeading.BoundingBoxAsync();
         var evaluationPosition = await SectionHeading("Evaluation").BoundingBoxAsync();
+        var reviewPosition = await SectionHeading("Review").BoundingBoxAsync();
 
-        descriptionPosition!.X.Should().BeLessThan(evaluationPosition!.X);
-        descriptionPosition.Y.Should().Be(evaluationPosition.Y);
+        evaluationPosition!.X.Should().BeGreaterThan(titlePosition!.X);
+        evaluationPosition.Y.Should().Be(titlePosition.Y);
+        reviewPosition!.X.Should().Be(evaluationPosition.X);
+        reviewPosition.Y.Should().BeGreaterThan(evaluationPosition.Y);
     }
 
     private ILocator SectionHeading(string name) =>

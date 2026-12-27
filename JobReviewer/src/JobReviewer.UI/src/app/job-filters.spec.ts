@@ -79,4 +79,34 @@ describe('Job filters', () => {
     );
     expect(page.list.textContent).not.toContain('must not be later');
   });
+
+  it.each<{ name: string; choices: 'pending' | 'failed'; message: string }>([
+    { name: 'loading', choices: 'pending', message: 'Loading filters…' },
+    {
+      name: 'failed',
+      choices: 'failed',
+      message: 'Could not load filters. Reload the page to try again.',
+    },
+  ])(
+    'disables only the filters that need choices and shows a message: $name',
+    async ({ choices, message }) => {
+      const page = AppPage.open(choices);
+      await page.respondWithJobs([createJob(1)]);
+
+      expect(page.filterMessages).toEqual([message]);
+      expect(page.disabledFilters).toEqual([
+        'Verdict',
+        'Title type',
+        'Workplace type',
+        'Review status',
+      ]);
+    },
+  );
+
+  it('enables all filters and shows no message after the choices are loaded', async () => {
+    const page = await AppPage.openWithJobs(createJob(1));
+
+    expect(page.filterMessages).toEqual([]);
+    expect(page.disabledFilters).toEqual([]);
+  });
 });

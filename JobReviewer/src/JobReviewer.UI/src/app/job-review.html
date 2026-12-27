@@ -1,0 +1,67 @@
+<section aria-label="Review">
+  <h3>Review</h3>
+
+  @if (savedReview(); as review) {
+    <p>
+      Current: <strong>{{ review }}</strong>
+    </p>
+  }
+  @if (unavailableReason(); as reason) {
+    <p>The reason '{{ reason }}' is no longer available. Choose another option to save.</p>
+  }
+
+  <div class="buttons">
+    @for (item of statuses; track item.status) {
+      <button
+        type="button"
+        [matButton]="appearance(item.status)"
+        [attr.aria-pressed]="isChosen(item.status)"
+        [attr.title]="isPrevious(item.status) ? 'Saved choice' : null"
+        [disabled]="saving()"
+        (click)="choose(item.status)"
+      >
+        {{ item.label }}
+      </button>
+    }
+    @if (job().reviewStatus !== 'new' || newChoice()) {
+      <button matButton class="reset" type="button" [disabled]="saving()" (click)="choose('new')">
+        Reset to new
+      </button>
+    }
+  </div>
+
+  <p id="skip-label" class="label">Skip</p>
+  @if (skipReasonsFailed()) {
+    <p>Could not load skip reasons.</p>
+  }
+  <div class="buttons" role="group" aria-labelledby="skip-label">
+    @for (reason of skipReasons(); track reason) {
+      <button
+        type="button"
+        [matButton]="appearance('skipped', reason)"
+        [attr.aria-pressed]="isChosen('skipped', reason)"
+        [attr.title]="isPrevious('skipped', reason) ? 'Saved choice' : null"
+        [disabled]="saving()"
+        (click)="choose('skipped', reason)"
+      >
+        {{ reason }}
+      </button>
+    }
+  </div>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Note</mat-label>
+    <textarea
+      matInput
+      rows="2"
+      #noteInput
+      [value]="note()"
+      [readonly]="saving()"
+      (input)="note.set(noteInput.value)"
+    ></textarea>
+  </mat-form-field>
+  <button matButton="filled" type="button" [disabled]="!canSave()" (click)="save()">Save</button>
+  @if (failed()) {
+    <p class="error" role="alert">Could not save the review.</p>
+  }
+</section>

@@ -72,30 +72,6 @@ describe('Job details', () => {
     expect(tagsOf(page.details)).toEqual([...requiredTags, ...optionalTags]);
   });
 
-  it.each<{ name: string; review: Partial<JobDetail>; text: string }>([
-    {
-      name: 'reason only',
-      review: { reviewStatus: 'skipped', reviewReason: 'Salary too low' },
-      text: 'Reason: Salary too low',
-    },
-    {
-      name: 'note only',
-      review: { reviewNote: 'Ask about relocation' },
-      text: 'Ask about relocation',
-    },
-  ])('shows the review section: $name', async ({ review, text }) => {
-    const page = await AppPage.openWithDetails(createJob(1, review));
-
-    expect(sectionHeadingsOf(page.details)).toContain('Review');
-    expect(page.details.textContent).toContain(text);
-  });
-
-  it('hides the review section when there is no reason and no note', async () => {
-    const page = await AppPage.openWithDetails(createJob(1));
-
-    expect(sectionHeadingsOf(page.details)).not.toContain('Review');
-  });
-
   it('shows reasons and missing requirements of a completed evaluation', async () => {
     const reasons = ['Matches the target role', 'Core stack is C#'];
     const missingRequirements = ['Kubernetes in production'];
@@ -108,6 +84,7 @@ describe('Job details', () => {
       'Evaluation',
       'Reasons',
       'Missing requirements',
+      'Review',
     ]);
     const listItems = Array.from(page.details.querySelectorAll('li'), (item) => item.textContent);
     expect(listItems).toEqual([...reasons, ...missingRequirements]);
@@ -122,7 +99,7 @@ describe('Job details', () => {
 
     const page = await AppPage.openWithDetails(job);
 
-    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation']);
+    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation', 'Review']);
   });
 
   it('shows the error of a failed evaluation', async () => {
@@ -131,13 +108,13 @@ describe('Job details', () => {
 
     const page = await AppPage.openWithDetails(job);
 
-    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation']);
+    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation', 'Review']);
     expect(page.details.textContent).toContain(evaluationError);
   });
 
   it('hides the evaluation section of a job that is not evaluated', async () => {
     const page = await AppPage.openWithDetails(createJob(1));
 
-    expect(sectionHeadingsOf(page.details)).toEqual(['Description']);
+    expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Review']);
   });
 });

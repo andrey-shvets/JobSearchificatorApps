@@ -74,6 +74,7 @@ export type ReviewStatus = typeof ReviewStatus[keyof typeof ReviewStatus];
 
 export const ReviewStatus = {
   new: 'new',
+  shortlisted: 'shortlisted',
   applied: 'applied',
   skipped: 'skipped',
 } as const;
@@ -239,7 +240,7 @@ export interface PagedResponseOfJobListItem {
 export interface UpdateReviewRequest {
   status: null | ReviewStatus;
   /**
-     * Skip reason; required for ReviewStatus.Skipped, not allowed otherwise. Must be a configured skip reason.
+     * Skip reason, one of the configured ones. Required to skip a job; when omitted for a job that is already skipped, its reason is kept. Not allowed for other statuses.
      * @nullable
      */
   reason: string | null;
