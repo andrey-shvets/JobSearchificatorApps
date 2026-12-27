@@ -5,31 +5,34 @@
       <span class="secondary">v{{ version.value().version }}</span>
     }
   </div>
-  @if (jobs.hasValue()) {
+  @if (store.jobs.hasValue()) {
     <span class="count"
-      >Showing {{ jobs.value().items.length }} of {{ jobs.value().totalCount }}</span
+      >Showing {{ store.jobs.value().items.length }} of {{ store.jobs.value().totalCount }}</span
     >
   }
 </mat-toolbar>
 
-<app-job-filters [(filter)]="filter" [choices]="choices()" [failed]="!!options.error()" />
+<app-job-filters
+  [(filter)]="store.filter"
+  [choices]="store.choices()"
+  [failed]="!!store.options.error()"
+/>
 
 <main>
   <section class="list" aria-label="Jobs">
-    @if (wrongDateRange()) {
+    @if (store.wrongDateRange()) {
       <p class="message">Fetched from must not be later than Fetched to.</p>
-    } @else if (jobs.isLoading()) {
+    } @else if (store.jobs.isLoading()) {
       <p class="message">Loading jobs…</p>
-    } @else if (jobs.error()) {
+    } @else if (store.jobs.error()) {
       <p class="message">Could not load jobs.</p>
-    } @else if (jobs.hasValue()) {
-      @for (item of jobs.value().items; track item.id) {
-        <button
-          type="button"
+    } @else if (store.jobs.hasValue()) {
+      @for (item of store.jobs.value().items; track item.id) {
+        <a
           class="card"
-          [class.selected]="item.id === selectedId()"
-          [attr.aria-pressed]="item.id === selectedId()"
-          (click)="selectJob(item.id)"
+          [routerLink]="jobLink(item)"
+          [class.selected]="item.id === openJobId()"
+          [attr.aria-current]="item.id === openJobId() ? 'page' : null"
         >
           <span class="title">{{ item.title }}</span>
           <span>{{ item.company }} · {{ item.location }}</span>
@@ -42,7 +45,7 @@
             }
           </span>
           <span class="secondary">{{ item.fetchedAt | date: 'd MMM y' }}</span>
-        </button>
+        </a>
       } @empty {
         <p class="message">No jobs.</p>
       }
@@ -50,84 +53,6 @@
   </section>
 
   <section class="detail" aria-label="Job details">
-    @if (job.isLoading()) {
-      <p class="message">Loading job…</p>
-    } @else if (job.error()) {
-      <p class="message">Could not load the job.</p>
-    } @else if (job.hasValue()) {
-      @let detail = job.value();
-      <div class="columns">
-        <div class="job">
-          <h2>{{ detail.title }}</h2>
-          <p>{{ detail.company }} · {{ detail.location }} · {{ detail.workplaceType }}</p>
-          <p class="tags">
-            <span class="tag" [class]="detail.verdict">{{ evaluationLabel(detail) }}</span>
-            <span class="tag">{{ detail.titleType }}</span>
-            <span class="tag">{{ detail.reviewStatus }}</span>
-            @if (detail.linkedInMatch) {
-              <span class="tag">LinkedIn: {{ detail.linkedInMatch }}</span>
-            }
-            @if (detail.employmentType) {
-              <span class="tag">{{ detail.employmentType }}</span>
-            }
-            @if (detail.salary) {
-              <span class="tag">{{ detail.salary }}</span>
-            }
-            @if (detail.easyApply) {
-              <span class="tag">Easy Apply</span>
-            }
-          </p>
-          <p class="secondary">
-            Fetched {{ detail.fetchedAt | date: 'd MMM y, HH:mm' }} by search “{{
-              detail.searchName
-            }}”
-          </p>
-          <a matButton="filled" [href]="detail.url" target="_blank" rel="noopener noreferrer">
-            Open on LinkedIn
-          </a>
-
-          <h3>Description</h3>
-          <p class="text">{{ detail.description }}</p>
-        </div>
-
-        <div class="assessment">
-          @if (detail.evaluationStatus) {
-            <section aria-label="Evaluation">
-              <h3>Evaluation</h3>
-              @if (detail.evaluationError) {
-                <p>{{ detail.evaluationError }}</p>
-              }
-              @if (detail.reasons?.length) {
-                <h4>Reasons</h4>
-                <ul>
-                  @for (reason of detail.reasons; track $index) {
-                    <li>{{ reason }}</li>
-                  }
-                </ul>
-              }
-              @if (detail.missingRequirements?.length) {
-                <h4>Missing requirements</h4>
-                <ul>
-                  @for (requirement of detail.missingRequirements; track $index) {
-                    <li>{{ requirement }}</li>
-                  }
-                </ul>
-              }
-              <p class="secondary">
-                {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
-              </p>
-            </section>
-          }
-          <app-job-review
-            [job]="detail"
-            [skipReasons]="choices()?.skipReasons"
-            [skipReasonsFailed]="!!options.error()"
-            (saved)="showReview(detail, $event)"
-          />
-        </div>
-      </div>
-    } @else {
-      <p class="message">Select a job to see its details.</p>
-    }
+    <router-outlet />
   </section>
 </main>

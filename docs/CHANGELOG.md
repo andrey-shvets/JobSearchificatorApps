@@ -2,6 +2,40 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 7 (2026-12-27): app version, job link, title type
+
+**Goal:** three small UI features: show the app version, show the job ID and give each job a direct link, change the title type of a job.
+
+**Decisions**
+- Version: Nerdbank.GitVersioning, one version for the whole repository, starting at `0.1`. Each commit raises the patch number; the minor version is raised in `version.json`. Chosen over GitVersion 7 (one patch per commit needed a preset its docs call experimental) and MinVer (no plain `0.x.x` without a tag on every commit).
+- `GET /api/version` returns the version, so the UI shows the version of the running API. Writing it into the UI build was rejected: it needs an extra step before every start of Angular. Uncommitted changes are not marked. When the version cannot be loaded, nothing is shown.
+- Link: `/jobs/{id}-{title}` with the Angular router. Only the ID identifies the job; the title part is ignored when a link is opened. A hash or a random ID was rejected: LinkedIn's ID is already unique, and both need a new database column. Job identity that does not depend on LinkedIn is in the backlog.
+- The link holds no filters (backlog). A job outside the list opens in the details, and no card is marked. An unknown ID, or text without an ID, shows "Job … not found."; any address outside `/jobs/…` opens `/`.
+- Cards are links, so a job can be opened in a new tab. Each selected job is one step in the browser history, and the window for unsaved reviews also covers Back and Forward.
+- The details show the job ID as text and a `Copy link` button, which shows "Copied" for two seconds. The browser tab shows the title of the open job.
+- Title type: a button with a menu in the row of tags. A choice is saved at once, separately from the review; choosing the current value does nothing. A stored value that is not configured is shown, but not offered.
+- While a title type is being saved, another selected job opens after the save succeeds, and closing the page shows the browser's warning. After a failed save the old value returns, with a message.
+- After a title type change the job stays in the list until the filters change. The filter offers the new value at once and keeps unused values until the page is reloaded.
+- An unsaved review stays in the form when the title type changes.
+
+**Changes**
+- Repository: `version.json`; the version package applies to all C# projects through `Directory.Build.props`.
+- `JobReviewer.Api`: `Features/Version`, README.
+- `JobReviewer.UI`: `@angular/router`; `App` keeps the header, filters and list; the details are the routed component `job-details`; new `title-type`, `job-link.ts`, `app.routes.ts`, and `jobs-store.ts`, which holds the filters, list and choices for both parts. Shared styles moved to `styles.css`. The review form resets only when the saved review changes.
+- Tests: `VersionTests` (API and browser), `JobLinkTests`, `JobTitleTypeTests` with its own `Site`, new cases in `JobReviewTests`, `version.spec.ts`, `title-type.spec.ts`, `job-link.spec.ts`. `AddressOf` and `ExpectListShows` are shared through `JobsTestBase`.
+- After a code review: `Copy link` uses the job on screen instead of the address bar, and links with a query or a fragment mark the card.
+- Documents: `design.md` (behavior, backlog), `GLOSSARY.md` (**Job ID**, **Title Type**), corrected test counts of iteration 6, `Core/CLAUDE.md` (the whole solution builds).
+
+**Verified:** `check.ps1` passes with 0 warnings: `JobReviewer.Api.Tests` 137/137, `JobReviewer.UI.Tests` 79/79, UI component tests 94/94, Core tests 25/25.
+
+**Open**
+- The new buttons and the title type menu were not checked in a narrow window (backlog has the same check for the review section).
+- `Copy link` shows no message when the browser refuses access to the clipboard.
+- `runs.status` has no value for a run in progress.
+- `Directory.Build.Props` → `Directory.Build.props` rename still not recorded in git.
+
+**Next iteration (8):** sorting of the job list in the UI.
+
 ## Iteration 6 (2026-12-26 – 2026-12-27): review actions
 
 **Goal:** review a job in the UI: mark it as applied, or as skipped with a reason.

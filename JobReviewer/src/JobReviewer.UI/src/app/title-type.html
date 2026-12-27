@@ -1,0 +1,23 @@
+<button
+  type="button"
+  class="tag"
+  [attr.aria-label]="'Title type: ' + value()"
+  [disabled]="!choices() || saving()"
+  [matMenuTriggerFor]="menu"
+>
+  {{ value() }}
+</button>
+
+<mat-menu #menu>
+  @for (choice of choices(); track choice) {
+    <button
+      mat-menu-item
+      type="button"
+      role="menuitemradio"
+      [attr.aria-checked]="choice === value()"
+      (click)="choose(choice)"
+    >
+      <span class="choice" [class.current]="choice === value()">{{ choice }}</span>
+    </button>
+  }
+</mat-menu>

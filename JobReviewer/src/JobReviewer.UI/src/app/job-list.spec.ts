@@ -81,10 +81,10 @@ describe('Job list', () => {
     const page = await AppPage.openWithJobs(firstJob, secondJob);
     expect(page.selectedJobTitles).toEqual([]);
 
-    page.selectJob(firstJob);
+    await page.selectJob(firstJob);
     expect(page.selectedJobTitles).toEqual([firstJob.title]);
 
-    page.selectJob(secondJob);
+    await page.selectJob(secondJob);
     expect(page.selectedJobTitles).toEqual([secondJob.title]);
   });
 });

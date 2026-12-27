@@ -185,6 +185,39 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
     }
 
     [Test]
+    [Arguments("Save", ReviewStatus.Applied, NewNote, 40, 41)]
+    [Arguments("Discard", ReviewStatus.New, ExistingNote, 42, 43)]
+    public async Task GoBackWithUnsavedReview_OpensPreviousJob(
+        string answer, ReviewStatus expectedStatus, string expectedNote, long jobId, long previousJobId)
+    {
+        var previousJob = await ChangeReviewAndGoBack(jobId, previousJobId);
+
+        await ReviewSection.UnsavedReviewButton(answer).ClickAsync();
+
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(previousJob.Title);
+        await Expect(Page).ToHaveURLAsync(AddressOf(previousJob));
+        var savedJob = await JobsClient.GetJob(jobId);
+        savedJob.ReviewStatus.Should().Be(expectedStatus);
+        savedJob.ReviewNote.Should().Be(expectedNote);
+    }
+
+    [Test]
+    public async Task GoBackWithUnsavedReviewAndStay_KeepsJobChangesAndAddress()
+    {
+        const long JobId = 44;
+        var job = await JobsClient.GetJob(JobId);
+        await ChangeReviewAndGoBack(JobId, 45);
+
+        await ReviewSection.UnsavedReviewButton("Back").ClickAsync();
+
+        await Expect(ReviewSection.UnsavedReviewWindow).ToBeHiddenAsync();
+        await Expect(Page).ToHaveURLAsync(AddressOf(job));
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(job.Title);
+        await Expect(ReviewSection.Applied).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(ReviewSection.Note).ToHaveValueAsync(NewNote);
+    }
+
+    [Test]
     public async Task DoubleClickOtherJobWithUnsavedReview_KeepsWindowOpen()
     {
         const long JobId = 38;
@@ -357,6 +390,25 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
     }
 
     /// <summary>
+    /// Opens the previous job and then the other one, changes its status and note without saving, and presses Back in the browser.
+    /// </summary>
+    private async Task<JobDetail> ChangeReviewAndGoBack(long jobId, long previousJobId)
+    {
+        await JobsClient.UpdateReview(jobId, new UpdateReviewRequest(ReviewStatus.New, null, ExistingNote));
+        var job = await JobsClient.GetJob(jobId);
+        var previousJob = await OpenJobWithReview(previousJobId, ReviewStatus.New);
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(previousJob.Title);
+        await JobsPage.CardOf(job.Title).ClickAsync();
+        await ReviewSection.Applied.ClickAsync();
+        await ReviewSection.Note.FillAsync(NewNote);
+
+        await Page.GoBackAsync();
+        await Expect(ReviewSection.UnsavedReviewWindow).ToBeVisibleAsync();
+
+        return previousJob;
+    }
+
+    /// <summary>
     /// Presses Save and waits for the API's answer, for changes that the status does not show.
     /// </summary>
     private async Task SaveReview(long jobId) =>
@@ -377,11 +429,5 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await Expect(cardTag).ToBeVisibleAsync();
         var savedJob = await JobsClient.GetJob(job.Id);
         savedJob.ReviewStatus.Should().Be(status);
-    }
-
-    private async Task ExpectListShows(PagedResponse<JobListItem> jobs)
-    {
-        await Expect(JobsPage.CardTitles).ToHaveTextAsync(jobs.Items.Select(job => job.Title));
-        await Expect(JobsPage.Header).ToContainTextAsync($"Showing {jobs.Items.Count} of {jobs.TotalCount}");
     }
 }

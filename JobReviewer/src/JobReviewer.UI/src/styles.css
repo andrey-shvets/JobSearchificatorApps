@@ -1,1 +1,43 @@
-/* You can add global styles to this file, and also import other style files */
+/* Styles shared by several components. */
+.secondary {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+  font: var(--mat-sys-label-medium);
+}
+
+.tag.strong {
+  background: #1b5e20;
+}
+
+.tag.stretch {
+  background: #665200;
+}
+
+.tag.weak {
+  background: #7a3e00;
+}
+
+.tag.skip {
+  background: #8c1d18;
+}
+
+.message {
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

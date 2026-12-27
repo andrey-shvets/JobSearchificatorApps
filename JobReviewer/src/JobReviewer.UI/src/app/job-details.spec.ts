@@ -13,11 +13,11 @@ describe('Job details', () => {
     const previousJob = createJob(1);
     const nextJob = createJob(2);
     const page = await AppPage.openWithJobs(previousJob, nextJob);
-    page.selectJob(previousJob);
+    await page.selectJob(previousJob);
     await page.respondWithDetails(previousJob);
     expect(page.details.textContent).toContain(previousJob.title);
 
-    page.selectJob(nextJob);
+    await page.selectJob(nextJob);
 
     expect(page.details.textContent).toContain('Loading job…');
     expect(page.details.textContent).not.toContain(previousJob.title);
@@ -26,7 +26,7 @@ describe('Job details', () => {
   it('shows an error message and keeps the list when the request fails', async () => {
     const job = createJob(1);
     const page = await AppPage.openWithJobs(job);
-    page.selectJob(job);
+    await page.selectJob(job);
 
     await page.failDetails(job);
 
@@ -38,10 +38,10 @@ describe('Job details', () => {
     const failedJob = createJob(1);
     const nextJob = createJob(2);
     const page = await AppPage.openWithJobs(failedJob, nextJob);
-    page.selectJob(failedJob);
+    await page.selectJob(failedJob);
     await page.failDetails(failedJob);
 
-    page.selectJob(nextJob);
+    await page.selectJob(nextJob);
     await page.respondWithDetails(nextJob);
 
     expect(page.details.textContent).toContain(nextJob.title);
@@ -70,6 +70,41 @@ describe('Job details', () => {
 
     const requiredTags = ['not evaluated', job.titleType, job.reviewStatus];
     expect(tagsOf(page.details)).toEqual([...requiredTags, ...optionalTags]);
+  });
+
+  it('copies the link of the shown job, whatever the address bar holds', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    const page = await AppPage.openWithDetails(createJob(1, { title: 'Senior SDET' }));
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+    try {
+      await page.copyLink();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    // In component tests the address bar never changes.
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(`${location.origin}/jobs/1-senior-sdet`);
+  });
+
+  it('shows the name of the "Copy link" button again after two seconds', async () => {
+    const page = await AppPage.openWithDetails(createJob(1));
+    vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.resolve() } });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    try {
+      await page.copyLink();
+      vi.advanceTimersByTime(1999);
+      page.render();
+      expect(page.copyLinkButtonName).toBe('Copied');
+
+      vi.advanceTimersByTime(1);
+      page.render();
+      expect(page.copyLinkButtonName).toBe('Copy link');
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('shows reasons and missing requirements of a completed evaluation', async () => {

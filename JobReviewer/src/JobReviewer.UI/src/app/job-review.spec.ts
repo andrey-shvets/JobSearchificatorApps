@@ -122,7 +122,7 @@ describe('Job review', () => {
     page.typeNote(NOTE);
 
     await page.stable();
-    page.expectNoReviewRequest();
+    page.expectNoSaveRequest();
   });
 
   it.each<{ name: string; change: (page: AppPage) => void; isEnabled: boolean }>([
@@ -230,7 +230,7 @@ describe('Job review', () => {
   it('opens another job without a window when nothing changed', async () => {
     const { page, otherJob } = await openTwoJobs();
 
-    await page.trySelectJob(otherJob);
+    await page.selectJob(otherJob);
 
     expect(page.unsavedReviewWindow).toBeNull();
     await page.respondWithDetails(otherJob);
@@ -241,7 +241,7 @@ describe('Job review', () => {
     const { page, job, otherJob } = await openTwoJobs();
     page.clickReviewButton('Applied');
     page.typeNote(NOTE);
-    await page.trySelectJob(otherJob);
+    await page.selectJob(otherJob);
 
     await page.clickUnsavedReviewButton('Save');
     await page.failReview(job);
@@ -257,7 +257,7 @@ describe('Job review', () => {
     page.clickReviewButton('Applied');
     page.clickReviewButton('Save');
 
-    await page.trySelectJob(otherJob);
+    await page.selectJob(otherJob);
     expect(page.shownJobTitle).toBe(job.title);
 
     await page.respondToReview(job);
@@ -271,7 +271,7 @@ describe('Job review', () => {
     const { page, job, otherJob } = await openTwoJobs();
     page.clickReviewButton('Applied');
     page.clickReviewButton('Save');
-    await page.trySelectJob(otherJob);
+    await page.selectJob(otherJob);
 
     await page.failReview(job);
 
@@ -297,7 +297,7 @@ async function openTwoJobs(): Promise<{ page: AppPage; job: JobDetail; otherJob:
   const job = createJob(1);
   const otherJob = createJob(2);
   const page = await AppPage.openWithJobs(job, otherJob);
-  page.selectJob(job);
+  await page.selectJob(job);
   await page.respondWithDetails(job);
 
   return { page, job, otherJob };

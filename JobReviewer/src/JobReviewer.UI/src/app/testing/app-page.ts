@@ -4,11 +4,16 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { JobDetail, JobListItem, OptionsResponse } from '../api/api';
 import { App } from '../app';
+import { appConfig } from '../app.config';
 
 /** What the request for the choices returns; `pending` leaves it unanswered. */
-type Choices = { skipReasons: string[] } | 'pending' | 'failed';
+type Choices =
+  | Partial<Pick<OptionsResponse, 'skipReasons' | 'titleTypeChoices' | 'titleTypes'>>
+  | 'pending'
+  | 'failed';
 
 /** The version the API returns; `pending` leaves the request unanswered. */
 type Version = { number: string } | 'pending' | 'failed';
@@ -19,9 +24,13 @@ export class AppPage {
   private readonly fixture: ComponentFixture<App>;
 
   private constructor(choices: Choices, version: Version) {
-    TestBed.configureTestingModule({ imports: [App], providers: [provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
     this.http = TestBed.inject(HttpTestingController);
     this.fixture = TestBed.createComponent(App);
+    TestBed.inject(Router).initialNavigation();
     this.fixture.detectChanges();
     this.answerVersion(version);
     // The app loads the choices when the page opens.
@@ -42,8 +51,9 @@ export class AppPage {
       verdictFilters: [],
       titleTypes: [],
       workplaceTypes: [],
-      skipReasons: choices.skipReasons,
+      skipReasons: [],
       titleTypeChoices: [],
+      ...choices,
     };
     optionsRequests.forEach((request) => request.flush(options));
   }
@@ -165,7 +175,7 @@ export class AppPage {
   }
 
   get selectedJobTitles(): string[] {
-    return textsOf(this.list, '[aria-pressed="true"] .title');
+    return textsOf(this.list, '[aria-current="page"] .title');
   }
 
   async respondWithJobs(items: JobListItem[], totalCount = items.length): Promise<void> {
@@ -180,6 +190,10 @@ export class AppPage {
   /** The button that clears the title filter; null when it is not shown. */
   get clearTitleButton(): HTMLButtonElement | null {
     return this.filters.querySelector('button[aria-label="Clear title"]');
+  }
+
+  private get copyLinkButton(): HTMLButtonElement {
+    return this.find('.links button') as HTMLButtonElement;
   }
 
   private get filters(): HTMLElement {
@@ -238,18 +252,68 @@ export class AppPage {
   }
 
   /** Clicks the job's card; the details request stays pending. */
-  selectJob(job: JobListItem): void {
+  async selectJob(job: JobListItem): Promise<void> {
     this.cardOf(job).click();
-    this.fixture.detectChanges();
+    await this.settle();
   }
 
-  cardOf(job: JobListItem): HTMLButtonElement {
-    const cards = Array.from(this.list.querySelectorAll('button'));
-    const card = cards.find((button) => button.textContent.includes(job.title));
+  cardOf(job: JobListItem): HTMLAnchorElement {
+    const cards = Array.from(this.list.querySelectorAll('a'));
+    const card = cards.find((link) => link.textContent.includes(job.title));
 
     if (!card) throw new Error(`No card with the title "${job.title}".`);
 
     return card;
+  }
+
+  get titleTypeButton(): HTMLButtonElement {
+    return this.find('button[aria-label^="Title type:"]') as HTMLButtonElement;
+  }
+
+  /** Opens the menu of title types and chooses one; the save request stays pending. */
+  async chooseTitleType(titleType: string): Promise<void> {
+    this.titleTypeButton.click();
+    await this.settle();
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
+    items.find((item) => item.textContent.trim() === titleType)!.click();
+    await this.settle();
+  }
+
+  async respondToTitleType(job: JobListItem): Promise<void> {
+    this.http
+      .expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/title-type` })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await this.settle();
+  }
+
+  async failTitleType(job: JobListItem): Promise<void> {
+    await this.fail(`/api/jobs/${job.id}/title-type`);
+  }
+
+  /** Opens the title type filter and returns its choices. */
+  async readTitleTypeFilterChoices(): Promise<string[]> {
+    const fields = Array.from(this.filters.querySelectorAll('mat-form-field'));
+    const field = fields.find((element) => element.textContent.includes('Title type'))!;
+    field.querySelector<HTMLElement>('.mat-mdc-select-trigger')!.click();
+    await this.settle();
+
+    return textsOf(document.body, 'mat-option');
+  }
+
+  get copyLinkButtonName(): string {
+    return this.copyLinkButton.textContent.trim();
+  }
+
+  /** Clicks the button and waits until the link is copied. */
+  async copyLink(): Promise<void> {
+    this.copyLinkButton.click();
+    await Promise.resolve();
+    this.fixture.detectChanges();
+  }
+
+  /** Renders changes made by a timer. */
+  render(): void {
+    this.fixture.detectChanges();
   }
 
   typeNote(text: string): void {
@@ -270,13 +334,7 @@ export class AppPage {
     await this.settle();
   }
 
-  /** Selects a job while the review of the current one is not saved. */
-  async trySelectJob(job: JobListItem): Promise<void> {
-    this.selectJob(job);
-    await this.settle();
-  }
-
-  expectNoReviewRequest(): void {
+  expectNoSaveRequest(): void {
     this.http.expectNone((request) => request.method === 'PUT');
   }
 
@@ -294,6 +352,12 @@ export class AppPage {
   async respondWithDetails(job: JobDetail): Promise<void> {
     this.http.expectOne(`/api/jobs/${job.id}`).flush(job);
     await this.fixture.whenStable();
+  }
+
+  /** Like respondWithDetails, but does not wait for other pending requests. */
+  async showLoadedDetails(job: JobDetail): Promise<void> {
+    this.http.expectOne(`/api/jobs/${job.id}`).flush(job);
+    await this.settle();
   }
 
   async failDetails(job: JobListItem): Promise<void> {
@@ -332,7 +396,7 @@ export class AppPage {
 
   private async showDetails(job: JobDetail): Promise<void> {
     await this.respondWithJobs([job]);
-    this.selectJob(job);
+    await this.selectJob(job);
     await this.respondWithDetails(job);
   }
 

@@ -1,3 +1,4 @@
+using JobReviewer.Api.Features.Jobs;
 using JobReviewer.UI.Tests.Infrastructure;
 using Microsoft.Playwright;
 using TUnit.Playwright;
@@ -20,4 +21,15 @@ public abstract class JobsTestBase(Site site) : PageTest
 
     [Before(Test)]
     public async Task OpenPage() => await Page.GotoAsync(Site.Url);
+
+    protected string AddressOf(JobDetail job) => Site.Url + JobsPage.PathOf(job);
+
+    /// <summary>
+    /// Checks that the list shows exactly <paramref name="jobs"/>, the API's result for the same filter.
+    /// </summary>
+    protected virtual async Task ExpectListShows(PagedResponse<JobListItem> jobs)
+    {
+        await Expect(JobsPage.CardTitles).ToHaveTextAsync(jobs.Items.Select(job => job.Title));
+        await Expect(JobsPage.Header).ToContainTextAsync($"Showing {jobs.Items.Count} of {jobs.TotalCount}");
+    }
 }

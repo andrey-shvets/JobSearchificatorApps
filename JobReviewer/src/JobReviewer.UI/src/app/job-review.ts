@@ -49,12 +49,20 @@ export class JobReview {
     { status: 'shortlisted', label: 'Shortlisted' },
   ];
 
+  // Compared by value: a new title type also updates the job, and must not reset unsaved changes.
+  private readonly savedNote = computed(() => this.job().reviewNote ?? '');
+
+  private readonly savedChoice = computed<Choice>(
+    () => ({ status: this.job().reviewStatus, reason: this.job().reviewReason }),
+    { equal: (a, b) => a.status === b.status && a.reason === b.reason },
+  );
+
   /** The text in the field; it starts with the saved note. */
-  protected readonly note = linkedSignal(() => this.job().reviewNote ?? '');
+  protected readonly note = linkedSignal(() => this.savedNote());
 
   /** A choice that differs from the saved one; undefined when there is none. */
-  protected readonly newChoice = linkedSignal<JobDetail, Choice | undefined>({
-    source: this.job,
+  protected readonly newChoice = linkedSignal<Choice, Choice | undefined>({
+    source: this.savedChoice,
     computation: () => undefined,
   });
 
@@ -80,8 +88,7 @@ export class JobReview {
   });
 
   private readonly changed = computed(
-    () =>
-      this.newChoice() !== undefined || this.note().trim() !== (this.job().reviewNote ?? '').trim(),
+    () => this.newChoice() !== undefined || this.note().trim() !== this.savedNote().trim(),
   );
 
   protected readonly canSave = computed(
@@ -106,10 +113,20 @@ export class JobReview {
     return this.changed() || this.saving();
   }
 
+  /** The open window for unsaved changes. */
+  private openQuestion?: Promise<boolean>;
+
   /** Asks what to do with unsaved changes; true when another job can be opened. */
   async confirmLeaving(): Promise<boolean> {
     if (this.saving()) return this.lastSave;
 
+    // A double click asks twice.
+    this.openQuestion ??= this.askToLeave().finally(() => (this.openQuestion = undefined));
+
+    return this.openQuestion;
+  }
+
+  private async askToLeave(): Promise<boolean> {
     const window = this.dialog.open<UnsavedReview, { canSave: boolean }, UnsavedReviewAnswer>(
       UnsavedReview,
       // Only the buttons close it: the second click of a double click lands outside the window.

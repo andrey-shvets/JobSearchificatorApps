@@ -1,0 +1,91 @@
+@if (job.isLoading()) {
+  <p class="message">Loading job…</p>
+} @else if (notFound()) {
+  <p class="message">Job {{ requestedId() }} not found.</p>
+} @else if (job.error()) {
+  <p class="message">Could not load the job.</p>
+} @else if (job.hasValue()) {
+  @let detail = job.value();
+  <div class="columns">
+    <div class="job">
+      <h2>{{ detail.title }}</h2>
+      <p>{{ detail.company }} · {{ detail.location }} · {{ detail.workplaceType }}</p>
+      <p class="tags">
+        <span class="tag" [class]="detail.verdict">{{ evaluationLabel(detail) }}</span>
+        <app-title-type
+          #titleType
+          [job]="detail"
+          [choices]="store.choices()?.titleTypeChoices"
+          (saved)="showTitleType(detail.id, $event)"
+        />
+        <span class="tag">{{ detail.reviewStatus }}</span>
+        @if (detail.linkedInMatch) {
+          <span class="tag">LinkedIn: {{ detail.linkedInMatch }}</span>
+        }
+        @if (detail.employmentType) {
+          <span class="tag">{{ detail.employmentType }}</span>
+        }
+        @if (detail.salary) {
+          <span class="tag">{{ detail.salary }}</span>
+        }
+        @if (detail.easyApply) {
+          <span class="tag">Easy Apply</span>
+        }
+      </p>
+      @if (titleType.failed()) {
+        <p class="error" role="alert">Could not save the title type.</p>
+      }
+      <p class="secondary">
+        Job ID {{ detail.id }} · Fetched {{ detail.fetchedAt | date: 'd MMM y, HH:mm' }} by search
+        “{{ detail.searchName }}”
+      </p>
+      <div class="links">
+        <a matButton="filled" [href]="detail.url" target="_blank" rel="noopener noreferrer">
+          Open on LinkedIn
+        </a>
+        <button matButton="outlined" type="button" (click)="copyLink(detail)">
+          {{ linkCopied() ? 'Copied' : 'Copy link' }}
+        </button>
+      </div>
+
+      <h3>Description</h3>
+      <p class="text">{{ detail.description }}</p>
+    </div>
+
+    <div class="assessment">
+      @if (detail.evaluationStatus) {
+        <section aria-label="Evaluation">
+          <h3>Evaluation</h3>
+          @if (detail.evaluationError) {
+            <p>{{ detail.evaluationError }}</p>
+          }
+          @if (detail.reasons?.length) {
+            <h4>Reasons</h4>
+            <ul>
+              @for (reason of detail.reasons; track $index) {
+                <li>{{ reason }}</li>
+              }
+            </ul>
+          }
+          @if (detail.missingRequirements?.length) {
+            <h4>Missing requirements</h4>
+            <ul>
+              @for (requirement of detail.missingRequirements; track $index) {
+                <li>{{ requirement }}</li>
+              }
+            </ul>
+          }
+          <p class="secondary">
+            {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
+          </p>
+        </section>
+      }
+      <app-job-review
+        [job]="detail"
+        [skipReasons]="store.choices()?.skipReasons"
+        [skipReasonsFailed]="!!store.options.error()"
+        (saved)="showReview(detail.id, $event)"
+      />
+    </div>
+  </div>
+}

@@ -18,7 +18,7 @@ In-memory test host for the solution's ASP.NET Core services. `ServicesTestFrame
 - Test: `dotnet test --project Core/tests/ServicesTestFramework.WebAppTools.Tests` (MTP opt-in in root `global.json`)
 - One class: append `--treenode-filter "/*/*/<ClassName>/*"`
 - Coverage: append `--coverage --coverage-output-format cobertura --coverage-settings coverage.settings.xml`
-- `dotnet build` of the whole `.slnx` fails on `JobReviewer.UI.esproj` (NU1012); build individual projects.
+- Whole solution: `dotnet build JobSearchificatorApps.slnx`; `./check.ps1` builds everything and runs all tests.
 
 ## Conventions
 - Tests: TUnit + AwesomeAssertions + NSubstitute. `BaseTest` enables `ExceptionInterceptor` and prints `ApiException` content after each test.

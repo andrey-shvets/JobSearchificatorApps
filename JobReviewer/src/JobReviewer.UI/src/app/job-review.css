@@ -43,7 +43,3 @@ textarea {
 .reset {
   margin-left: auto;
 }
-
-.error {
-  color: var(--mat-sys-error);
-}

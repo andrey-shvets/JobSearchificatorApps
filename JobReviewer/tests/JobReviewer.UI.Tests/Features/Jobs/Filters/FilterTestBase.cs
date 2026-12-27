@@ -8,13 +8,13 @@ public abstract class FilterTestBase(Site site) : JobsTestBase(site)
     protected FilterBar FilterBar => field ??= new FilterBar(Page);
 
     /// <summary>
-    /// Checks that the list shows exactly <paramref name="filteredJobs"/>, the API's result for the same filter.
+    /// Also checks that the filter matches some of the test jobs, not all.
     /// </summary>
-    protected async Task ExpectListShows(PagedResponse<JobListItem> filteredJobs)
+    protected override async Task ExpectListShows(PagedResponse<JobListItem> jobs)
     {
         var allJobs = await JobsClient.GetJobs();
-        filteredJobs.TotalCount.Should().BeInRange(1, allJobs.TotalCount - 1, "the filter must match some of the test jobs, not all");
+        jobs.TotalCount.Should().BeInRange(1, allJobs.TotalCount - 1, "the filter must match some of the test jobs, not all");
 
-        await Expect(JobsPage.CardTitles).ToHaveTextAsync(filteredJobs.Items.Select(job => job.Title));
+        await base.ExpectListShows(jobs);
     }
 }

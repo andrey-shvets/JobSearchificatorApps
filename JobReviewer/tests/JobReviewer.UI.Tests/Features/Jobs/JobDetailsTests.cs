@@ -27,7 +27,7 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(job.Title);
         await Expect(JobsPage.Details).ToContainTextAsync($"{job.Company} · {job.Location} · {job.WorkplaceType}");
         await Expect(JobsPage.Details.Locator(".tag")).ToHaveTextAsync(tags);
-        await Expect(JobsPage.Details).ToContainTextAsync($"Fetched {DateAndTime(job.FetchedAt)} by search “{job.SearchName}”");
+        await Expect(JobsPage.Details).ToContainTextAsync($"Job ID {job.Id} · Fetched {DateAndTime(job.FetchedAt)} by search “{job.SearchName}”");
         await Expect(JobsPage.Details).ToContainTextAsync($"{job.Model}, {DateAndTime(job.EvaluatedAt!.Value)}");
         await Expect(JobsPage.Details).ToContainTextAsync(job.Description);
 

@@ -13,4 +13,10 @@ public static class TestJobs
 
     /// <summary>The details are longer than the window.</summary>
     public const long LongDescription = 8;
+
+    /// <summary>The title type is not configured.</summary>
+    public const long UnconfiguredTitleType = 10;
+
+    /// <summary>The oldest job: not in the list, which shows only the first page.</summary>
+    public const long OutsideList = 55;
 }
