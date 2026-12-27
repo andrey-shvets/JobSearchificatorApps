@@ -34,6 +34,30 @@ describe('Job details', () => {
     expect(page.list.textContent).toContain(job.title);
   });
 
+  it('says that an unknown job is not found', async () => {
+    const unknownId = 999;
+    const page = await AppPage.openWithJobs(createJob(1));
+    await page.openAddress(`/jobs/${unknownId}`);
+
+    await page.respondWithUnknownJob(unknownId);
+
+    expect(page.details.textContent.trim()).toBe(`Job ${unknownId} not found.`);
+  });
+
+  it('says that the job is not found when the address has no ID', async () => {
+    const page = await AppPage.openWithJobs(createJob(1));
+
+    await page.openAddress('/jobs/abc');
+
+    expect(page.details.textContent.trim()).toBe('Job abc not found.');
+  });
+
+  it('shows no error about saving when a job is opened', async () => {
+    const page = await AppPage.openWithDetails(createJob(1));
+
+    expect(page.details.textContent).not.toContain('Could not save');
+  });
+
   it('shows the next selected job after a failed request', async () => {
     const failedJob = createJob(1);
     const nextJob = createJob(2);
@@ -85,12 +109,33 @@ describe('Job details', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(`${location.origin}/jobs/1-senior-sdet`);
   });
 
+  it('shows "Copied" for two seconds after the last click', async () => {
+    const page = await AppPage.openWithDetails(createJob(1));
+    vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.resolve() } });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    try {
+      await page.copyLink();
+      vi.advanceTimersByTime(1500);
+      await page.copyLink();
+
+      vi.advanceTimersByTime(1999);
+      page.render();
+      expect(page.copyLinkButtonName).toBe('Copied');
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('shows the name of the "Copy link" button again after two seconds', async () => {
     const page = await AppPage.openWithDetails(createJob(1));
     vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.resolve() } });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
     try {
+      expect(page.copyLinkButtonName).toBe('Copy link');
+
       await page.copyLink();
       vi.advanceTimersByTime(1999);
       page.render();

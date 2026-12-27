@@ -309,6 +309,16 @@ export class AppPage {
     await this.settle();
   }
 
+  reverseOrder(): void {
+    this.find('app-job-sort button[aria-label="Reverse order"]').click();
+  }
+
+  /** Opens an address of the app, as a link does. */
+  async openAddress(address: string): Promise<void> {
+    void TestBed.inject(Router).navigateByUrl(address);
+    await this.settle();
+  }
+
   get copyLinkButtonName(): string {
     return this.copyLinkButton.textContent.trim();
   }
@@ -343,6 +353,11 @@ export class AppPage {
     await this.settle();
   }
 
+  /** Takes the request that saves the review, without responding to it. */
+  takeReviewRequest(job: JobListItem): TestRequest {
+    return this.http.expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/review` });
+  }
+
   expectNoSaveRequest(): void {
     this.http.expectNone((request) => request.method === 'PUT');
   }
@@ -371,6 +386,11 @@ export class AppPage {
 
   async failDetails(job: JobListItem): Promise<void> {
     await this.fail(`/api/jobs/${job.id}`);
+  }
+
+  async respondWithUnknownJob(id: number): Promise<void> {
+    this.http.expectOne(`/api/jobs/${id}`).flush(null, { status: 404, statusText: 'Not Found' });
+    await this.settle();
   }
 
   private answerVersion(version: Version): void {
@@ -422,6 +442,14 @@ export class AppPage {
 
     return element;
   }
+}
+
+/** Whether the browser would warn when the page is closed now. */
+export function isClosingPrevented(): boolean {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+
+  return event.defaultPrevented;
 }
 
 export function tagsOf(container: HTMLElement): string[] {

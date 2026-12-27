@@ -202,11 +202,11 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
     }
 
     [Test]
-    public async Task GoBackWithUnsavedReviewAndStay_KeepsJobChangesAndAddress()
+    public async Task GoBackWithUnsavedReviewAndStay_KeepsJobChangesAddressAndHistory()
     {
         const long JobId = 44;
         var job = await JobsClient.GetJob(JobId);
-        await ChangeReviewAndGoBack(JobId, 45);
+        var previousJob = await ChangeReviewAndGoBack(JobId, 45);
 
         await ReviewSection.UnsavedReviewButton("Back").ClickAsync();
 
@@ -215,6 +215,10 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(job.Title);
         await Expect(ReviewSection.Applied).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(ReviewSection.Note).ToHaveValueAsync(NewNote);
+
+        await Page.GoBackAsync();
+        await ReviewSection.UnsavedReviewButton("Discard").ClickAsync();
+        await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(previousJob.Title);
     }
 
     [Test]

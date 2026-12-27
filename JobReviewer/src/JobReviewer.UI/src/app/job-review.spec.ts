@@ -1,5 +1,5 @@
 import { JobDetail } from './api/api';
-import { AppPage, tagsOf } from './testing/app-page';
+import { AppPage, isClosingPrevented, tagsOf } from './testing/app-page';
 import { createJob } from './testing/job-data';
 
 const SKIP_REASONS = ['Low salary', 'Location'];
@@ -149,12 +149,48 @@ describe('Job review', () => {
       },
       isEnabled: false,
     },
+    { name: 'only spaces in the note', change: (page) => page.typeNote('  '), isEnabled: false },
   ])('enables Save only when something changed: $name', async ({ change, isEnabled }) => {
     const page = await AppPage.openWithDetails(createJob(1, SKIPPED), SKIP_REASONS);
 
     change(page);
 
     expect(page.isSaveEnabled).toBe(isEnabled);
+  });
+
+  it('enables Save for a note on a job without a skip reason', async () => {
+    const page = await AppPage.openWithDetails(createJob(1), SKIP_REASONS);
+
+    page.typeNote(NOTE);
+
+    expect(page.isSaveEnabled).toBe(true);
+  });
+
+  it.each<{ name: string; typed: string; saved: string | null }>([
+    { name: 'text', typed: ' abc  ', saved: 'abc' },
+    { name: 'only spaces', typed: '  ', saved: null },
+  ])('saves the note without the spaces around it: $name', async ({ typed, saved }) => {
+    const job = createJob(1, { reviewNote: NOTE });
+    const page = await AppPage.openWithDetails(job, SKIP_REASONS);
+    page.typeNote(typed);
+
+    page.clickReviewButton('Save');
+
+    const { request } = page.takeReviewRequest(job);
+    expect(request.body).toEqual({ status: 'new', reason: null, note: saved });
+  });
+
+  it('has nothing more to save after another skip reason is saved', async () => {
+    const job = createJob(1, SKIPPED);
+    const page = await AppPage.openWithDetails(job, SKIP_REASONS);
+    page.clickReviewButton('Low salary');
+
+    page.clickReviewButton('Save');
+    await page.respondToReview(job);
+
+    expect(page.isSaveEnabled).toBe(false);
+    expect(page.chosenReviewButtons).toEqual(['Low salary']);
+    expect(page.previousReviewButtons).toEqual([]);
   });
 
   it('blocks Save until a new choice when the reason is no longer configured', async () => {
@@ -237,6 +273,41 @@ describe('Job review', () => {
     expect(page.shownJobTitle).toBe(otherJob.title);
   });
 
+  it('opens the other job after Discard, without saving', async () => {
+    const { page, otherJob } = await openTwoJobs();
+    page.clickReviewButton('Applied');
+    await page.selectJob(otherJob);
+
+    await page.clickUnsavedReviewButton('Discard');
+
+    page.expectNoSaveRequest();
+    await page.respondWithDetails(otherJob);
+    expect(page.shownJobTitle).toBe(otherJob.title);
+  });
+
+  it('stays on the job with its changes after Back, and asks again', async () => {
+    const { page, job, otherJob } = await openTwoJobs();
+    page.clickReviewButton('Applied');
+    await page.selectJob(otherJob);
+
+    await page.clickUnsavedReviewButton('Back');
+    expect(page.shownJobTitle).toBe(job.title);
+    expect(page.chosenReviewButtons).toEqual(['Applied']);
+
+    await page.selectJob(otherJob);
+    expect(page.unsavedReviewWindow).not.toBeNull();
+    await page.clickUnsavedReviewButton('Back');
+  });
+
+  it('makes the browser warn when the page is closed with an unsaved review', async () => {
+    const page = await AppPage.openWithDetails(createJob(1), SKIP_REASONS);
+    expect(isClosingPrevented()).toBe(false);
+
+    page.clickReviewButton('Applied');
+
+    expect(isClosingPrevented()).toBe(true);
+  });
+
   it('stays on the job with its changes when saving from the window fails', async () => {
     const { page, job, otherJob } = await openTwoJobs();
     page.clickReviewButton('Applied');
@@ -265,6 +336,37 @@ describe('Job review', () => {
     expect(page.shownJobTitle).toBe(otherJob.title);
     expect(tagsOf(page.cardOf(job))).toContain('applied');
     expect(tagsOf(page.cardOf(otherJob))).toContain('new');
+  });
+
+  it('opens a job selected during a save even when the order is changed meanwhile', async () => {
+    const { page, job, otherJob } = await openTwoJobs();
+    page.clickReviewButton('Applied');
+    page.clickReviewButton('Save');
+    await page.selectJob(otherJob);
+
+    await page.chooseSort('Company');
+    const [listRequest] = await page.takeJobsRequests();
+    listRequest.flush({ items: [job, otherJob], totalCount: 2 });
+    await page.respondToReview(job);
+
+    await page.respondWithDetails(otherJob);
+    expect(page.shownJobTitle).toBe(otherJob.title);
+  });
+
+  it('shows a saved review when the job list could not be loaded', async () => {
+    const { page, job } = await openTwoJobs();
+    await page.typeTitleFilter('x');
+    const [listRequest] = await page.takeJobsRequests();
+    listRequest.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await page.stable();
+    page.clickReviewButton('Applied');
+
+    page.clickReviewButton('Save');
+    await page.respondToReview(job);
+
+    expect(page.currentReview).toEqual(['Current: Applied']);
+    expect(page.reviewMessages).not.toContain(SAVE_ERROR);
+    expect(page.list.textContent).toContain('Could not load jobs.');
   });
 
   it('stays on the job when a save fails after another job was selected', async () => {

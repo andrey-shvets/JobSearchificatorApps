@@ -14,4 +14,16 @@ describe('Job sort', () => {
     const [request] = await page.takeJobsRequests();
     expect(request.request.urlWithParams).toBe('/api/jobs?sort=company');
   });
+
+  it('reverses the order and restores it', async () => {
+    const page = await AppPage.openWithJobs(createJob(1));
+
+    page.reverseOrder();
+    const [reversedRequest] = await page.takeJobsRequests();
+    expect(reversedRequest.request.urlWithParams).toBe('/api/jobs?reverse=true');
+
+    page.reverseOrder();
+    const [restoredRequest] = await page.takeJobsRequests();
+    expect(restoredRequest.request.urlWithParams).toBe('/api/jobs');
+  });
 });

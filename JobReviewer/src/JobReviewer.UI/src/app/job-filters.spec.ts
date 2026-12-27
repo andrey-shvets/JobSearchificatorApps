@@ -35,7 +35,8 @@ describe('Job filters', () => {
   it('keeps the space when typing pauses between two words', async () => {
     const page = await AppPage.openWithJobs(createJob(1));
     await page.typeTitleFilter('qa ');
-    await page.takeJobsRequests();
+    const [firstRequest] = await page.takeJobsRequests();
+    expect(firstRequest.request.urlWithParams).toBe('/api/jobs?title=qa');
 
     await page.typeTitleFilter('engineer');
 
@@ -64,6 +65,19 @@ describe('Job filters', () => {
     expect(request.request.urlWithParams).toBe('/api/jobs');
     expect(page.titleFilterText).toBe('');
     expect(page.clearTitleButton).toBeNull();
+  });
+
+  it('stays empty when the title is cleared right after typing', async () => {
+    const longerThanTypingPause = 400;
+    const page = await AppPage.openWithJobs(createJob(1));
+    await page.typeTitleFilter('sdet');
+
+    page.clearTitleButton!.click();
+    await new Promise((resolve) => setTimeout(resolve, longerThanTypingPause));
+    await page.stable();
+
+    page.expectNoJobsRequest();
+    expect(page.titleFilterText).toBe('');
   });
 
   it('shows a message instead of requesting jobs when the first date is later than the last', async () => {

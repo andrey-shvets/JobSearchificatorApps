@@ -113,3 +113,29 @@ npm run test:coverage
 ```
 
 Covers the component tests only. It prints a summary and writes a line-by-line report to `coverage/JobReviewer.UI/index.html`.
+
+## Mutation tests
+
+[StrykerJS](https://stryker-mutator.io/docs/stryker-js/introduction/) makes small modifications (mutants) in the TypeScript code and runs the component tests against each one. How to read the report and handle a survived mutant is described in the [API README](../JobReviewer.Api/README.md#mutation-tests).
+
+```
+npm run test:mutation
+```
+
+A run takes about 12 minutes and is not part of `check.ps1`. Do not start other heavy work during the run: a test that becomes too slow counts as a killed mutant. The HTML report is `reports/mutation/mutation.html`; each run replaces it.
+
+To test one file only, for example after adding a test:
+
+```
+npm run test:mutation -- --mutate src/app/job-review.ts
+```
+
+What the report does not show:
+
+- **Browser tests:** Stryker cannot run them. Before adding a test for a survived mutant, check whether a browser test already covers that behavior.
+- **HTML templates:** Stryker does not modify the `.html` files.
+
+### Settings
+
+- `stryker.config.json`: the files to modify, without the generated `src/app/api` and the test helpers in `src/app/testing`, and the number of parallel test processes (`concurrency`).
+- `vitest.mutation.config.mts` and `vitest.mutation.setup.ts`: start the component tests without `ng test`, because Stryker has to start Vitest itself. [AnalogJS](https://analogjs.org) compiles the Angular code for this.

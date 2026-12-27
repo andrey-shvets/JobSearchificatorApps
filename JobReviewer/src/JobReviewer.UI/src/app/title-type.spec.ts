@@ -1,5 +1,5 @@
 import { JobDetail } from './api/api';
-import { AppPage, tagsOf } from './testing/app-page';
+import { AppPage, isClosingPrevented, tagsOf } from './testing/app-page';
 import { createJob } from './testing/job-data';
 
 const FAILED_MESSAGE = 'Could not save the title type.';
@@ -83,6 +83,19 @@ describe('Title type', () => {
     expect(isClosingPrevented()).toBe(false);
   });
 
+  it('keeps an unsaved review when it is saved', async () => {
+    const note = 'Recruiter answered';
+    const { page, job } = await openTwoJobs();
+    page.clickReviewButton('Applied');
+    page.typeNote(note);
+
+    await page.chooseTitleType('SDET');
+    await page.respondToTitleType(job);
+
+    expect(page.chosenReviewButtons).toEqual(['Applied']);
+    expect(page.note.value).toBe(note);
+  });
+
   it('adds a new value to the filter in the configured order and keeps the old one', async () => {
     const { page, job } = await openTwoJobs();
     await page.chooseTitleType('SDET');
@@ -103,12 +116,12 @@ describe('Title type', () => {
   });
 });
 
-/** Opens the app with two jobs and shows the details of the first one; no job is an SDET job yet. */
+/** Opens the app with two jobs and shows the details of the first one; no job is an SDET or a Manager job yet. */
 async function openTwoJobs(): Promise<{ page: AppPage; job: JobDetail; otherJob: JobDetail }> {
   const job = createJob(1, { titleType: 'Other' });
   const otherJob = createJob(2, { titleType: 'QA' });
   const page = AppPage.open({
-    titleTypeChoices: ['QA', 'SDET', 'Other'],
+    titleTypeChoices: ['QA', 'SDET', 'Manager', 'Other'],
     titleTypes: ['QA', 'Other', 'Analyst'],
   });
   await page.respondWithJobs([job, otherJob]);
@@ -116,11 +129,4 @@ async function openTwoJobs(): Promise<{ page: AppPage; job: JobDetail; otherJob:
   await page.respondWithDetails(job);
 
   return { page, job, otherJob };
-}
-
-function isClosingPrevented(): boolean {
-  const event = new Event('beforeunload', { cancelable: true });
-  window.dispatchEvent(event);
-
-  return event.defaultPrevented;
 }
