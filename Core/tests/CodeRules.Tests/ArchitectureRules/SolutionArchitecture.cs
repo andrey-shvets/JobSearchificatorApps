@@ -20,6 +20,9 @@ internal static class SolutionArchitecture
     {
         var checkedAssemblies = Path.Combine(AppContext.BaseDirectory, "CheckedAssemblies");
 
-        return new ArchLoader().LoadFilteredDirectory(checkedAssemblies, "*.dll").Build();
+        return new ArchLoader()
+            .LoadFilteredDirectory(checkedAssemblies, "*.dll")
+            .LoadFilteredDirectory(AppContext.BaseDirectory, "CodeRules.*.dll")
+            .Build();
     }
 }

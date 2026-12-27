@@ -2,24 +2,30 @@
 
 	<ItemGroup>
 		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
 		<PackageReference Include="TngTech.ArchUnitNET.TUnit" />
 		<PackageReference Include="TUnit" />
 	</ItemGroup>
 
+	<!--
+		The projects checked by the architecture tests: only their built files are copied. With a normal reference TUnit would also
+		run the tests of the test projects.
+	-->
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
-		<ProjectReference Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
-		<ProjectReference Include="..\ServicesTestFramework.WebAppTools.Tests\ServicesTestFramework.WebAppTools.Tests.csproj" />
-		<ProjectReference Include="..\..\..\JobReviewer\src\JobReviewer.Api\JobReviewer.Api.csproj" />
-		<ProjectReference Include="..\..\..\JobReviewer\tests\JobReviewer.Api.Tests\JobReviewer.Api.Tests.csproj" />
-		<ProjectReference Include="..\..\..\JobReviewer\tests\JobReviewer.UI.Tests\JobReviewer.UI.Tests.csproj" />
-
-		<!--
-			The projects above are only checked: their built files are copied, but not referenced. With a normal reference TUnit
-			would also run the tests of the test projects.
-		-->
-		<ProjectReference Update="@(ProjectReference)" ReferenceOutputAssembly="false" Private="false" OutputItemType="Content"
+		<CheckedProject Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<CheckedProject Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
+		<CheckedProject Include="..\ServicesTestFramework.WebAppTools.Tests\ServicesTestFramework.WebAppTools.Tests.csproj" />
+		<CheckedProject Include="..\..\..\JobReviewer\src\JobReviewer.Api\JobReviewer.Api.csproj" />
+		<CheckedProject Include="..\..\..\JobReviewer\tests\JobReviewer.Api.Tests\JobReviewer.Api.Tests.csproj" />
+		<CheckedProject Include="..\..\..\JobReviewer\tests\JobReviewer.UI.Tests\JobReviewer.UI.Tests.csproj" />
+		<ProjectReference Include="@(CheckedProject)" ReferenceOutputAssembly="false" Private="false" OutputItemType="Content"
 			CopyToOutputDirectory="PreserveNewest" Link="CheckedAssemblies\%(Filename).dll" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Added in Directory.Build.props as an analyzer; the tests also use its classes. -->
+		<ProjectReference Update="$(CodeRulesAnalyzers)" ReferenceOutputAssembly="true" />
 	</ItemGroup>
 
 	<ItemGroup>

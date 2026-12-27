@@ -254,6 +254,7 @@ public class ReviewTests
         await using var apiFactory = ApiFactory.Create()
             .WithDatabase(firstApiFactory.DatabasePath)
             .WithSkipReasons(OnlyConfiguredReason);
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(Note: NewNote));

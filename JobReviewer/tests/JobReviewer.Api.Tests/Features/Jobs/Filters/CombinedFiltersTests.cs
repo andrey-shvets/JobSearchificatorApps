@@ -27,6 +27,7 @@ public class CombinedFiltersTests
                 new EvaluationRow(otherDateJob.JobId) { Verdict = "strong" },
                 new EvaluationRow(otherTitleJob.JobId) { Verdict = "strong" },
                 new EvaluationRow(otherWorkplaceTypeJob.JobId) { Verdict = "strong" });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
         await jobsClient.UpdateReview(otherReviewStatusJob.JobId, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
 
@@ -54,6 +55,7 @@ public class CombinedFiltersTests
             new JobRow(5) { TitleType = "QA", FetchedAt = FetchDate.AddMinutes(-4) },
             new JobRow(6) { TitleType = "QA", FetchedAt = FetchDate.AddMinutes(-5) },
             new JobRow(7) { TitleType = "QA", FetchedAt = FetchDate.AddMinutes(-6) });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(page: 2, pageSize: 2, titleType: ["QA"]);

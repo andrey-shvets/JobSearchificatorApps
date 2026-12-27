@@ -128,6 +128,7 @@ public class OptionsTests
             .WithConfiguration($"{TitleTypesKey}:1", " ")
             .WithConfiguration($"{TitleTypesKey}:2", "qa ")
             .WithConfiguration($"{TitleTypesKey}:3", "SDET");
+
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -148,6 +149,7 @@ public class OptionsTests
                 new JobRow(3) { TitleType = "Architect" },
                 new JobRow(4) { TitleType = "SDET" },
                 new JobRow(5) { TitleType = "QA" });
+
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -161,6 +163,7 @@ public class OptionsTests
         await using var apiFactory = ApiFactory.Create().WithJobs(
             new JobRow(1) { TitleType = "qa" },
             new JobRow(2) { TitleType = "QA" });
+
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -187,6 +190,7 @@ public class OptionsTests
             new JobRow(2) { WorkplaceType = "Hybrid" },
             new JobRow(3) { WorkplaceType = "On-site" },
             new JobRow(4) { WorkplaceType = "Remote" });
+
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();
@@ -200,6 +204,7 @@ public class OptionsTests
         await using var apiFactory = ApiFactory.Create().WithJobs(
             new JobRow(1) { WorkplaceType = "remote" },
             new JobRow(2) { WorkplaceType = "Remote" });
+
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 
         var options = await optionsClient.GetOptions();

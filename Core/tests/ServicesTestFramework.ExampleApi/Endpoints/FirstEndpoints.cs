@@ -31,9 +31,10 @@ public static class FirstEndpoints
         {
             var claims = user.FindAll(claimType).Select(c => c.Value).ToList();
 
-            return claims.Count == 0
-                ? Results.NotFound($"Failed to find any claims of type {claimType}")
-                : Results.Ok(claims);
+            if (claims.Count == 0)
+                return Results.NotFound($"Failed to find any claims of type {claimType}");
+
+            return Results.Ok(claims);
         });
 
         group.MapGet("/scopedServiceName", (ITestScopedService service) => service.GetServiceName());

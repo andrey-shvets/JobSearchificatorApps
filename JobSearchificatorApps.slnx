@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Core/" />
   <Folder Name="/Core/src/">
+    <Project Path="Core/src/CodeRules.Analyzers/CodeRules.Analyzers.csproj" />
     <Project Path="Core/src/ServicesTestFramework.WebAppTools/ServicesTestFramework.WebAppTools.csproj" />
   </Folder>
   <Folder Name="/Core/tests/">

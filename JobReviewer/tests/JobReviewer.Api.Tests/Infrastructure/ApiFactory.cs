@@ -133,7 +133,12 @@ public sealed class ApiFactory : IAsyncDisposable
     }
 
     public TClient ClientFor<TClient>()
-        where TClient : class => Factory.CreateClient().ClientFor<TClient>(ApiJson.Options);
+        where TClient : class
+    {
+        var httpClient = Factory.CreateClient();
+
+        return httpClient.ClientFor<TClient>(ApiJson.Options);
+    }
 
     public ValueTask DisposeAsync() => Factory.DisposeAsync();
 

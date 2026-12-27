@@ -11,7 +11,8 @@ Used by the solution's API test projects (e.g. `JobReviewer.Api.Tests`).
 | `src/ServicesTestFramework.WebAppTools` | The library. |
 | `tests/ServicesTestFramework.ExampleApi` | Minimal API used only as the system under test for the library's own tests. |
 | `tests/ServicesTestFramework.WebAppTools.Tests` | TUnit tests of the library. |
-| `tests/CodeRules.Tests` | Architecture tests for the whole solution. |
+| `src/CodeRules.Analyzers` | Our analyzers, applied to every C# project of the solution. |
+| `tests/CodeRules.Tests` | Tests of the analyzers, and architecture tests for the whole solution. |
 
 Target framework, analyzers and package versions come from `Directory.Build.props` and `Directory.Packages.props` in the solution root.
 

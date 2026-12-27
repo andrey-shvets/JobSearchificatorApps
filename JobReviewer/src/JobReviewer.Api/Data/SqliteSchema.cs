@@ -38,6 +38,7 @@ internal static class SqliteSchema
     {
         await using var script = typeof(SqliteSchema).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"Embedded resource '{name}' not found.");
+
         using var reader = new StreamReader(script);
 
         return await reader.ReadToEndAsync(cancellationToken);

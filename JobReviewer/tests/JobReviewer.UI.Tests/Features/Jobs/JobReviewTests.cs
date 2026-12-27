@@ -260,6 +260,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         // With no height of its own, the field reports the height of the wrapped text.
         var textLines = await ReviewSection.Note.EvaluateAsync<double>(
             "note => { note.style.height = '0'; return note.scrollHeight / parseFloat(getComputedStyle(note).lineHeight); }");
+
         textLines.Should().BeGreaterThan(2, "the note must wrap");
         visibleLines.Should().BeApproximately(textLines + 1, LinesPrecision);
     }

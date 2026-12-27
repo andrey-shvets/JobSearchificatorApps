@@ -18,6 +18,7 @@ public class JobsSortTests
             new JobRow(1) { FetchedAt = FetchDate.AddDays(-1) },
             new JobRow(2) { FetchedAt = FetchDate.AddDays(1) },
             new JobRow(3) { FetchedAt = FetchDate });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "fetchedAt", reverse: reverse);
@@ -41,6 +42,7 @@ public class JobsSortTests
                 new EvaluationRow(4) { Verdict = "strong", EvaluationScore = 10 },
                 new EvaluationRow(5) { Verdict = "stretch", EvaluationScore = 9 },
                 new EvaluationRow(6) { Verdict = "strong", EvaluationScore = 9, Status = "failed", Error = "Schema mismatch" });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "verdict", reverse: reverse);
@@ -84,6 +86,7 @@ public class JobsSortTests
             new JobRow(4) { TitleType = "Other" },
             new JobRow(5) { TitleType = "Software Developer" },
             new JobRow(6) { TitleType = "Analyst" });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "titleType", reverse: reverse);
@@ -120,6 +123,7 @@ public class JobsSortTests
             new JobRow(3) { LinkedInMatch = "match" },
             new JobRow(4) { LinkedInMatch = "match some" },
             new JobRow(5) { LinkedInMatch = null });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "linkedInMatch", reverse: reverse);
@@ -136,6 +140,7 @@ public class JobsSortTests
             new JobRow(1) { Company = "Acme", FetchedAt = FetchDate },
             new JobRow(2) { Company = "ACME", FetchedAt = FetchDate.AddDays(1) },
             new JobRow(3) { Company = "acme", FetchedAt = FetchDate });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "company", reverse: reverse);
@@ -149,6 +154,7 @@ public class JobsSortTests
         await using var apiFactory = ApiFactory.Create().WithJobs(
             new JobRow(1) { FetchedAt = FetchDate },
             new JobRow(2) { FetchedAt = FetchDate.AddDays(1) });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
         var jobsInDefaultOrder = await jobsClient.GetJobs();
 
@@ -163,6 +169,7 @@ public class JobsSortTests
         await using var apiFactory = ApiFactory.Create().WithJobs(
             new JobRow(1) { Company = "Acme" },
             new JobRow(2) { Company = "Globex" });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(sort: "COMPANY");
@@ -208,6 +215,7 @@ public class JobsSortTests
             new JobRow(3) { Company = "C", TitleType = "QA" },
             new JobRow(4) { Company = "A", TitleType = "QA" },
             new JobRow(5) { Company = "D", TitleType = "QA" });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs(page: 2, pageSize: 2, titleType: ["QA"], sort: "company");

@@ -137,6 +137,7 @@ public class JobsTests
             new JobRow(1) { FetchedAt = FetchDate.AddDays(-1) },
             new JobRow(2) { FetchedAt = FetchDate.AddDays(1) },
             new JobRow(3) { FetchedAt = FetchDate });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs();
@@ -151,6 +152,7 @@ public class JobsTests
             new JobRow(2) { FetchedAt = FetchDate },
             new JobRow(3) { FetchedAt = FetchDate },
             new JobRow(1) { FetchedAt = FetchDate });
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var jobs = await jobsClient.GetJobs();

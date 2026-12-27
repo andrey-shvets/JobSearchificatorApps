@@ -19,6 +19,12 @@
 		<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.*" />
 	</ItemGroup>
 
+	<!-- Fixed: an analyzer must not reference a newer compiler than the one in the .NET SDK and in Visual Studio. -->
+	<ItemGroup Label="Compiler">
+		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
+	</ItemGroup>
+
 	<ItemGroup Label="Libraries">
 		<PackageVersion Include="Dapper" Version="*" />
 		<PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="*" />
@@ -27,7 +33,10 @@
 
 	<ItemGroup Label="Tests">
 		<PackageVersion Include="AwesomeAssertions" Version="*" />
+		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="*" />
 		<PackageVersion Include="NSubstitute" Version="*" />
+		<!-- Used by Microsoft.CodeAnalysis.CSharp.Analyzer.Testing, which asks for a version with known vulnerabilities. -->
+		<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.*" />
 		<PackageVersion Include="TngTech.ArchUnitNET.TUnit" Version="*" />
 		<PackageVersion Include="TUnit" Version="*" />
 		<PackageVersion Include="TUnit.Playwright" Version="*" />

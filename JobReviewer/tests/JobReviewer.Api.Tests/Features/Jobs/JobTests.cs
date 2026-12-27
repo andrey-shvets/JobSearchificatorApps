@@ -183,6 +183,7 @@ public class JobTests
             .WithSkipReasons(SkipReason)
             .WithTimeProvider(fixedClock)
             .WithJobs(new JobRow(JobId));
+
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
         await jobsClient.UpdateReview(JobId, skippedReview);
 
