@@ -1,6 +1,6 @@
 import { JobDetail } from './api/api';
 import { AppPage, sectionHeadingsOf, tagsOf } from './testing/app-page';
-import { createJob } from './testing/job-data';
+import { createEvaluation, createJob } from './testing/job-data';
 
 describe('Job details', () => {
   it('asks to select a job when none is selected', async () => {
@@ -83,14 +83,18 @@ describe('Job details', () => {
       values: { employmentType: 'Full-time' },
       optionalTags: ['Full-time'],
     },
-    { name: 'salary', values: { salary: '€80,000' }, optionalTags: ['€80,000'] },
+    {
+      name: 'salary',
+      values: { metadata: { titleType: 'Other', salary: '€80,000' } },
+      optionalTags: ['€80,000'],
+    },
     { name: 'all null', values: {}, optionalTags: [] },
   ])('shows an optional tag only when it has a value: $name', async ({ values, optionalTags }) => {
     const job = createJob(1, values);
 
     const page = await AppPage.openWithDetails(job);
 
-    const requiredTags = ['not evaluated', job.titleType, job.reviewStatus];
+    const requiredTags = ['not evaluated', job.metadata.titleType, job.review.status];
     expect(tagsOf(page.details)).toEqual([...requiredTags, ...optionalTags]);
   });
 
@@ -153,7 +157,9 @@ describe('Job details', () => {
   it('shows reasons and missing requirements of a completed evaluation', async () => {
     const reasons = ['Matches the target role', 'Core stack is C#'];
     const missingRequirements = ['Kubernetes in production'];
-    const job = createJob(1, { evaluationStatus: 'completed', reasons, missingRequirements });
+    const job = createJob(1, {
+      evaluation: createEvaluation({ reasons, missingRequirements }),
+    });
 
     const page = await AppPage.openWithDetails(job);
 
@@ -170,9 +176,7 @@ describe('Job details', () => {
 
   it('hides the headings of empty reasons and missing requirements', async () => {
     const job = createJob(1, {
-      evaluationStatus: 'completed',
-      reasons: [],
-      missingRequirements: [],
+      evaluation: createEvaluation({ reasons: [], missingRequirements: [] }),
     });
 
     const page = await AppPage.openWithDetails(job);
@@ -181,13 +185,21 @@ describe('Job details', () => {
   });
 
   it('shows the error of a failed evaluation', async () => {
-    const evaluationError = 'Response did not match the schema.';
-    const job = createJob(1, { evaluationStatus: 'failed', evaluationError });
+    const error = 'Response did not match the schema.';
+    const job = createJob(1, { evaluation: createEvaluation({ status: 'failed', error }) });
 
     const page = await AppPage.openWithDetails(job);
 
     expect(sectionHeadingsOf(page.details)).toEqual(['Description', 'Evaluation', 'Review']);
-    expect(page.details.textContent).toContain(evaluationError);
+    expect(page.details.textContent).toContain(error);
+  });
+
+  it('shows the label of a failed evaluation', async () => {
+    const job = createJob(1, { evaluation: createEvaluation({ status: 'failed' }) });
+
+    const page = await AppPage.openWithDetails(job);
+
+    expect(tagsOf(page.details)).toContain('evaluation failed');
   });
 
   it('hides the evaluation section of a job that is not evaluated', async () => {

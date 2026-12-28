@@ -1,6 +1,6 @@
-import { JobDetail } from './api/api';
+import { EvaluationDetail } from './api/api';
 import { AppPage, tagsOf } from './testing/app-page';
-import { createJob } from './testing/job-data';
+import { createEvaluation, createJob } from './testing/job-data';
 
 describe('Job list', () => {
   it('shows a loading message until the response arrives', async () => {
@@ -38,26 +38,30 @@ describe('Job list', () => {
     expect(page.header.textContent).toContain(`Showing ${displayedJobs.length} of ${totalCount}`);
   });
 
-  it.each<{ name: string; evaluation: Partial<JobDetail>; label: string }>([
+  it.each<{ name: string; evaluation: EvaluationDetail | null; label: string }>([
     {
       name: 'verdict and score',
-      evaluation: { evaluationStatus: 'completed', verdict: 'strong', evaluationScore: 9 },
+      evaluation: createEvaluation({ verdict: 'strong', score: 9 }),
       label: 'strong 9',
     },
     {
       name: 'verdict without a score',
-      evaluation: { evaluationStatus: 'completed', verdict: 'strong' },
+      evaluation: createEvaluation({ verdict: 'strong' }),
       label: 'strong',
     },
     {
       name: 'completed without a verdict',
-      evaluation: { evaluationStatus: 'completed' },
+      evaluation: createEvaluation(),
       label: 'no verdict',
     },
-    { name: 'failed', evaluation: { evaluationStatus: 'failed' }, label: 'evaluation failed' },
-    { name: 'not evaluated', evaluation: { evaluationStatus: null }, label: 'not evaluated' },
+    {
+      name: 'failed',
+      evaluation: createEvaluation({ status: 'failed' }),
+      label: 'evaluation failed',
+    },
+    { name: 'not evaluated', evaluation: null, label: 'not evaluated' },
   ])('shows the evaluation label: $name', async ({ evaluation, label }) => {
-    const page = await AppPage.openWithJobs(createJob(1, evaluation));
+    const page = await AppPage.openWithJobs(createJob(1, { evaluation }));
 
     expect(tagsOf(page.list)).toContain(label);
   });

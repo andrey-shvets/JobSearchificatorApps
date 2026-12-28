@@ -40,6 +40,49 @@ export const EvaluationStatus = {
   failed: 'failed',
 } as const;
 
+export type Verdict = typeof Verdict[keyof typeof Verdict] | null;
+
+
+export const Verdict = {
+  strong: 'strong',
+  stretch: 'stretch',
+  weak: 'weak',
+  skip: 'skip',
+} as const;
+
+/**
+ * Evaluation of a job, completed or failed (`evaluation`).
+ */
+export interface EvaluationDetail {
+  /** Evaluation status. */
+  status: EvaluationStatus;
+  verdict: null | Verdict;
+  /**
+     * Score, 0–10; `null` unless the evaluation is completed.
+     * @nullable
+     */
+  score: number | null;
+  /**
+     * Reasons for the verdict; `null` unless the evaluation is completed.
+     * @nullable
+     */
+  reasons: string[] | null;
+  /**
+     * Requirements the CV does not meet; `null` unless the evaluation is completed.
+     * @nullable
+     */
+  missingRequirements: string[] | null;
+  /** Model that evaluated the job. */
+  model: string;
+  /** When the job was evaluated. */
+  evaluatedAt: string;
+  /**
+     * Error of a failed evaluation; `null` otherwise.
+     * @nullable
+     */
+  error: string | null;
+}
+
 export type HttpValidationProblemDetailsErrors = {[key: string]: string[]};
 
 export interface HttpValidationProblemDetails {
@@ -56,15 +99,18 @@ export interface HttpValidationProblemDetails {
   errors?: HttpValidationProblemDetailsErrors;
 }
 
-export type Verdict = typeof Verdict[keyof typeof Verdict] | null;
-
-
-export const Verdict = {
-  strong: 'strong',
-  stretch: 'stretch',
-  weak: 'weak',
-  skip: 'skip',
-} as const;
+/**
+ * Fields of a job that can change after it was added (`job_metadata`).
+ */
+export interface JobMetadata {
+  /** Title classification. */
+  titleType: string;
+  /**
+     * Salary as free text, if known.
+     * @nullable
+     */
+  salary: string | null;
+}
 
 /**
  * Review status of a job (`review.status`).
@@ -80,11 +126,39 @@ export const ReviewStatus = {
 } as const;
 
 /**
- * One job with its evaluation and review.
+ * Review of a job (`review`).
+ */
+export interface ReviewDetail {
+  /** Review status; ReviewStatus.New when no review was saved. */
+  status: ReviewStatus;
+  /**
+     * Skip reason; `null` unless the job is skipped.
+     * @nullable
+     */
+  reason: string | null;
+  /**
+     * Free-text note.
+     * @nullable
+     */
+  note: string | null;
+  /**
+     * When the review was last saved; `null` when no review was saved.
+     * @nullable
+     */
+  updatedAt: string | null;
+}
+
+/**
+ * A saved job with its metadata, evaluation and review.
  */
 export interface JobDetail {
   /** Job ID. */
   id: number;
+  /** Fields that can change after the job was added. */
+  metadata: JobMetadata;
+  evaluation: null | EvaluationDetail;
+  /** Review; its status is ReviewStatus.New when none was saved. */
+  review: ReviewDetail;
   /** ID of the job in its source, for example the number LinkedIn gives it. */
   externalId: string;
   /** LinkedIn job URL. */
@@ -97,8 +171,6 @@ export interface JobDetail {
   location: string;
   /** Workplace type as shown on LinkedIn. */
   workplaceType: string;
-  /** Title classification. */
-  titleType: string;
   /** Job description, plain text. */
   description: string;
   /**
@@ -107,68 +179,14 @@ export interface JobDetail {
      */
   employmentType: string | null;
   /**
-     * Salary as free text, if known.
-     * @nullable
-     */
-  salary: string | null;
-  /**
      * LinkedIn's match label as shown on the page.
      * @nullable
      */
   linkedInMatch: string | null;
-  /** Name of the configured search that found the job. */
+  /** Name of the search that found the job. */
   searchName: string;
   /** When the Collector saved the job. */
   fetchedAt: string;
-  verdict: null | Verdict;
-  /**
-     * Evaluation score, 0–10; `null` unless the evaluation is completed.
-     * @nullable
-     */
-  evaluationScore: number | null;
-  evaluationStatus: null | EvaluationStatus;
-  /**
-     * Evaluation reasons; `null` unless the evaluation is completed.
-     * @nullable
-     */
-  reasons: string[] | null;
-  /**
-     * Requirements the CV does not meet; `null` unless the evaluation is completed.
-     * @nullable
-     */
-  missingRequirements: string[] | null;
-  /**
-     * Model that evaluated the job; `null` when the job has not been evaluated.
-     * @nullable
-     */
-  model: string | null;
-  /**
-     * When the job was evaluated; `null` when the job has not been evaluated.
-     * @nullable
-     */
-  evaluatedAt: string | null;
-  /**
-     * Error of a failed evaluation; `null` otherwise.
-     * @nullable
-     */
-  evaluationError: string | null;
-  /** Review status; ReviewStatus.New when the job has no review. */
-  reviewStatus: ReviewStatus;
-  /**
-     * Skip reason of the review.
-     * @nullable
-     */
-  reviewReason: string | null;
-  /**
-     * Free-text note of the review.
-     * @nullable
-     */
-  reviewNote: string | null;
-  /**
-     * When the review was last saved; `null` when the job has no review.
-     * @nullable
-     */
-  reviewUpdatedAt: string | null;
 }
 
 /**

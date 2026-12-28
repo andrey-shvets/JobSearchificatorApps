@@ -17,7 +17,7 @@ Agreed in iteration 11 (2026-12-28). `design.md` holds the design decisions; thi
 
 ## Iteration 13: nested job details
 
-`JobDetail` consists of the job, its metadata, its evaluation (`null` when not evaluated) and its review, instead of one flat list of fields. This changes the API response, `openapi.json` and the UI. `JobListItem` stays flat.
+`JobDetail` keeps the job ID and the fields of the job at the top level. Its metadata, its evaluation (`null` when not evaluated) and its review become parts of their own: `metadata`, `evaluation` and `review`. This changes the API response, `openapi.json` and the UI. `JobListItem` stays flat.
 
 ## Iteration 14: read three jobs from a public search
 

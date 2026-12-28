@@ -72,24 +72,24 @@ public class JobTests
         job.Company.Should().Be(requestedJob.Company);
         job.Location.Should().Be(requestedJob.Location);
         job.WorkplaceType.Should().Be(requestedJob.WorkplaceType);
-        job.TitleType.Should().Be(requestedJob.TitleType);
+        job.Metadata.TitleType.Should().Be(requestedJob.TitleType);
         job.Description.Should().Be(requestedJob.Description);
         job.EmploymentType.Should().Be(requestedJob.EmploymentType);
-        job.Salary.Should().Be(requestedJob.Salary);
+        job.Metadata.Salary.Should().Be(requestedJob.Salary);
         job.LinkedInMatch.Should().Be(requestedJob.LinkedInMatch);
         job.SearchName.Should().Be(requestedJob.SearchName);
         job.FetchedAt.Should().Be(requestedJob.FetchedAt);
     }
 
     [Test]
-    public async Task GetJob_NoEvaluation_ReturnsNullEvaluationFields()
+    public async Task GetJob_NoEvaluation_ReturnsNullEvaluation()
     {
         await using var apiFactory = ApiFactory.Create().WithJobs(new JobRow(JobId)).WithEvaluations();
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
 
         var job = await jobsClient.GetJob(JobId);
 
-        ShouldHaveNoEvaluation(job);
+        job.Evaluation.Should().BeNull();
     }
 
     [Test]
@@ -111,14 +111,15 @@ public class JobTests
 
         var job = await jobsClient.GetJob(JobId);
 
-        job.Verdict.Should().Be(Verdict.Stretch);
-        job.EvaluationScore.Should().Be(completedEvaluation.EvaluationScore);
-        job.EvaluationStatus.Should().Be(EvaluationStatus.Completed);
-        job.Reasons.Should().Equal(completedEvaluation.Reasons);
-        job.MissingRequirements.Should().Equal(completedEvaluation.MissingRequirements);
-        job.Model.Should().Be(completedEvaluation.Model);
-        job.EvaluatedAt.Should().Be(completedEvaluation.EvaluatedAt);
-        job.EvaluationError.Should().BeNull();
+        job.Evaluation.Should().NotBeNull();
+        job.Evaluation.Verdict.Should().Be(Verdict.Stretch);
+        job.Evaluation.Score.Should().Be(completedEvaluation.EvaluationScore);
+        job.Evaluation.Status.Should().Be(EvaluationStatus.Completed);
+        job.Evaluation.Reasons.Should().Equal(completedEvaluation.Reasons);
+        job.Evaluation.MissingRequirements.Should().Equal(completedEvaluation.MissingRequirements);
+        job.Evaluation.Model.Should().Be(completedEvaluation.Model);
+        job.Evaluation.EvaluatedAt.Should().Be(completedEvaluation.EvaluatedAt);
+        job.Evaluation.Error.Should().BeNull();
     }
 
     [Test]
@@ -130,8 +131,9 @@ public class JobTests
 
         var job = await jobsClient.GetJob(JobId);
 
-        job.Reasons.Should().NotBeNull().And.BeEmpty();
-        job.MissingRequirements.Should().NotBeNull().And.BeEmpty();
+        job.Evaluation.Should().NotBeNull();
+        job.Evaluation.Reasons.Should().NotBeNull().And.BeEmpty();
+        job.Evaluation.MissingRequirements.Should().NotBeNull().And.BeEmpty();
     }
 
     [Test]
@@ -154,14 +156,15 @@ public class JobTests
 
         var job = await jobsClient.GetJob(JobId);
 
-        job.Verdict.Should().BeNull();
-        job.EvaluationScore.Should().BeNull();
-        job.Reasons.Should().BeNull();
-        job.MissingRequirements.Should().BeNull();
-        job.EvaluationStatus.Should().Be(EvaluationStatus.Failed);
-        job.Model.Should().Be(failedEvaluationWithOldResult.Model);
-        job.EvaluatedAt.Should().Be(failedEvaluationWithOldResult.EvaluatedAt);
-        job.EvaluationError.Should().Be(failedEvaluationWithOldResult.Error);
+        job.Evaluation.Should().NotBeNull();
+        job.Evaluation.Verdict.Should().BeNull();
+        job.Evaluation.Score.Should().BeNull();
+        job.Evaluation.Reasons.Should().BeNull();
+        job.Evaluation.MissingRequirements.Should().BeNull();
+        job.Evaluation.Status.Should().Be(EvaluationStatus.Failed);
+        job.Evaluation.Model.Should().Be(failedEvaluationWithOldResult.Model);
+        job.Evaluation.EvaluatedAt.Should().Be(failedEvaluationWithOldResult.EvaluatedAt);
+        job.Evaluation.Error.Should().Be(failedEvaluationWithOldResult.Error);
     }
 
     [Test]
@@ -192,29 +195,17 @@ public class JobTests
 
         var job = await jobsClient.GetJob(JobId);
 
-        job.ReviewStatus.Should().Be(ReviewStatus.Skipped);
-        job.ReviewReason.Should().Be(skippedReview.Reason);
-        job.ReviewNote.Should().Be(skippedReview.Note);
-        job.ReviewUpdatedAt.Should().Be(reviewTime);
+        job.Review.Status.Should().Be(ReviewStatus.Skipped);
+        job.Review.Reason.Should().Be(skippedReview.Reason);
+        job.Review.Note.Should().Be(skippedReview.Note);
+        job.Review.UpdatedAt.Should().Be(reviewTime);
     }
 
     private static void ShouldHaveNoReview(JobDetail job)
     {
-        job.ReviewStatus.Should().Be(ReviewStatus.New);
-        job.ReviewReason.Should().BeNull();
-        job.ReviewNote.Should().BeNull();
-        job.ReviewUpdatedAt.Should().BeNull();
-    }
-
-    private static void ShouldHaveNoEvaluation(JobDetail job)
-    {
-        job.Verdict.Should().BeNull();
-        job.EvaluationScore.Should().BeNull();
-        job.EvaluationStatus.Should().BeNull();
-        job.Reasons.Should().BeNull();
-        job.MissingRequirements.Should().BeNull();
-        job.Model.Should().BeNull();
-        job.EvaluatedAt.Should().BeNull();
-        job.EvaluationError.Should().BeNull();
+        job.Review.Status.Should().Be(ReviewStatus.New);
+        job.Review.Reason.Should().BeNull();
+        job.Review.Note.Should().BeNull();
+        job.Review.UpdatedAt.Should().BeNull();
     }
 }

@@ -27,7 +27,7 @@ export class TitleType {
   /** The chosen value while it is being saved. */
   private readonly newValue = signal<string | undefined>(undefined);
 
-  protected readonly value = computed(() => this.newValue() ?? this.job().titleType);
+  protected readonly value = computed(() => this.newValue() ?? this.job().metadata.titleType);
 
   protected readonly saving = computed(() => this.newValue() !== undefined);
 
@@ -40,7 +40,7 @@ export class TitleType {
   }
 
   protected choose(titleType: string): void {
-    if (titleType !== this.job().titleType) this.lastSave = this.save(titleType);
+    if (titleType !== this.job().metadata.titleType) this.lastSave = this.save(titleType);
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {

@@ -41,7 +41,9 @@
             <span class="title">{{ item.title }}</span>
             <span>{{ item.company }} · {{ item.location }}</span>
             <span class="tags">
-              <span class="tag" [class]="item.verdict">{{ evaluationLabel(item) }}</span>
+              <span class="tag" [class]="item.verdict">
+                {{ evaluationLabel(item.evaluationStatus, item.verdict, item.evaluationScore) }}
+              </span>
               <span class="tag">{{ item.titleType }}</span>
               <span class="tag">{{ item.reviewStatus }}</span>
               @if (item.linkedInMatch) {

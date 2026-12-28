@@ -55,11 +55,11 @@ public class ReviewTests
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var reviewedJob = await jobsClient.GetJob(JobId);
-        reviewedJob.ReviewStatus.Should().Be(reviewStatus);
-        reviewedJob.ReviewNote.Should().Be(review.Note);
+        reviewedJob.Review.Status.Should().Be(reviewStatus);
+        reviewedJob.Review.Note.Should().Be(review.Note);
         var unchangedJob = await jobsClient.GetJob(otherJobId);
-        unchangedJob.ReviewStatus.Should().Be(ReviewStatus.New);
-        unchangedJob.ReviewNote.Should().BeNull();
+        unchangedJob.Review.Status.Should().Be(ReviewStatus.New);
+        unchangedJob.Review.Note.Should().BeNull();
     }
 
     [Test]
@@ -71,8 +71,8 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Skipped, " salary too low", null));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.Skipped);
-        job.ReviewReason.Should().Be(ConfiguredSkipReason);
+        job.Review.Status.Should().Be(ReviewStatus.Skipped);
+        job.Review.Reason.Should().Be(ConfiguredSkipReason);
     }
 
     [Test]
@@ -85,8 +85,8 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Applied));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.Applied);
-        job.ReviewReason.Should().BeNull();
+        job.Review.Status.Should().Be(ReviewStatus.Applied);
+        job.Review.Reason.Should().BeNull();
     }
 
     [Test]
@@ -100,8 +100,8 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Shortlisted));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.Shortlisted);
-        job.ReviewNote.Should().Be(SavedNote);
+        job.Review.Status.Should().Be(ReviewStatus.Shortlisted);
+        job.Review.Note.Should().Be(SavedNote);
     }
 
     [Test]
@@ -117,9 +117,9 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(Note: NewNote));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(savedStatus);
-        job.ReviewReason.Should().Be(savedReason);
-        job.ReviewNote.Should().Be(NewNote);
+        job.Review.Status.Should().Be(savedStatus);
+        job.Review.Reason.Should().Be(savedReason);
+        job.Review.Note.Should().Be(NewNote);
     }
 
     [Test]
@@ -132,8 +132,8 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(Note: FirstNote));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.New);
-        job.ReviewNote.Should().Be(FirstNote);
+        job.Review.Status.Should().Be(ReviewStatus.New);
+        job.Review.Note.Should().Be(FirstNote);
     }
 
     [Test]
@@ -146,8 +146,8 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, undecidedReview);
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.New);
-        job.ReviewNote.Should().Be(undecidedReview.Note);
+        job.Review.Status.Should().Be(ReviewStatus.New);
+        job.Review.Note.Should().Be(undecidedReview.Note);
     }
 
     [Test]
@@ -159,7 +159,7 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Applied, null, "  Applied through a referral \t"));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewNote.Should().Be("Applied through a referral");
+        job.Review.Note.Should().Be("Applied through a referral");
     }
 
     [Test]
@@ -174,7 +174,7 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(Note: blankNote));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewNote.Should().BeNull();
+        job.Review.Note.Should().BeNull();
     }
 
     [Test]
@@ -186,7 +186,7 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Applied, Note: "   "));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewNote.Should().BeNull();
+        job.Review.Note.Should().BeNull();
     }
 
     [Test]
@@ -200,7 +200,7 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewUpdatedAt.Should().Be(currentTime);
+        job.Review.UpdatedAt.Should().Be(currentTime);
     }
 
     [Test]
@@ -261,9 +261,9 @@ public class ReviewTests
         await jobsClient.UpdateReview(JobId, new UpdateReviewRequest(Note: NewNote));
 
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(ReviewStatus.Skipped);
-        job.ReviewReason.Should().Be(ConfiguredSkipReason);
-        job.ReviewNote.Should().Be(NewNote);
+        job.Review.Status.Should().Be(ReviewStatus.Skipped);
+        job.Review.Reason.Should().Be(ConfiguredSkipReason);
+        job.Review.Note.Should().Be(NewNote);
     }
 
     [Test]
@@ -281,9 +281,9 @@ public class ReviewTests
         var exception = await updateReview.Should().ThrowAsync<ApiException>();
         exception.Which.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var job = await jobsClient.GetJob(JobId);
-        job.ReviewStatus.Should().Be(savedStatus);
-        job.ReviewReason.Should().Be(savedReason);
-        job.ReviewNote.Should().Be(savedReview.Note);
+        job.Review.Status.Should().Be(savedStatus);
+        job.Review.Reason.Should().Be(savedReason);
+        job.Review.Note.Should().Be(savedReview.Note);
     }
 
     [Test]

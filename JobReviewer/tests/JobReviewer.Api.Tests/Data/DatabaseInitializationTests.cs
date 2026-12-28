@@ -22,7 +22,8 @@ public class DatabaseInitializationTests
         await jobsClient.UpdateReview(1, new UpdateReviewRequest(ReviewStatus.Applied, null, null));
 
         var job = await jobsClient.GetJob(1);
-        job.Verdict.Should().Be(Verdict.Strong);
-        job.ReviewStatus.Should().Be(ReviewStatus.Applied);
+        job.Evaluation.Should().NotBeNull();
+        job.Evaluation.Verdict.Should().Be(Verdict.Strong);
+        job.Review.Status.Should().Be(ReviewStatus.Applied);
     }
 }

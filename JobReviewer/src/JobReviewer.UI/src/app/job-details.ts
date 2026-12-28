@@ -100,9 +100,12 @@ export class JobDetails {
       (job) =>
         job && {
           ...job,
-          reviewStatus: choice?.status ?? job.reviewStatus,
-          reviewReason: choice ? choice.reason : job.reviewReason,
-          reviewNote: note ?? job.reviewNote,
+          review: {
+            ...job.review,
+            status: choice?.status ?? job.review.status,
+            reason: choice ? choice.reason : job.review.reason,
+            note: note ?? job.review.note,
+          },
         },
     );
 
@@ -111,7 +114,7 @@ export class JobDetails {
 
   /** Shows a saved title type without reloading. */
   protected showTitleType(id: number, titleType: string): void {
-    this.job.update((job) => job && { ...job, titleType });
+    this.job.update((job) => job && { ...job, metadata: { ...job.metadata, titleType } });
     this.store.updateJob(id, { titleType });
     this.store.addTitleType(titleType);
   }

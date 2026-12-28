@@ -1,28 +1,25 @@
-import { JobDetail, UpdateReviewRequest } from './api/api';
+import { JobDetail, ReviewDetail, UpdateReviewRequest } from './api/api';
 import { AppPage, isClosingPrevented, tagsOf } from './testing/app-page';
-import { createJob } from './testing/job-data';
+import { createJob, createReview, listItemOf } from './testing/job-data';
 
 const SKIP_REASONS = ['Low salary', 'Location'];
 const SAVE_ERROR = 'Could not save the review.';
 const NOTE = 'Recruiter answered';
 
-const NEW: Partial<JobDetail> = { reviewStatus: 'new' };
-const SHORTLISTED: Partial<JobDetail> = { reviewStatus: 'shortlisted' };
-const APPLIED: Partial<JobDetail> = { reviewStatus: 'applied' };
-const SKIPPED: Partial<JobDetail> = { reviewStatus: 'skipped', reviewReason: 'Location' };
-const UNCONFIGURED: Partial<JobDetail> = {
-  reviewStatus: 'skipped',
-  reviewReason: 'Salary too low',
-};
+const NEW = createReview();
+const SHORTLISTED = createReview({ status: 'shortlisted' });
+const APPLIED = createReview({ status: 'applied' });
+const SKIPPED = createReview({ status: 'skipped', reason: 'Location' });
+const UNCONFIGURED = createReview({ status: 'skipped', reason: 'Salary too low' });
 
 describe('Job review', () => {
-  it.each<{ name: string; review: Partial<JobDetail>; chosen: string[] }>([
+  it.each<{ name: string; review: ReviewDetail; chosen: string[] }>([
     { name: 'new', review: NEW, chosen: [] },
     { name: 'shortlisted', review: SHORTLISTED, chosen: ['Shortlisted'] },
     { name: 'applied', review: APPLIED, chosen: ['Applied'] },
     { name: 'skipped', review: SKIPPED, chosen: ['Location'] },
   ])('highlights the saved choice: $name', async ({ review, chosen }) => {
-    const page = await AppPage.openWithDetails(createJob(1, review), SKIP_REASONS);
+    const page = await AppPage.openWithDetails(createJob(1, { review }), SKIP_REASONS);
 
     expect(page.chosenReviewButtons).toEqual(chosen);
     expect(page.previousReviewButtons).toEqual([]);
@@ -30,7 +27,7 @@ describe('Job review', () => {
 
   it.each<{
     name: string;
-    review: Partial<JobDetail>;
+    review: ReviewDetail;
     click: string;
     chosen: string[];
     previous: string[];
@@ -66,7 +63,7 @@ describe('Job review', () => {
   ])(
     'highlights a new choice and still marks the saved one: $name',
     async ({ review, click, chosen, previous }) => {
-      const page = await AppPage.openWithDetails(createJob(1, review), SKIP_REASONS);
+      const page = await AppPage.openWithDetails(createJob(1, { review }), SKIP_REASONS);
 
       page.clickReviewButton(click);
 
@@ -75,7 +72,7 @@ describe('Job review', () => {
     },
   );
 
-  it.each<{ name: string; review: Partial<JobDetail>; current: string[] }>([
+  it.each<{ name: string; review: ReviewDetail; current: string[] }>([
     { name: 'new', review: NEW, current: [] },
     { name: 'shortlisted', review: SHORTLISTED, current: ['Current: Shortlisted'] },
     { name: 'applied', review: APPLIED, current: ['Current: Applied'] },
@@ -86,13 +83,13 @@ describe('Job review', () => {
       current: ['Current: Skip: Salary too low'],
     },
   ])('shows the saved review as current: $name', async ({ review, current }) => {
-    const page = await AppPage.openWithDetails(createJob(1, review), SKIP_REASONS);
+    const page = await AppPage.openWithDetails(createJob(1, { review }), SKIP_REASONS);
 
     expect(page.currentReview).toEqual(current);
   });
 
   it('keeps showing the saved review as current until a new choice is saved', async () => {
-    const job = createJob(1, SKIPPED);
+    const job = createJob(1, { review: SKIPPED });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
 
     page.clickReviewButton('Applied');
@@ -104,7 +101,7 @@ describe('Job review', () => {
   });
 
   it('keeps showing the skip reason after only the note is saved', async () => {
-    const job = createJob(1, SKIPPED);
+    const job = createJob(1, { review: SKIPPED });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
     page.typeNote(NOTE);
 
@@ -151,7 +148,7 @@ describe('Job review', () => {
     },
     { name: 'only spaces in the note', change: (page) => page.typeNote('  '), isEnabled: false },
   ])('enables Save only when something changed: $name', async ({ change, isEnabled }) => {
-    const page = await AppPage.openWithDetails(createJob(1, SKIPPED), SKIP_REASONS);
+    const page = await AppPage.openWithDetails(createJob(1, { review: SKIPPED }), SKIP_REASONS);
 
     change(page);
 
@@ -179,7 +176,7 @@ describe('Job review', () => {
     },
     { name: 'note', change: (page) => page.typeNote(NOTE), request: { note: NOTE } },
   ])('sends only what was changed: $name', async ({ change, request }) => {
-    const job = createJob(1, { ...SKIPPED, reviewNote: 'Old note' });
+    const job = createJob(1, { review: { ...SKIPPED, note: 'Old note' } });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
     change(page);
 
@@ -192,7 +189,7 @@ describe('Job review', () => {
     { name: 'text', typed: ' abc  ', saved: 'abc' },
     { name: 'only spaces', typed: '  ', saved: '' },
   ])('saves the note without the spaces around it: $name', async ({ typed, saved }) => {
-    const job = createJob(1, { reviewNote: NOTE });
+    const job = createJob(1, { review: createReview({ note: NOTE }) });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
     page.typeNote(typed);
 
@@ -203,7 +200,7 @@ describe('Job review', () => {
   });
 
   it('has nothing more to save after another skip reason is saved', async () => {
-    const job = createJob(1, SKIPPED);
+    const job = createJob(1, { review: SKIPPED });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
     page.clickReviewButton('Low salary');
 
@@ -218,7 +215,10 @@ describe('Job review', () => {
   it('blocks Save until a new choice when the reason is no longer configured', async () => {
     const message =
       "The reason 'Salary too low' is no longer available. Choose another option to save.";
-    const page = await AppPage.openWithDetails(createJob(1, UNCONFIGURED), SKIP_REASONS);
+    const page = await AppPage.openWithDetails(
+      createJob(1, { review: UNCONFIGURED }),
+      SKIP_REASONS,
+    );
     expect(page.reviewMessages).toContain(message);
 
     page.typeNote(NOTE);
@@ -228,13 +228,16 @@ describe('Job review', () => {
     expect(page.isSaveEnabled).toBe(true);
   });
 
-  it.each<{ name: string; review: Partial<JobDetail>; clicks: string[]; isShown: boolean }>([
+  it.each<{ name: string; review: ReviewDetail; clicks: string[]; isShown: boolean }>([
     { name: 'new', review: NEW, clicks: [], isShown: false },
     { name: 'new with a choice', review: NEW, clicks: ['Applied'], isShown: true },
     { name: 'new after reset', review: NEW, clicks: ['Applied', 'Reset to new'], isShown: false },
     { name: 'reviewed', review: APPLIED, clicks: [], isShown: true },
   ])('hides "Reset to new" when there is nothing to reset: $name', async (testCase) => {
-    const page = await AppPage.openWithDetails(createJob(1, testCase.review), SKIP_REASONS);
+    const page = await AppPage.openWithDetails(
+      createJob(1, { review: testCase.review }),
+      SKIP_REASONS,
+    );
 
     testCase.clicks.forEach((name) => page.clickReviewButton(name));
 
@@ -254,7 +257,7 @@ describe('Job review', () => {
   });
 
   it('keeps the choice and the note when a save fails', async () => {
-    const job = createJob(1, SKIPPED);
+    const job = createJob(1, { review: SKIPPED });
     const page = await AppPage.openWithDetails(job, SKIP_REASONS);
     page.clickReviewButton('Applied');
     page.typeNote(NOTE);
@@ -368,7 +371,7 @@ describe('Job review', () => {
 
     await page.chooseSort('Company');
     const [listRequest] = await page.takeJobsRequests();
-    listRequest.flush({ items: [job, otherJob], totalCount: 2 });
+    listRequest.flush({ items: [job, otherJob].map(listItemOf), totalCount: 2 });
     await page.respondToReview(job);
 
     await page.respondWithDetails(otherJob);
@@ -412,7 +415,7 @@ describe('Job review', () => {
   });
 
   it('still saves a status when the skip reasons cannot be loaded', async () => {
-    const job = createJob(1, SKIPPED);
+    const job = createJob(1, { review: SKIPPED });
     const page = await AppPage.openWithFailedOptions(job);
     expect(page.reviewMessages).toContain('Could not load skip reasons.');
 

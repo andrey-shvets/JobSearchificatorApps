@@ -5,9 +5,10 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { JobDetail, JobListItem, OptionsResponse } from '../api/api';
+import { JobDetail, OptionsResponse } from '../api/api';
 import { App } from '../app';
 import { appConfig } from '../app.config';
+import { listItemOf } from './job-data';
 
 /** What the request for the choices returns; `pending` leaves it unanswered. */
 type Choices =
@@ -74,7 +75,7 @@ export class AppPage {
     return page;
   }
 
-  static async openWithJobs(...jobs: JobListItem[]): Promise<AppPage> {
+  static async openWithJobs(...jobs: JobDetail[]): Promise<AppPage> {
     const page = AppPage.open();
     await page.respondWithJobs(jobs);
 
@@ -178,7 +179,8 @@ export class AppPage {
     return textsOf(this.list, '[aria-current="page"] .title');
   }
 
-  async respondWithJobs(items: JobListItem[], totalCount = items.length): Promise<void> {
+  async respondWithJobs(jobs: JobDetail[], totalCount = jobs.length): Promise<void> {
+    const items = jobs.map(listItemOf);
     this.http.expectOne('/api/jobs').flush({ items, totalCount });
     await this.settle();
   }
@@ -252,12 +254,12 @@ export class AppPage {
   }
 
   /** Clicks the job's card; the details request stays pending. */
-  async selectJob(job: JobListItem): Promise<void> {
+  async selectJob(job: JobDetail): Promise<void> {
     this.cardOf(job).click();
     await this.settle();
   }
 
-  cardOf(job: JobListItem): HTMLAnchorElement {
+  cardOf(job: JobDetail): HTMLAnchorElement {
     const cards = Array.from(this.list.querySelectorAll('a'));
     const card = cards.find((link) => link.textContent.includes(job.title));
 
@@ -279,14 +281,14 @@ export class AppPage {
     await this.settle();
   }
 
-  async respondToTitleType(job: JobListItem): Promise<void> {
+  async respondToTitleType(job: JobDetail): Promise<void> {
     this.http
       .expectOne({ method: 'PUT', url: `/api/jobs/${job.id}/title-type` })
       .flush(null, { status: 204, statusText: 'No Content' });
     await this.settle();
   }
 
-  async failTitleType(job: JobListItem): Promise<void> {
+  async failTitleType(job: JobDetail): Promise<void> {
     await this.fail(`/api/jobs/${job.id}/title-type`);
   }
 
@@ -354,7 +356,7 @@ export class AppPage {
   }
 
   /** Takes the request that saves the review, without responding to it. */
-  takeReviewRequest(job: JobListItem): TestRequest {
+  takeReviewRequest(job: JobDetail): TestRequest {
     return this.http.expectOne({ method: 'PATCH', url: `/api/jobs/${job.id}/review` });
   }
 
@@ -362,14 +364,14 @@ export class AppPage {
     this.http.expectNone((request) => request.method !== 'GET');
   }
 
-  async respondToReview(job: JobListItem): Promise<void> {
+  async respondToReview(job: JobDetail): Promise<void> {
     this.http
       .expectOne({ method: 'PATCH', url: `/api/jobs/${job.id}/review` })
       .flush(null, { status: 204, statusText: 'No Content' });
     await this.settle();
   }
 
-  async failReview(job: JobListItem): Promise<void> {
+  async failReview(job: JobDetail): Promise<void> {
     await this.fail(`/api/jobs/${job.id}/review`);
   }
 
@@ -384,7 +386,7 @@ export class AppPage {
     await this.settle();
   }
 
-  async failDetails(job: JobListItem): Promise<void> {
+  async failDetails(job: JobDetail): Promise<void> {
     await this.fail(`/api/jobs/${job.id}`);
   }
 

@@ -38,7 +38,7 @@ public class AddJobTests
         savedJob.Should().NotBeNull();
         savedJob.Id.Should().Be(jobId);
         savedJob.Should().BeEquivalentTo(TestJob.Job);
-        savedJob.Should().BeEquivalentTo(TestJob.Metadata);
+        savedJob.Metadata.Should().BeEquivalentTo(TestJob.Metadata);
     }
 
     private static async Task<TestDatabase> CreateDatabaseAsync()

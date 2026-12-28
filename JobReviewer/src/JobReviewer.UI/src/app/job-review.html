@@ -23,7 +23,7 @@
         {{ item.label }}
       </button>
     }
-    @if (job().reviewStatus !== 'new' || newChoice()) {
+    @if (job().review.status !== 'new' || newChoice()) {
       <button matButton class="reset" type="button" [disabled]="saving()" (click)="choose('new')">
         Reset to new
       </button>

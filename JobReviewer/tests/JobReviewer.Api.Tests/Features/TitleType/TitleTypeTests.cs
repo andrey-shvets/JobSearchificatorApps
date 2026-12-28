@@ -44,7 +44,7 @@ public class TitleTypeTests
     [Arguments("QA", "Other")]
     public async Task UpdateTitleType_SeveralJobs_ReturnsNoContentAndChangesOnlyRequestedJob(string currentTitleType, string newTitleType)
     {
-        var requestedJob = new JobRow(JobId) { TitleType = currentTitleType };
+        var requestedJob = new JobRow(JobId) { TitleType = currentTitleType, Salary = "€70K/yr - €85K/yr" };
         var otherJob = new JobRow(JobId + 1) { TitleType = currentTitleType };
         await using var apiFactory = ApiFactory.Create().WithJobs(requestedJob, otherJob);
         var jobsClient = apiFactory.ClientFor<IJobsApi>();
@@ -53,9 +53,10 @@ public class TitleTypeTests
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var updatedJob = await jobsClient.GetJob(requestedJob.JobId);
-        updatedJob.TitleType.Should().Be(newTitleType);
+        updatedJob.Metadata.TitleType.Should().Be(newTitleType);
+        updatedJob.Metadata.Salary.Should().Be(requestedJob.Salary);
         var unchangedJob = await jobsClient.GetJob(otherJob.JobId);
-        unchangedJob.TitleType.Should().Be(otherJob.TitleType);
+        unchangedJob.Metadata.TitleType.Should().Be(otherJob.TitleType);
     }
 
     [Test]
@@ -67,7 +68,7 @@ public class TitleTypeTests
         await jobsClient.UpdateTitleType(JobId, new UpdateTitleTypeRequest("  Software Developer \t"));
 
         var job = await jobsClient.GetJob(JobId);
-        job.TitleType.Should().Be("Software Developer");
+        job.Metadata.TitleType.Should().Be("Software Developer");
     }
 
     [Test]
@@ -91,7 +92,7 @@ public class TitleTypeTests
         await jobsClient.UpdateTitleType(JobId, new UpdateTitleTypeRequest("sdet"));
 
         var job = await jobsClient.GetJob(JobId);
-        job.TitleType.Should().Be("SDET");
+        job.Metadata.TitleType.Should().Be("SDET");
     }
 
     [Test]

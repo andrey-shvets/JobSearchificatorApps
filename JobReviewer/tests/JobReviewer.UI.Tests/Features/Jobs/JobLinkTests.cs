@@ -150,7 +150,7 @@ public class JobLinkTests(Site site) : JobsTestBase(site)
     {
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         var job = await JobsClient.GetJob(TestJobs.AllFields);
-        await Page.GotoAsync($"{AddressOf(job)}?titleType={job.TitleType}&sort=company");
+        await Page.GotoAsync($"{AddressOf(job)}?titleType={job.Metadata.TitleType}&sort=company");
 
         await CopyLink.ClickAsync();
 

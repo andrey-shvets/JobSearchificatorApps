@@ -3,6 +3,7 @@ import { AppPage, isClosingPrevented, tagsOf } from './testing/app-page';
 import { createJob } from './testing/job-data';
 
 const FAILED_MESSAGE = 'Could not save the title type.';
+const SALARY = '€80,000';
 
 describe('Title type', () => {
   it.each(['pending', 'failed'] as const)(
@@ -36,14 +37,15 @@ describe('Title type', () => {
 
     await page.failTitleType(job);
 
-    expect(page.titleTypeButton.textContent.trim()).toBe(job.titleType);
-    expect(tagsOf(page.cardOf(job))).toContain(job.titleType);
+    expect(page.titleTypeButton.textContent.trim()).toBe(job.metadata.titleType);
+    expect(tagsOf(page.cardOf(job))).toContain(job.metadata.titleType);
     expect(page.details.textContent).toContain(FAILED_MESSAGE);
 
     await page.chooseTitleType('SDET');
     await page.respondToTitleType(job);
 
     expect(page.titleTypeButton.textContent.trim()).toBe('SDET');
+    expect(tagsOf(page.details)).toContain(SALARY);
     expect(page.details.textContent).not.toContain(FAILED_MESSAGE);
   });
 
@@ -109,7 +111,7 @@ describe('Title type', () => {
   it('sends no request when the current value is chosen', async () => {
     const { page, job } = await openTwoJobs();
 
-    await page.chooseTitleType(job.titleType);
+    await page.chooseTitleType(job.metadata.titleType);
 
     page.expectNoSaveRequest();
     expect(page.titleTypeButton.disabled).toBe(false);
@@ -118,8 +120,8 @@ describe('Title type', () => {
 
 /** Opens the app with two jobs and shows the details of the first one; no job is an SDET or a Manager job yet. */
 async function openTwoJobs(): Promise<{ page: AppPage; job: JobDetail; otherJob: JobDetail }> {
-  const job = createJob(1, { titleType: 'Other' });
-  const otherJob = createJob(2, { titleType: 'QA' });
+  const job = createJob(1, { metadata: { titleType: 'Other', salary: SALARY } });
+  const otherJob = createJob(2, { metadata: { titleType: 'QA', salary: null } });
   const page = AppPage.open({
     titleTypeChoices: ['QA', 'SDET', 'Manager', 'Other'],
     titleTypes: ['QA', 'Other', 'Analyst'],

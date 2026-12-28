@@ -13,12 +13,12 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
         var job = await JobsClient.GetJob(TestJobs.AllFields);
         string[] tags =
         [
-            $"{JobsPage.TextOf(job.Verdict!.Value)} {job.EvaluationScore}",
-            job.TitleType,
-            JobsPage.TextOf(job.ReviewStatus),
+            $"{JobsPage.TextOf(job.Evaluation!.Verdict!.Value)} {job.Evaluation.Score}",
+            job.Metadata.TitleType,
+            JobsPage.TextOf(job.Review.Status),
             $"LinkedIn: {job.LinkedInMatch}",
             job.EmploymentType!,
-            job.Salary!,
+            job.Metadata.Salary!,
         ];
 
         await JobsPage.CardOf(job.Title).ClickAsync();
@@ -27,7 +27,7 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
         await Expect(JobsPage.Details).ToContainTextAsync($"{job.Company} · {job.Location} · {job.WorkplaceType}");
         await Expect(JobsPage.Details.Locator(".tag")).ToHaveTextAsync(tags);
         await Expect(JobsPage.Details).ToContainTextAsync($"Job ID {job.Id} · Fetched {DateAndTime(job.FetchedAt)} by search “{job.SearchName}”");
-        await Expect(JobsPage.Details).ToContainTextAsync($"{job.Model}, {DateAndTime(job.EvaluatedAt!.Value)}");
+        await Expect(JobsPage.Details).ToContainTextAsync($"{job.Evaluation.Model}, {DateAndTime(job.Evaluation.EvaluatedAt)}");
         await Expect(JobsPage.Details).ToContainTextAsync(job.Description);
 
         var linkedInLink = JobsPage.Details.GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = "Open on LinkedIn" });
@@ -38,12 +38,12 @@ public class JobDetailsTests(Site site) : JobsTestBase(site)
     public async Task SelectJobWithUnconfiguredReason_ShowsEvaluationAndReason()
     {
         var job = await JobsClient.GetJob(TestJobs.Skipped);
-        string[] reasonsThenMissingRequirements = [.. job.Reasons!, .. job.MissingRequirements!];
+        string[] reasonsThenMissingRequirements = [.. job.Evaluation!.Reasons!, .. job.Evaluation.MissingRequirements!];
 
         await JobsPage.CardOf(job.Title).ClickAsync();
 
         await Expect(JobsPage.Details.GetByRole(AriaRole.Listitem)).ToHaveTextAsync(reasonsThenMissingRequirements);
-        await Expect(JobsPage.Details).ToContainTextAsync($"The reason '{job.ReviewReason}' is no longer available.");
+        await Expect(JobsPage.Details).ToContainTextAsync($"The reason '{job.Review.Reason}' is no longer available.");
     }
 
     [Test]

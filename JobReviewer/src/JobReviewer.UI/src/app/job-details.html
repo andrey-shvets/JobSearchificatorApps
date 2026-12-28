@@ -6,27 +6,30 @@
   <p class="message">Could not load the job.</p>
 } @else if (job.hasValue()) {
   @let detail = job.value();
+  @let evaluation = detail.evaluation;
   <div class="columns">
     <div class="job">
       <h2>{{ detail.title }}</h2>
       <p>{{ detail.company }} · {{ detail.location }} · {{ detail.workplaceType }}</p>
       <p class="tags">
-        <span class="tag" [class]="detail.verdict">{{ evaluationLabel(detail) }}</span>
+        <span class="tag" [class]="evaluation?.verdict">
+          {{ evaluationLabel(evaluation?.status, evaluation?.verdict, evaluation?.score) }}
+        </span>
         <app-title-type
           #titleType
           [job]="detail"
           [choices]="store.choices()?.titleTypeChoices"
           (saved)="showTitleType(detail.id, $event)"
         />
-        <span class="tag">{{ detail.reviewStatus }}</span>
+        <span class="tag">{{ detail.review.status }}</span>
         @if (detail.linkedInMatch) {
           <span class="tag">LinkedIn: {{ detail.linkedInMatch }}</span>
         }
         @if (detail.employmentType) {
           <span class="tag">{{ detail.employmentType }}</span>
         }
-        @if (detail.salary) {
-          <span class="tag">{{ detail.salary }}</span>
+        @if (detail.metadata.salary) {
+          <span class="tag">{{ detail.metadata.salary }}</span>
         }
       </p>
       @if (titleType.failed()) {
@@ -50,30 +53,30 @@
     </div>
 
     <div class="assessment">
-      @if (detail.evaluationStatus) {
+      @if (evaluation) {
         <section aria-label="Evaluation">
           <h3>Evaluation</h3>
-          @if (detail.evaluationError) {
-            <p>{{ detail.evaluationError }}</p>
+          @if (evaluation.error) {
+            <p>{{ evaluation.error }}</p>
           }
-          @if (detail.reasons?.length) {
+          @if (evaluation.reasons?.length) {
             <h4>Reasons</h4>
             <ul>
-              @for (reason of detail.reasons; track $index) {
+              @for (reason of evaluation.reasons; track $index) {
                 <li>{{ reason }}</li>
               }
             </ul>
           }
-          @if (detail.missingRequirements?.length) {
+          @if (evaluation.missingRequirements?.length) {
             <h4>Missing requirements</h4>
             <ul>
-              @for (requirement of detail.missingRequirements; track $index) {
+              @for (requirement of evaluation.missingRequirements; track $index) {
                 <li>{{ requirement }}</li>
               }
             </ul>
           }
           <p class="secondary">
-            {{ detail.model }}, {{ detail.evaluatedAt | date: 'd MMM y, HH:mm' }}
+            {{ evaluation.model }}, {{ evaluation.evaluatedAt | date: 'd MMM y, HH:mm' }}
           </p>
         </section>
       }

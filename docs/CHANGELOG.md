@@ -2,6 +2,31 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 13 (2026-12-28): nested job details
+
+**Goal:** `JobDetail` groups the metadata, the evaluation and the review of a job, instead of one flat list of fields. What the user sees, `JobListItem` and the database do not change.
+
+**Decisions**
+- The job ID and the fields of the job stay at the top level; `metadata`, `evaluation` and `review` are parts. This replaces the original plan, where the job was a part too: the ID and the job's other fields belong together, and `job.job.title` is avoided.
+- `JobDetail` inherits from `Job`, so a new job field is added in one place. The cost: the compiler accepts a `JobDetail` in `AddAsync`.
+- `evaluation` is `null` for a job that was not evaluated. A failed evaluation uses the same type as a completed one, with empty fields. A separate type was rejected: it needs a union type in the response, and only one screen reads it.
+- `review` is always present, with the status `new` when nothing was saved.
+- The fields of a part have no prefix, for example `evaluation.status` and `review.note`.
+- The new types are `EvaluationDetail` and `ReviewDetail`. The name `Evaluation` stays free for the type the Evaluator will save.
+- `EmploymentType`, `LinkedInMatch` and `Salary` are `required` but can be `null`. The API always sends them, and the compiler reports a field that the Collector forgets.
+
+**Changes**
+- `JobSearch.Data`: `EvaluationDetail`, `ReviewDetail`; `JobDetail`, `Job`, `JobMetadata` and `JobsRepository` changed.
+- `openapi.json` and `api.ts` are generated again. The UI reads the new fields; `evaluationLabel` takes the status, the verdict and the score.
+- Tests read the fields from their new places. The title type tests also check that the salary stays. New component test: the label of a failed evaluation in the job details.
+- Documents: `plan-1-collector.md` (iteration 13).
+
+**Verified:** `check.ps1` passes with 0 warnings: `CodeRules.Tests` 43/43, `JobSearch.Data.Tests` 7/7, `WebAppTools.Tests` 23/23, `JobReviewer.Api.Tests` 178/178, `JobReviewer.UI.Tests` 101/101, UI component tests 134/134. The README and `CLAUDE.md` files and `design.md` were compared with the code; nothing to correct. Mutation tests were not run.
+
+**Open:** nothing new.
+
+**Next iteration (14):** read three jobs from a public search.
+
 ## Iteration 12 (2026-12-28): shared data project
 
 **Goal:** move the data access code from `JobReviewer.Api` to `Core/src/JobSearch.Data`, which all apps will use. Two additions: adding a job, and database migrations.

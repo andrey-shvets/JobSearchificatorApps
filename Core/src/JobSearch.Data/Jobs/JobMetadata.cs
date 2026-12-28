@@ -13,5 +13,5 @@ public sealed record JobMetadata
     /// <summary>
     /// Salary as free text, if known.
     /// </summary>
-    public string? Salary { get; init; }
+    public required string? Salary { get; init; }
 }

@@ -51,10 +51,10 @@ export class JobReview {
   ];
 
   // Compared by value: a new title type also updates the job, and must not reset unsaved changes.
-  private readonly savedNote = computed(() => this.job().reviewNote ?? '');
+  private readonly savedNote = computed(() => this.job().review.note ?? '');
 
   private readonly savedChoice = computed<Choice>(
-    () => ({ status: this.job().reviewStatus, reason: this.job().reviewReason }),
+    () => ({ status: this.job().review.status, reason: this.job().review.reason }),
     { equal: (a, b) => a.status === b.status && a.reason === b.reason },
   );
 
@@ -73,16 +73,16 @@ export class JobReview {
 
   /** The saved review as text; undefined for a new job. */
   protected readonly savedReview = computed(() => {
-    const { reviewStatus, reviewReason } = this.job();
+    const { status, reason } = this.job().review;
 
-    if (reviewStatus === 'skipped') return `Skip: ${reviewReason}`;
+    if (status === 'skipped') return `Skip: ${reason}`;
 
-    return this.statuses.find((item) => item.status === reviewStatus)?.label;
+    return this.statuses.find((item) => item.status === status)?.label;
   });
 
   /** The saved reason when it is no longer configured; unknown until the reasons are loaded. */
   protected readonly unavailableReason = computed(() => {
-    const reason = this.job().reviewReason;
+    const { reason } = this.job().review;
     const skipReasons = this.skipReasons();
 
     return reason !== null && skipReasons && !skipReasons.includes(reason) ? reason : undefined;
@@ -190,7 +190,9 @@ export class JobReview {
   }
 
   private isSaved(status: ReviewStatus, reason: string | null): boolean {
-    return this.job().reviewStatus === status && this.job().reviewReason === reason;
+    const review = this.job().review;
+
+    return review.status === status && review.reason === reason;
   }
 
   private async sendReview(): Promise<boolean> {

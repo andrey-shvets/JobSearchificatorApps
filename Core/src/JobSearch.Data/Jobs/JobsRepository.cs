@@ -229,33 +229,49 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
 
     private static string? ToIsoDate(DateOnly? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static JobDetail ToDetail(JobDetailRow row) => new(
-        row.Id,
-        row.ExternalId,
-        row.Url,
-        row.Title,
-        row.Company,
-        row.Location,
-        row.WorkplaceType,
-        row.TitleType,
-        row.Description,
-        row.EmploymentType,
-        row.Salary,
-        row.LinkedInMatch,
-        row.SearchName,
-        StoredTimestamp.Parse(row.FetchedAt),
-        ParseOptional<Verdict>(row.Verdict),
-        (int?)row.EvaluationScore,
-        ParseOptional<EvaluationStatus>(row.EvaluationStatus),
-        ParseStringArray(row.Reasons),
-        ParseStringArray(row.MissingRequirements),
-        row.Model,
-        row.EvaluatedAt is null ? null : StoredTimestamp.Parse(row.EvaluatedAt),
-        row.EvaluationError,
-        Enum.Parse<ReviewStatus>(row.ReviewStatus, ignoreCase: true),
-        row.ReviewReason,
-        row.ReviewNote,
-        row.ReviewUpdatedAt is null ? null : StoredTimestamp.Parse(row.ReviewUpdatedAt));
+    private static JobDetail ToDetail(JobDetailRow row) => new()
+    {
+        Id = row.Id,
+        ExternalId = row.ExternalId,
+        Url = row.Url,
+        Title = row.Title,
+        Company = row.Company,
+        Location = row.Location,
+        WorkplaceType = row.WorkplaceType,
+        Description = row.Description,
+        EmploymentType = row.EmploymentType,
+        LinkedInMatch = row.LinkedInMatch,
+        SearchName = row.SearchName,
+        FetchedAt = StoredTimestamp.Parse(row.FetchedAt),
+        Metadata = new JobMetadata { TitleType = row.TitleType, Salary = row.Salary },
+        Evaluation = ToEvaluation(row),
+        Review = new ReviewDetail
+        {
+            Status = Enum.Parse<ReviewStatus>(row.ReviewStatus, ignoreCase: true),
+            Reason = row.ReviewReason,
+            Note = row.ReviewNote,
+            UpdatedAt = row.ReviewUpdatedAt is null ? null : StoredTimestamp.Parse(row.ReviewUpdatedAt),
+        },
+    };
+
+    private static EvaluationDetail? ToEvaluation(JobDetailRow row)
+    {
+        // These columns are never null in an evaluation row, so a null means that the job has none.
+        if (row.EvaluationStatus is null || row.Model is null || row.EvaluatedAt is null)
+            return null;
+
+        return new EvaluationDetail
+        {
+            Status = Enum.Parse<EvaluationStatus>(row.EvaluationStatus, ignoreCase: true),
+            Verdict = ParseOptional<Verdict>(row.Verdict),
+            Score = (int?)row.EvaluationScore,
+            Reasons = ParseStringArray(row.Reasons),
+            MissingRequirements = ParseStringArray(row.MissingRequirements),
+            Model = row.Model,
+            EvaluatedAt = StoredTimestamp.Parse(row.EvaluatedAt),
+            Error = row.EvaluationError,
+        };
+    }
 
     private static JobListItem ToItem(JobListRow row) => new(
         row.Id,

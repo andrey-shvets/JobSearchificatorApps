@@ -1,8 +1,13 @@
-import type { JobListItem } from './api/api';
+import type { EvaluationStatus, Verdict } from './api/api';
 
-export function evaluationLabel(job: JobListItem): string {
-  if (job.evaluationStatus === null) return 'not evaluated';
-  if (job.evaluationStatus === 'failed') return 'evaluation failed';
+/** The evaluation of a job as text; a job without a status is not evaluated. */
+export function evaluationLabel(
+  status: EvaluationStatus | null | undefined,
+  verdict: Verdict | null | undefined,
+  score: number | null | undefined,
+): string {
+  if (!status) return 'not evaluated';
+  if (status === 'failed') return 'evaluation failed';
 
-  return `${job.verdict ?? 'no verdict'} ${job.evaluationScore ?? ''}`.trim();
+  return `${verdict ?? 'no verdict'} ${score ?? ''}`.trim();
 }

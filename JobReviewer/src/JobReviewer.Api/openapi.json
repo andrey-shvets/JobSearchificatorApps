@@ -304,6 +304,81 @@
   },
   "components": {
     "schemas": {
+      "EvaluationDetail": {
+        "required": [
+          "status",
+          "verdict",
+          "score",
+          "reasons",
+          "missingRequirements",
+          "model",
+          "evaluatedAt",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Evaluation status.",
+            "$ref": "#/components/schemas/EvaluationStatus"
+          },
+          "verdict": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Verdict; `null` unless the evaluation is completed.",
+                "$ref": "#/components/schemas/Verdict"
+              }
+            ]
+          },
+          "score": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "Score, 0–10; `null` unless the evaluation is completed.",
+            "format": "int32"
+          },
+          "reasons": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Reasons for the verdict; `null` unless the evaluation is completed."
+          },
+          "missingRequirements": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Requirements the CV does not meet; `null` unless the evaluation is completed."
+          },
+          "model": {
+            "type": "string",
+            "description": "Model that evaluated the job."
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "description": "When the job was evaluated.",
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Error of a failed evaluation; `null` otherwise."
+          }
+        },
+        "description": "Evaluation of a job, completed or failed (`evaluation`)."
+      },
       "EvaluationStatus": {
         "enum": [
           "completed",
@@ -359,31 +434,20 @@
       "JobDetail": {
         "required": [
           "id",
+          "metadata",
+          "evaluation",
+          "review",
           "externalId",
           "url",
           "title",
           "company",
           "location",
           "workplaceType",
-          "titleType",
           "description",
           "employmentType",
-          "salary",
           "linkedInMatch",
           "searchName",
-          "fetchedAt",
-          "verdict",
-          "evaluationScore",
-          "evaluationStatus",
-          "reasons",
-          "missingRequirements",
-          "model",
-          "evaluatedAt",
-          "evaluationError",
-          "reviewStatus",
-          "reviewReason",
-          "reviewNote",
-          "reviewUpdatedAt"
+          "fetchedAt"
         ],
         "type": "object",
         "properties": {
@@ -391,6 +455,25 @@
             "type": "integer",
             "description": "Job ID.",
             "format": "int64"
+          },
+          "metadata": {
+            "description": "Fields that can change after the job was added.",
+            "$ref": "#/components/schemas/JobMetadata"
+          },
+          "evaluation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Evaluation; `null` when the job has not been evaluated.",
+                "$ref": "#/components/schemas/EvaluationDetail"
+              }
+            ]
+          },
+          "review": {
+            "description": "Review; its status is ReviewStatus.New when none was saved.",
+            "$ref": "#/components/schemas/ReviewDetail"
           },
           "externalId": {
             "type": "string",
@@ -416,10 +499,6 @@
             "type": "string",
             "description": "Workplace type as shown on LinkedIn."
           },
-          "titleType": {
-            "type": "string",
-            "description": "Title classification."
-          },
           "description": {
             "type": "string",
             "description": "Job description, plain text."
@@ -431,13 +510,6 @@
             ],
             "description": "Employment type, if shown."
           },
-          "salary": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Salary as free text, if known."
-          },
           "linkedInMatch": {
             "type": [
               "null",
@@ -447,113 +519,15 @@
           },
           "searchName": {
             "type": "string",
-            "description": "Name of the configured search that found the job."
+            "description": "Name of the search that found the job."
           },
           "fetchedAt": {
             "type": "string",
             "description": "When the Collector saved the job.",
             "format": "date-time"
-          },
-          "verdict": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Evaluation verdict; `null` unless the evaluation is completed.",
-                "$ref": "#/components/schemas/Verdict"
-              }
-            ]
-          },
-          "evaluationScore": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "description": "Evaluation score, 0–10; `null` unless the evaluation is completed.",
-            "format": "int32"
-          },
-          "evaluationStatus": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Evaluation status; `null` when the job has not been evaluated.",
-                "$ref": "#/components/schemas/EvaluationStatus"
-              }
-            ]
-          },
-          "reasons": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "description": "Evaluation reasons; `null` unless the evaluation is completed."
-          },
-          "missingRequirements": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "description": "Requirements the CV does not meet; `null` unless the evaluation is completed."
-          },
-          "model": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Model that evaluated the job; `null` when the job has not been evaluated."
-          },
-          "evaluatedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "When the job was evaluated; `null` when the job has not been evaluated.",
-            "format": "date-time"
-          },
-          "evaluationError": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Error of a failed evaluation; `null` otherwise."
-          },
-          "reviewStatus": {
-            "description": "Review status; ReviewStatus.New when the job has no review.",
-            "$ref": "#/components/schemas/ReviewStatus"
-          },
-          "reviewReason": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Skip reason of the review."
-          },
-          "reviewNote": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Free-text note of the review."
-          },
-          "reviewUpdatedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "When the review was last saved; `null` when the job has no review.",
-            "format": "date-time"
           }
         },
-        "description": "One job with its evaluation and review."
+        "description": "A saved job with its metadata, evaluation and review."
       },
       "JobListItem": {
         "required": [
@@ -641,6 +615,27 @@
         },
         "description": "One row of the job list."
       },
+      "JobMetadata": {
+        "required": [
+          "titleType",
+          "salary"
+        ],
+        "type": "object",
+        "properties": {
+          "titleType": {
+            "type": "string",
+            "description": "Title classification."
+          },
+          "salary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Salary as free text, if known."
+          }
+        },
+        "description": "Fields of a job that can change after it was added (`job_metadata`)."
+      },
       "OptionsResponse": {
         "required": [
           "reviewStatuses",
@@ -718,6 +713,44 @@
           }
         },
         "description": "One page of a list."
+      },
+      "ReviewDetail": {
+        "required": [
+          "status",
+          "reason",
+          "note",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Review status; ReviewStatus.New when no review was saved.",
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Skip reason; `null` unless the job is skipped."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Free-text note."
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the review was last saved; `null` when no review was saved.",
+            "format": "date-time"
+          }
+        },
+        "description": "Review of a job (`review`)."
       },
       "ReviewStatus": {
         "enum": [

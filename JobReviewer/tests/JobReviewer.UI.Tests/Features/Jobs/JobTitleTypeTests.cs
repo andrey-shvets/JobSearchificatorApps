@@ -23,7 +23,7 @@ public class JobTitleTypeTests(Site site) : JobsTestBase(site)
     {
         var job = await OpenJob(jobId);
         var options = await OptionsClient.GetOptions();
-        var newTitleType = options.TitleTypeChoices.Last(titleType => titleType != job.TitleType);
+        var newTitleType = options.TitleTypeChoices.Last(titleType => titleType != job.Metadata.TitleType);
 
         await TitleTypeMenu.ChooseAsync(newTitleType);
 
@@ -37,11 +37,11 @@ public class JobTitleTypeTests(Site site) : JobsTestBase(site)
     {
         var job = await OpenJob(jobId);
         var options = await OptionsClient.GetOptions();
-        string[] currentTitleType = [.. options.TitleTypeChoices.Where(titleType => titleType == job.TitleType)];
+        string[] currentTitleType = [.. options.TitleTypeChoices.Where(titleType => titleType == job.Metadata.TitleType)];
 
         await TitleTypeMenu.Button.ClickAsync(new LocatorClickOptions { Timeout = 5000 });
 
-        await Expect(TitleTypeMenu.Button).ToHaveTextAsync(job.TitleType);
+        await Expect(TitleTypeMenu.Button).ToHaveTextAsync(job.Metadata.TitleType);
         await Expect(TitleTypeMenu.Items).ToHaveTextAsync(options.TitleTypeChoices);
         await Expect(TitleTypeMenu.CheckedItem).ToHaveTextAsync(currentTitleType);
     }
@@ -56,8 +56,8 @@ public class JobTitleTypeTests(Site site) : JobsTestBase(site)
         const string OtherTitleType = "Other";
         var job = await JobsClient.GetJob(JobId);
         var filterBar = new FilterBar(Page);
-        var jobsOfSameType = await JobsClient.GetJobs(titleType: [job.TitleType]);
-        await filterBar.ToggleAsync(filterBar.TitleType, job.TitleType);
+        var jobsOfSameType = await JobsClient.GetJobs(titleType: [job.Metadata.TitleType]);
+        await filterBar.ToggleAsync(filterBar.TitleType, job.Metadata.TitleType);
         await ExpectListShows(jobsOfSameType);
 
         await JobsPage.CardOf(job.Title).ClickAsync();
@@ -66,7 +66,7 @@ public class JobTitleTypeTests(Site site) : JobsTestBase(site)
         await ExpectTitleType(job, NewTitleType);
         await ExpectListShows(jobsOfSameType);
 
-        var jobsAfterFilterChange = await JobsClient.GetJobs(titleType: [job.TitleType, OtherTitleType]);
+        var jobsAfterFilterChange = await JobsClient.GetJobs(titleType: [job.Metadata.TitleType, OtherTitleType]);
         await filterBar.ToggleAsync(filterBar.TitleType, OtherTitleType);
 
         jobsAfterFilterChange.Items.Should().NotContain(item => item.Id == JobId);
@@ -109,6 +109,6 @@ public class JobTitleTypeTests(Site site) : JobsTestBase(site)
         await Expect(cardTag).ToBeVisibleAsync();
         await Expect(TitleTypeMenu.Button).ToHaveTextAsync(titleType);
         var savedJob = await JobsClient.GetJob(job.Id);
-        savedJob.TitleType.Should().Be(titleType);
+        savedJob.Metadata.TitleType.Should().Be(titleType);
     }
 }

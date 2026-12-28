@@ -40,8 +40,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
 
         await ExpectStatus(job, newStatus);
         var savedJob = await JobsClient.GetJob(jobId);
-        savedJob.ReviewReason.Should().BeNull();
-        savedJob.ReviewNote.Should().Be(ExistingNote);
+        savedJob.Review.Reason.Should().BeNull();
+        savedJob.Review.Note.Should().Be(ExistingNote);
     }
 
     [Test]
@@ -52,7 +52,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
     {
         var job = await OpenJobWithReview(jobId, currentStatus);
         var options = await OptionsClient.GetOptions();
-        var otherReason = options.SkipReasons.First(reason => reason != job.ReviewReason);
+        var otherReason = options.SkipReasons.First(reason => reason != job.Review.Reason);
 
         await ReviewSection.SkipReason(otherReason).ClickAsync();
         await SaveReview(jobId);
@@ -60,8 +60,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await ExpectStatus(job, ReviewStatus.Skipped);
         await Expect(ReviewSection.SkipReason(otherReason)).ToHaveAttributeAsync("aria-pressed", "true");
         var savedJob = await JobsClient.GetJob(jobId);
-        savedJob.ReviewReason.Should().Be(otherReason);
-        savedJob.ReviewNote.Should().Be(ExistingNote);
+        savedJob.Review.Reason.Should().Be(otherReason);
+        savedJob.Review.Note.Should().Be(ExistingNote);
     }
 
     [Test]
@@ -76,8 +76,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await ExpectStatus(job, ReviewStatus.New);
         await Expect(ReviewSection.Note).ToHaveValueAsync(ExistingNote);
         var savedJob = await JobsClient.GetJob(JobId);
-        savedJob.ReviewReason.Should().BeNull();
-        savedJob.ReviewNote.Should().Be(ExistingNote);
+        savedJob.Review.Reason.Should().BeNull();
+        savedJob.Review.Note.Should().Be(ExistingNote);
     }
 
     [Test]
@@ -94,8 +94,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
 
         await ExpectStatus(job, currentStatus);
         var savedJob = await JobsClient.GetJob(jobId);
-        savedJob.ReviewReason.Should().Be(job.ReviewReason);
-        savedJob.ReviewNote.Should().Be(NewNote);
+        savedJob.Review.Reason.Should().Be(job.Review.Reason);
+        savedJob.Review.Note.Should().Be(NewNote);
     }
 
     [Test]
@@ -110,7 +110,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
 
         await ExpectStatus(job, ReviewStatus.Applied);
         var savedJob = await JobsClient.GetJob(JobId);
-        savedJob.ReviewNote.Should().Be(NewNote);
+        savedJob.Review.Note.Should().Be(NewNote);
     }
 
     [Test]
@@ -123,7 +123,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await SaveReview(JobId);
 
         var savedJob = await JobsClient.GetJob(JobId);
-        savedJob.ReviewNote.Should().BeNull();
+        savedJob.Review.Note.Should().BeNull();
     }
 
     [Test]
@@ -131,7 +131,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
     {
         var job = await JobsClient.GetJob(TestJobs.Skipped);
         var options = await OptionsClient.GetOptions();
-        options.SkipReasons.Should().NotContain(job.ReviewReason, "the test needs a job with a reason that is not configured");
+        options.SkipReasons.Should().NotContain(job.Review.Reason, "the test needs a job with a reason that is not configured");
         var configuredReason = options.SkipReasons[0];
         await JobsPage.CardOf(job.Title).ClickAsync();
 
@@ -139,7 +139,7 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await SaveReview(job.Id);
 
         var savedJob = await JobsClient.GetJob(job.Id);
-        savedJob.ReviewReason.Should().Be(configuredReason);
+        savedJob.Review.Reason.Should().Be(configuredReason);
     }
 
     [Test]
@@ -152,8 +152,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
 
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(otherJob.Title);
         var savedJob = await JobsClient.GetJob(JobId);
-        savedJob.ReviewStatus.Should().Be(ReviewStatus.Applied);
-        savedJob.ReviewNote.Should().Be(NewNote);
+        savedJob.Review.Status.Should().Be(ReviewStatus.Applied);
+        savedJob.Review.Note.Should().Be(NewNote);
     }
 
     [Test]
@@ -166,8 +166,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
 
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(otherJob.Title);
         var savedJob = await JobsClient.GetJob(JobId);
-        savedJob.ReviewStatus.Should().Be(ReviewStatus.New);
-        savedJob.ReviewNote.Should().Be(ExistingNote);
+        savedJob.Review.Status.Should().Be(ReviewStatus.New);
+        savedJob.Review.Note.Should().Be(ExistingNote);
     }
 
     [Test]
@@ -198,8 +198,8 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await Expect(JobsPage.DetailsHeading).ToHaveTextAsync(previousJob.Title);
         await Expect(Page).ToHaveURLAsync(AddressOf(previousJob));
         var savedJob = await JobsClient.GetJob(jobId);
-        savedJob.ReviewStatus.Should().Be(expectedStatus);
-        savedJob.ReviewNote.Should().Be(expectedNote);
+        savedJob.Review.Status.Should().Be(expectedStatus);
+        savedJob.Review.Note.Should().Be(expectedNote);
     }
 
     [Test]
@@ -481,6 +481,6 @@ public class JobReviewTests(Site site) : JobsTestBase(site)
         await Expect(detailsTag).ToBeVisibleAsync();
         await Expect(cardTag).ToBeVisibleAsync();
         var savedJob = await JobsClient.GetJob(job.Id);
-        savedJob.ReviewStatus.Should().Be(status);
+        savedJob.Review.Status.Should().Be(status);
     }
 }
