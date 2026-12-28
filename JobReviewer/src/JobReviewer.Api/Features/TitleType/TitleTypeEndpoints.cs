@@ -1,5 +1,5 @@
-using JobReviewer.Api.Data;
 using JobReviewer.Api.Features.Options;
+using JobSearch.Data.Jobs;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 

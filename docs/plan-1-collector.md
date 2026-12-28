@@ -8,20 +8,25 @@ Agreed in iteration 11 (2026-12-28). `design.md` holds the design decisions; thi
 2. The connection, the table definitions, `JobsRepository` and `ReviewRepository` move there from `JobReviewer.Api/Data`.
 3. `JobDetail`, `JobListItem` and the filter, sort order, verdict and status types move out of the API. No new classes and no mapping: the API returns the moved classes directly.
 4. The title type order is passed to the repository as a value, because the setting stays in the API.
-5. The API keeps the checks of request values, error responses, the health endpoint and the settings. Its behavior and `openapi.json` do not change.
+5. The API keeps the checks of request values, error responses, the health endpoint and the settings. `openapi.json` changes only when a change of the API was agreed.
 6. One repository per subject, used by all apps. Which app writes which table stays a written rule.
-7. The inserts in the test class `JobsSeeder` move to the repositories, until the Collector brings something more suitable.
-8. Adding a job that is already saved changes nothing and reports that it is already saved.
-9. Database upgrades: numbered SQL scripts, with the version stored in the database file (`PRAGMA user_version`). Each app runs the missing scripts at startup. Script 1 creates today's tables. The Reviewer still does not create a missing database file.
-10. Mutation tests: one script per project, so that each can run alone: `mutation-tests-api.ps1` and `mutation-tests-data.ps1`. The data script mutates only the shared project, but runs the tests of all apps that use it.
+7. New table `job_metadata` for the fields that can change after a job was added, now `title_type` and `salary` (free text). A row in `jobs` never changes.
+8. Adding a job always creates a new row with an ID made by the database. The ID in the source is `external_id`. The repository does not check for duplicates: the Collector does, before it opens a job. `JobsSeeder` keeps its own inserts, because the tests choose the IDs.
+9. Database migrations: numbered SQL scripts, with the version stored in the database file (`PRAGMA user_version`). Each app runs the missing scripts at startup, in one transaction. Script 1 creates all tables. The Reviewer still does not create a missing database file. It opens a database with a newer schema version than it supports read-only; the Collector and the Evaluator stop.
+10. Mutation tests: one script per project, so that each can run alone: `mutation-tests-api.ps1` and `mutation-tests-data.ps1`. The data script mutates only the shared project, but runs its own tests and those of all apps that use it.
 
-## Iteration 13: read three jobs from a public search
+## Iteration 13: nested job details
+
+`JobDetail` consists of the job, its metadata, its evaluation (`null` when not evaluated) and its review, instead of one flat list of fields. This changes the API response, `openapi.json` and the UI. `JobListItem` stays flat.
+
+## Iteration 14: read three jobs from a public search
 
 The Collector opens one search link without login, in a private browser session, and reads the first three job descriptions. The search link and the database path are in the config file; the database path has no default.
 
-1. The flow, with a mock extractor: read the first three job links from the search page, open each page, pass its HTML to the extractor, save the jobs to a temporary database. The IDs and links are real, the other fields are made up.
+1. The flow, with a mock extractor: read the first three job links from the search page, open each page, pass its HTML to the extractor, save the jobs that are not saved yet to a temporary database. The IDs and links are real, the other fields are made up.
 2. The real extractor replaces the mock. It takes HTML and returns a job. It is built and tested with pages that the flow loaded; they are stored in the repository.
 3. The title type: ordered regex rules in the config, first match wins, otherwise `Other`.
+4. The shared project turns on WAL mode, which `design.md` requires but the code does not set yet: from here on, a second app writes to the database.
 
 `mutation-tests-collector.ps1`, now a placeholder, gets its content, and the data script also runs the Collector's tests.
 

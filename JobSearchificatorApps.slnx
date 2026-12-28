@@ -2,10 +2,12 @@
   <Folder Name="/Core/" />
   <Folder Name="/Core/src/">
     <Project Path="Core/src/CodeRules.Analyzers/CodeRules.Analyzers.csproj" />
+    <Project Path="Core/src/JobSearch.Data/JobSearch.Data.csproj" />
     <Project Path="Core/src/ServicesTestFramework.WebAppTools/ServicesTestFramework.WebAppTools.csproj" />
   </Folder>
   <Folder Name="/Core/tests/">
     <Project Path="Core/tests/CodeRules.Tests/CodeRules.Tests.csproj" />
+    <Project Path="Core/tests/JobSearch.Data.Tests/JobSearch.Data.Tests.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.ExampleApi/ServicesTestFramework.ExampleApi.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.WebAppTools.Tests/ServicesTestFramework.WebAppTools.Tests.csproj" />
   </Folder>
@@ -35,8 +37,9 @@
     <File Path="coverage.settings.xml" />
     <File Path="dotnet-tools.json" />
     <File Path="global.json" />
+    <File Path="mutation-tests-api.ps1" />
     <File Path="mutation-tests-collector.ps1" />
-    <File Path="mutation-tests.ps1" />
+    <File Path="mutation-tests-data.ps1" />
     <File Path="version.json" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">

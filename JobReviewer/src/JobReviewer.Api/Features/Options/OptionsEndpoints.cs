@@ -1,6 +1,6 @@
-using JobReviewer.Api.Data;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Features.TitleType;
+using JobSearch.Data.Jobs;
 using Microsoft.Extensions.Options;
 
 namespace JobReviewer.Api.Features.Options;

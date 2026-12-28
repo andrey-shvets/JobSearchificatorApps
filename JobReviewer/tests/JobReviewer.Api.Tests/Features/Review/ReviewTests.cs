@@ -3,6 +3,7 @@ using System.Text;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Features.Jobs;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data.Review;
 using Microsoft.Extensions.Time.Testing;
 using RestEase;
 

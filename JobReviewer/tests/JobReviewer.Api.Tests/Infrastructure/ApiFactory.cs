@@ -152,15 +152,13 @@ public sealed class ApiFactory : IAsyncDisposable
             .Build();
     }
 
-    // The review table is created by the API at startup.
     private void CreateDatabase()
     {
         TestDatabase.Create(DatabasePath);
 
         var seeder = new JobsSeeder(DatabasePath);
-        seeder.CreateJobsTable();
+        seeder.CreateTables();
         seeder.InsertJobs(Jobs);
-        seeder.CreateEvaluationTable();
         seeder.InsertEvaluations(Evaluations);
     }
 }

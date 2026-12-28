@@ -1,4 +1,4 @@
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// Status of a job's evaluation (<c>evaluation.status</c>).

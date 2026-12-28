@@ -1,0 +1,14 @@
+{
+  "stryker-config": {
+    "project": "JobSearch.Data.csproj",
+    "test-projects": [
+      "../../tests/JobSearch.Data.Tests/JobSearch.Data.Tests.csproj",
+      "../../../JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj"
+    ],
+    "configuration": "Release",
+    "test-runner": "mtp",
+    "concurrency": 6,
+    "reporters": [ "progress", "html", "json" ],
+    "ignore-methods": [ "*Exception.ctor" ]
+  }
+}

@@ -1,8 +1,6 @@
-using JobReviewer.Api.Features.Review;
+namespace JobSearch.Data.Review;
 
-namespace JobReviewer.Api.Data;
-
-internal interface IReviewRepository
+public interface IReviewRepository
 {
     /// <summary>
     /// Inserts or changes the review of the job with <paramref name="jobId"/>; <see langword="false"/> when the job does not exist.

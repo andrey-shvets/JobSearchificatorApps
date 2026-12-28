@@ -1,10 +1,13 @@
 using System.Net;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data;
 
 namespace JobReviewer.Api.Tests.Features.Health;
 
 public class HealthTests
 {
+    public static IEnumerable<string> Tables() => SqliteSchema.Tables;
+
     [Test]
     public async Task Health_DatabaseFileExists_ReturnsOk()
     {
@@ -17,9 +20,7 @@ public class HealthTests
     }
 
     [Test]
-    [Arguments("jobs")]
-    [Arguments("evaluation")]
-    [Arguments("review")]
+    [MethodDataSource(nameof(Tables))]
     public async Task Health_TableMissing_ReturnsServiceUnavailable(string table)
     {
         await using var apiFactory = ApiFactory.Create();

@@ -5,6 +5,7 @@
     <ModulePaths>
       <Include>
         <ModulePath>.*ServicesTestFramework\.WebAppTools\.dll$</ModulePath>
+        <ModulePath>.*JobSearch\.Data\.dll$</ModulePath>
         <ModulePath>.*JobReviewer\.[^\\/]*\.dll$</ModulePath>
         <ModulePath>.*JobCollector\.[^\\/]*\.dll$</ModulePath>
       </Include>

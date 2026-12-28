@@ -1,9 +1,7 @@
-using System.Globalization;
 using System.Text.Json;
 using Dapper;
-using JobReviewer.Api.Features.Review;
 
-namespace JobReviewer.Api.Data;
+namespace JobSearch.Data.Review;
 
 internal sealed class ReviewRepository(SqliteConnectionFactory connectionFactory) : IReviewRepository
 {
@@ -31,7 +29,7 @@ internal sealed class ReviewRepository(SqliteConnectionFactory connectionFactory
             StatusOfNewReview = StoredNameOf(ReviewStatus.New),
             Reason = reason,
             Note = note,
-            UpdatedAt = updatedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+            UpdatedAt = StoredTimestamp.Format(updatedAt),
         };
 
         var changedRows = await connection.ExecuteAsync(new CommandDefinition(UpsertSql, parameters, cancellationToken: cancellationToken));

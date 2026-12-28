@@ -16,8 +16,7 @@ public class DatabaseConstraintsTests
         var databasePath = TestDatabase.NewPath();
         TestDatabase.Create(databasePath);
         var jobsSeeder = new JobsSeeder(databasePath);
-        jobsSeeder.CreateJobsTable();
-        jobsSeeder.CreateEvaluationTable();
+        jobsSeeder.CreateTables();
         jobsSeeder.InsertJobs([new JobRow(1)]);
         var evaluation = new EvaluationRow(1) { Verdict = verdict, Status = status, EvaluationScore = evaluationScore };
 

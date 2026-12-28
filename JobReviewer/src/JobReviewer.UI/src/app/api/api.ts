@@ -83,8 +83,10 @@ export const ReviewStatus = {
  * One job with its evaluation and review.
  */
 export interface JobDetail {
-  /** LinkedIn job ID. */
+  /** Job ID. */
   id: number;
+  /** ID of the job in its source, for example the number LinkedIn gives it. */
+  externalId: string;
   /** LinkedIn job URL. */
   url: string;
   /** Job title. */
@@ -105,7 +107,7 @@ export interface JobDetail {
      */
   employmentType: string | null;
   /**
-     * Salary, if shown.
+     * Salary as free text, if known.
      * @nullable
      */
   salary: string | null;
@@ -173,7 +175,7 @@ export interface JobDetail {
  * One row of the job list.
  */
 export interface JobListItem {
-  /** LinkedIn job ID. */
+  /** Job ID. */
   id: number;
   /** Job title. */
   title: string;

@@ -1,6 +1,6 @@
-using JobReviewer.Api.Features.Jobs;
 using JobReviewer.UI.Tests.Features.Jobs.Filters;
 using JobReviewer.UI.Tests.Infrastructure;
+using JobSearch.Data.Jobs;
 using Microsoft.Playwright;
 
 namespace JobReviewer.UI.Tests.Features.Jobs;

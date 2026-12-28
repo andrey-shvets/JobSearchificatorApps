@@ -1,5 +1,6 @@
 using System.Globalization;
 using JobReviewer.Api.Features.Options;
+using JobSearch.Data.Jobs;
 
 namespace JobReviewer.Api.Features.Jobs;
 

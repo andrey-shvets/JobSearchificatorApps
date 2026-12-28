@@ -8,7 +8,7 @@
   Survived mutants do not fail the run.
   Exit code: 0 when the run completed, otherwise the exit code of the failed command.
 .EXAMPLE
-  ./mutation-tests.ps1
+  ./mutation-tests-api.ps1
 #>
 [CmdletBinding()]
 param()

@@ -1,7 +1,8 @@
-using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Features.Jobs;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data.Jobs;
+using JobSearch.Data.Review;
 
 namespace JobReviewer.Api.Tests.Data;
 
@@ -23,22 +24,5 @@ public class DatabaseInitializationTests
         var job = await jobsClient.GetJob(1);
         job.Verdict.Should().Be(Verdict.Strong);
         job.ReviewStatus.Should().Be(ReviewStatus.Applied);
-    }
-
-    [Test]
-    public async Task Startup_SomeTablesMissing_CreatesThemAndKeepsExistingData()
-    {
-        var databasePath = TestDatabase.NewPath();
-        TestDatabase.Create(databasePath);
-        var jobsSeeder = new JobsSeeder(databasePath);
-        jobsSeeder.CreateJobsTable();
-        jobsSeeder.InsertJobs([new JobRow(1)]);
-        await using var apiFactory = ApiFactory.Create().WithDatabase(databasePath);
-        var jobsClient = apiFactory.ClientFor<IJobsApi>();
-
-        jobsSeeder.InsertEvaluations([new EvaluationRow(1) { Verdict = "strong" }]);
-
-        var job = await jobsClient.GetJob(1);
-        job.Verdict.Should().Be(Verdict.Strong);
     }
 }

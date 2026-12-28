@@ -1,15 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
 using Dapper;
-using JobReviewer.Api.Features.Jobs;
-using JobReviewer.Api.Features.Options;
-using JobReviewer.Api.Features.Review;
-using JobReviewer.Api.Features.TitleType;
-using Microsoft.Extensions.Options;
+using JobSearch.Data.Review;
 
-namespace JobReviewer.Api.Data;
+namespace JobSearch.Data.Jobs;
 
-internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, IOptions<TitleTypeOptions> titleTypeOptions) : IJobsRepository
+internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) : IJobsRepository
 {
     private const string VerdictExpression = "CASE WHEN e.status = 'completed' THEN e.verdict END";
 
@@ -23,29 +19,70 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         e.status AS EvaluationStatus
         """;
 
-    private const string JobsWithEvaluationAndReview = """
+    private const string JobsWithRelatedTables = """
         FROM jobs j
+        JOIN job_metadata m ON m.job_id = j.job_id
         LEFT JOIN evaluation e ON e.job_id = j.job_id
         LEFT JOIN review r ON r.job_id = j.job_id
         """;
 
-    public async Task<PagedResponse<JobListItem>> GetPageAsync(JobsFilter filter, JobsOrder order, int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<long> AddAsync(Job job, JobMetadata metadata, CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        const string InsertJobSql = """
+            INSERT INTO jobs (external_id, url, title, company, location, workplace_type, description,
+                              employment_type, linkedin_match, search_name, fetched_at)
+            VALUES (@ExternalId, @Url, @Title, @Company, @Location, @WorkplaceType, @Description,
+                    @EmploymentType, @LinkedInMatch, @SearchName, @FetchedAt)
+            RETURNING job_id
+            """;
+
+        var jobParameters = new
+        {
+            job.ExternalId,
+            job.Url,
+            job.Title,
+            job.Company,
+            job.Location,
+            job.WorkplaceType,
+            job.Description,
+            job.EmploymentType,
+            job.LinkedInMatch,
+            job.SearchName,
+            FetchedAt = StoredTimestamp.Format(job.FetchedAt),
+        };
+
+        var jobId = await connection.ExecuteScalarAsync<long>(new CommandDefinition(InsertJobSql, jobParameters, transaction, cancellationToken: cancellationToken));
+
+        const string InsertMetadataSql = "INSERT INTO job_metadata (job_id, title_type, salary) VALUES (@JobId, @TitleType, @Salary)";
+        var metadataParameters = new { JobId = jobId, metadata.TitleType, metadata.Salary };
+        await connection.ExecuteAsync(new CommandDefinition(InsertMetadataSql, metadataParameters, transaction, cancellationToken: cancellationToken));
+
+        await transaction.CommitAsync(cancellationToken);
+
+        return jobId;
+    }
+
+    public async Task<PagedResponse<JobListItem>> GetPageAsync(
+        JobsFilter filter, JobsOrder order, IReadOnlyList<string> titleTypeOrder, int page, int pageSize, CancellationToken cancellationToken)
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
         var where = WhereClause(filter);
 
         var sql = $"""
-            SELECT j.job_id AS Id, j.title AS Title, j.company AS Company, j.location AS Location, j.title_type AS TitleType,
+            SELECT j.job_id AS Id, j.title AS Title, j.company AS Company, j.location AS Location, m.title_type AS TitleType,
                    {EvaluationColumns},
                    j.linkedin_match AS LinkedInMatch, {ReviewStatusExpression} AS ReviewStatus, j.fetched_at AS FetchedAt
-            {JobsWithEvaluationAndReview}
+            {JobsWithRelatedTables}
             {where}
             ORDER BY {OrderByTerms(order)}, j.fetched_at DESC, j.job_id DESC
             LIMIT @Limit OFFSET @Offset;
 
             SELECT COUNT(*)
-            {JobsWithEvaluationAndReview}
+            {JobsWithRelatedTables}
             {where};
             """;
 
@@ -60,7 +97,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
             FetchedTo = ToIsoDate(filter.FetchedTo),
             VerdictOrder = JsonSerializer.Serialize(FilterChoices.Verdicts),
             ReviewStatusOrder = JsonSerializer.Serialize(FilterChoices.ReviewStatuses),
-            TitleTypeOrder = JsonSerializer.Serialize(titleTypeOptions.Value.Choices),
+            TitleTypeOrder = JsonSerializer.Serialize(titleTypeOrder),
             Limit = pageSize,
             Offset = (long)(page - 1) * pageSize,
         };
@@ -77,9 +114,9 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
         const string DetailSql = $"""
-            SELECT j.job_id AS Id, j.url AS Url, j.title AS Title, j.company AS Company, j.location AS Location,
-                   j.workplace_type AS WorkplaceType, j.title_type AS TitleType, j.description AS Description,
-                   j.employment_type AS EmploymentType, j.salary AS Salary,
+            SELECT j.job_id AS Id, j.external_id AS ExternalId, j.url AS Url, j.title AS Title, j.company AS Company, j.location AS Location,
+                   j.workplace_type AS WorkplaceType, m.title_type AS TitleType, j.description AS Description,
+                   j.employment_type AS EmploymentType, m.salary AS Salary,
                    j.linkedin_match AS LinkedInMatch, j.search_name AS SearchName, j.fetched_at AS FetchedAt,
                    {EvaluationColumns},
                    CASE WHEN e.status = 'completed' THEN e.reasons END AS Reasons,
@@ -88,7 +125,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
                    e.evaluated_at AS EvaluatedAt,
                    CASE WHEN e.status = 'failed' THEN e.error END AS EvaluationError,
                    {ReviewStatusExpression} AS ReviewStatus, r.reason AS ReviewReason, r.note AS ReviewNote, r.updated_at AS ReviewUpdatedAt
-            {JobsWithEvaluationAndReview}
+            {JobsWithRelatedTables}
             WHERE j.job_id = @Id
             """;
 
@@ -104,7 +141,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
-        const string UpdateSql = "UPDATE jobs SET title_type = @TitleType WHERE job_id = @Id";
+        const string UpdateSql = "UPDATE job_metadata SET title_type = @TitleType WHERE job_id = @Id";
         var updatedRows = await connection.ExecuteAsync(new CommandDefinition(UpdateSql, new { Id = id, TitleType = titleType }, cancellationToken: cancellationToken));
 
         return updatedRows > 0;
@@ -114,7 +151,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
 
-        const string TitleTypesSql = "SELECT MIN(title_type) FROM jobs GROUP BY title_type COLLATE NOCASE ORDER BY title_type COLLATE NOCASE";
+        const string TitleTypesSql = "SELECT MIN(title_type) FROM job_metadata GROUP BY title_type COLLATE NOCASE ORDER BY title_type COLLATE NOCASE";
         var titleTypes = await connection.QueryAsync<string>(new CommandDefinition(TitleTypesSql, cancellationToken: cancellationToken));
 
         return [.. titleTypes];
@@ -142,7 +179,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
             conditions.Add($"COALESCE({VerdictExpression}, '{FilterChoices.NoVerdict}') IN @Verdicts");
 
         if (filter.TitleTypes.Count > 0)
-            conditions.Add("j.title_type COLLATE NOCASE IN @TitleTypes");
+            conditions.Add("m.title_type COLLATE NOCASE IN @TitleTypes");
 
         if (filter.WorkplaceTypes.Count > 0)
             conditions.Add("j.workplace_type COLLATE NOCASE IN @WorkplaceTypes");
@@ -177,7 +214,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
             JobSortField.Title => $"j.title {TextOrder} {direction}",
             JobSortField.Company => $"j.company {TextOrder} {direction}",
             JobSortField.Location => $"j.location {TextOrder} {direction}",
-            JobSortField.TitleType => $"COALESCE({PositionIn("@TitleTypeOrder", "j.title_type")}, json_array_length(@TitleTypeOrder)) {direction}, j.title_type {TextOrder} {direction}",
+            JobSortField.TitleType => $"COALESCE({PositionIn("@TitleTypeOrder", "m.title_type")}, json_array_length(@TitleTypeOrder)) {direction}, m.title_type {TextOrder} {direction}",
             JobSortField.ReviewStatus => $"{PositionIn("@ReviewStatusOrder", ReviewStatusExpression)} {direction}",
             JobSortField.LinkedInMatch => $"j.linkedin_match {TextOrder} {direction} NULLS LAST",
             _ => throw new ArgumentOutOfRangeException(nameof(order), order.Field, "Unknown sort field."),
@@ -194,6 +231,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
 
     private static JobDetail ToDetail(JobDetailRow row) => new(
         row.Id,
+        row.ExternalId,
         row.Url,
         row.Title,
         row.Company,
@@ -205,19 +243,19 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         row.Salary,
         row.LinkedInMatch,
         row.SearchName,
-        ParseTimestamp(row.FetchedAt),
+        StoredTimestamp.Parse(row.FetchedAt),
         ParseOptional<Verdict>(row.Verdict),
         (int?)row.EvaluationScore,
         ParseOptional<EvaluationStatus>(row.EvaluationStatus),
         ParseStringArray(row.Reasons),
         ParseStringArray(row.MissingRequirements),
         row.Model,
-        row.EvaluatedAt is null ? null : ParseTimestamp(row.EvaluatedAt),
+        row.EvaluatedAt is null ? null : StoredTimestamp.Parse(row.EvaluatedAt),
         row.EvaluationError,
         Enum.Parse<ReviewStatus>(row.ReviewStatus, ignoreCase: true),
         row.ReviewReason,
         row.ReviewNote,
-        row.ReviewUpdatedAt is null ? null : ParseTimestamp(row.ReviewUpdatedAt));
+        row.ReviewUpdatedAt is null ? null : StoredTimestamp.Parse(row.ReviewUpdatedAt));
 
     private static JobListItem ToItem(JobListRow row) => new(
         row.Id,
@@ -230,10 +268,7 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
         ParseOptional<EvaluationStatus>(row.EvaluationStatus),
         row.LinkedInMatch,
         Enum.Parse<ReviewStatus>(row.ReviewStatus, ignoreCase: true),
-        ParseTimestamp(row.FetchedAt));
-
-    private static DateTimeOffset ParseTimestamp(string value) =>
-        DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+        StoredTimestamp.Parse(row.FetchedAt));
 
     private static string[]? ParseStringArray(string? json)
     {
@@ -280,6 +315,8 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory, 
     private sealed class JobDetailRow
     {
         public long Id { get; init; }
+
+        public required string ExternalId { get; init; }
 
         public required string Url { get; init; }
 

@@ -1,4 +1,4 @@
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// One page of a list.

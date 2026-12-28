@@ -1,6 +1,6 @@
 # JobReviewer.Api
 
-ASP.NET Core API over the SQLite job database: lists jobs, shows one job, and saves reviews and title types. Requires the .NET 11 SDK.
+ASP.NET Core API over the SQLite job database: lists jobs, shows one job, and saves reviews and title types. The data access code is in the shared project `Core/src/JobSearch.Data`. Requires the .NET 11 SDK.
 
 All commands run from the solution root (`JobSearchificatorApps`).
 
@@ -26,7 +26,11 @@ The API listens on `http://localhost:5224`. `GET /health` returns 200 when the d
 
 ### Database
 
-The API does not create the database file. Without it the API starts, but database requests return 503. Missing tables are created at startup, so an empty file is enough; restart the API after adding the file.
+The API does not create the database file. Without it the API starts, but database requests return 503. An empty file is enough: at startup the API migrates the database with the numbered scripts in `Core/src/JobSearch.Data/Schema` and stores the version in the file. Restart the API after adding the file.
+
+- A table that is deleted after the migration is not created again; `/health` reports it as missing.
+- A file that has tables but no version is not supported: the API stops with an error. Create the file again.
+- When the database has a newer schema version than the API supports, the API opens it read-only: jobs are shown, saving returns 503, and `/health` returns 503. Update the API.
 
 The default is `JobSearch.db` in the API project folder. To use another file, set the connection string (PowerShell):
 
@@ -81,7 +85,7 @@ dotnet tool install -g dotnet-reportgenerator-globaltool
 Then run it with the file name from the test output:
 
 ```
-reportgenerator -reports:TestResults/<id>.cobertura.xml -targetdir:TestResults/coverage -assemblyfilters:+JobReviewer.Api
+reportgenerator -reports:TestResults/<id>.cobertura.xml -targetdir:TestResults/coverage "-assemblyfilters:+JobReviewer.Api;+JobSearch.Data"
 ```
 
 Open `TestResults/coverage/index.html`.
@@ -99,10 +103,10 @@ The mutation tests are not part of `check.ps1`. Run them when needed, for exampl
 3. Start the script (PowerShell 7.4 or newer):
 
    ```
-   ./mutation-tests.ps1
+   ./mutation-tests-api.ps1
    ```
 
-It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. Survived mutants do not fail the run, and there is no minimum score.
+It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. The shared project `JobSearch.Data` has its own script, `./mutation-tests-data.ps1`, which runs its own tests and the API tests in about 2 minutes; its settings and reports are in `Core/src/JobSearch.Data`. Survived mutants do not fail the run, and there is no minimum score.
 
 To test one file only, for example after adding a test, run Stryker directly:
 
@@ -146,7 +150,7 @@ The settings are in `stryker-config.json` in the test project. `concurrency` is 
 | Setting | Excluded |
 |---|---|
 | `Invalid`, `InvalidTitleType`, `errors.Add`, `ParseDate`, `Dictionary*.ctor`, `TypedResults.Problem`, `HealthCheckResult.Unhealthy`, `*Exception.ctor` | Texts of error messages, and names of invalid parameters |
-| `LogDatabaseFileMissing`, `AddCheck` | Startup warning, and name of the health check |
+| `LogDatabaseFileMissing`, `LogSchemaVersionNotSupported`, `AddCheck` | Startup messages, and name of the health check |
 | `WithName`, `AddOpenApiContract`, `OpenApiContract.cs` | API contract: `check.ps1` fails when `openapi.json` changes |
 
 Three of these settings exclude more than the texts. The report does not show whether a test notices that one of the following is missing:

@@ -1,36 +1,44 @@
 using System.Globalization;
 using System.Text.Json;
 using Dapper;
+using JobSearch.Data;
 using Microsoft.Data.Sqlite;
 
 namespace JobReviewer.Api.Tests.Infrastructure;
 
 /// <summary>
-/// Writes the tables other apps own. Stands in for the shared repository the Collector and Evaluator will use;
-/// when that exists, it replaces this class.
+/// Creates the tables and writes the rows that other apps own, with IDs chosen by the test.
 /// </summary>
 public sealed class JobsSeeder(string databasePath)
 {
-    private static string SchemaFolder { get; } = Path.Combine(AppContext.BaseDirectory, "Infrastructure", "Schema");
+    public void CreateTables()
+    {
+        foreach (var script in MigrationScript.All)
+        {
+            Execute(script.Sql);
+            SetVersion(script.Version);
+        }
+    }
 
-    public void CreateJobsTable() => Execute(File.ReadAllText(Path.Combine(SchemaFolder, "jobs.sql")));
-
-    public void CreateEvaluationTable() => Execute(File.ReadAllText(Path.Combine(SchemaFolder, "evaluation.sql")));
+    public void SetVersion(int version) => Execute($"PRAGMA user_version = {version}");
 
     public void DropTable(string table) => Execute($"DROP TABLE {table}");
 
     public void InsertJobs(IEnumerable<JobRow> jobs)
     {
         const string InsertSql = """
-            INSERT INTO jobs (job_id, url, title, company, location, workplace_type, title_type, description,
-                              employment_type, salary, linkedin_match, search_name, fetched_at)
-            VALUES (@JobId, @Url, @Title, @Company, @Location, @WorkplaceType, @TitleType, @Description,
-                    @EmploymentType, @Salary, @LinkedInMatch, @SearchName, @FetchedAt)
+            INSERT INTO jobs (job_id, external_id, url, title, company, location, workplace_type, description,
+                              employment_type, linkedin_match, search_name, fetched_at)
+            VALUES (@JobId, @ExternalId, @Url, @Title, @Company, @Location, @WorkplaceType, @Description,
+                    @EmploymentType, @LinkedInMatch, @SearchName, @FetchedAt);
+
+            INSERT INTO job_metadata (job_id, title_type, salary) VALUES (@JobId, @TitleType, @Salary);
             """;
 
         var parameters = jobs.Select(job => new
         {
             job.JobId,
+            job.ExternalId,
             job.Url,
             job.Title,
             job.Company,

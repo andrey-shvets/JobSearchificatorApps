@@ -13,7 +13,9 @@
 		run the tests of the test projects.
 	-->
 	<ItemGroup>
+		<CheckedProject Include="..\..\src\JobSearch.Data\JobSearch.Data.csproj" />
 		<CheckedProject Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<CheckedProject Include="..\JobSearch.Data.Tests\JobSearch.Data.Tests.csproj" />
 		<CheckedProject Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
 		<CheckedProject Include="..\ServicesTestFramework.WebAppTools.Tests\ServicesTestFramework.WebAppTools.Tests.csproj" />
 		<CheckedProject Include="..\..\..\JobReviewer\src\JobReviewer.Api\JobReviewer.Api.csproj" />

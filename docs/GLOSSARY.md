@@ -5,7 +5,10 @@ Collects LinkedIn jobs, evaluates them with an LLM, and lets the user review the
 ## Language
 
 **Job ID**:
-The number LinkedIn gives a job. It identifies the job everywhere in the project.
+The number the project gives a job when it is added. It identifies the job everywhere in the project.
+
+**External ID**:
+The ID a job has in its source, such as the number LinkedIn gives it. The Collector uses it to skip jobs that were already added.
 
 **Search**:
 A LinkedIn job search that the Collector runs, saved as a link under a unique name. The link includes the filters set on LinkedIn.

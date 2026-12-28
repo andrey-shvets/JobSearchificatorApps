@@ -1,6 +1,7 @@
 using System.Net;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data.Review;
 using RestEase;
 
 namespace JobReviewer.Api.Tests.Features.Jobs.Filters;

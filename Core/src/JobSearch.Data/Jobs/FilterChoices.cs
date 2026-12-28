@@ -1,13 +1,12 @@
 using System.Text.Json;
-using JobReviewer.Api.Features.Jobs;
-using JobReviewer.Api.Features.Review;
+using JobSearch.Data.Review;
 
-namespace JobReviewer.Api.Features.Options;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// Fixed value lists of the job list filters, spelled as in the database.
 /// </summary>
-internal static class FilterChoices
+public static class FilterChoices
 {
     /// <summary>
     /// Verdict filter value for jobs without a verdict; never stored.

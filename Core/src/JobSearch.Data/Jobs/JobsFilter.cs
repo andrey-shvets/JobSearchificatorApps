@@ -1,4 +1,4 @@
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// Validated filters of the job list. A job must pass every filter; an empty list or <see langword="null"/> means no restriction.
@@ -10,7 +10,7 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="ReviewStatuses">Accepted review statuses.</param>
 /// <param name="FetchedFrom">First accepted UTC day of fetching.</param>
 /// <param name="FetchedTo">Last accepted UTC day of fetching.</param>
-internal sealed record JobsFilter(
+public sealed record JobsFilter(
     string? Title,
     IReadOnlyList<string> Verdicts,
     IReadOnlyList<string> TitleTypes,

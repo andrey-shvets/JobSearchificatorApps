@@ -1,11 +1,12 @@
-using JobReviewer.Api.Features.Review;
+using JobSearch.Data.Review;
 
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// One job with its evaluation and review.
 /// </summary>
-/// <param name="Id">LinkedIn job ID.</param>
+/// <param name="Id">Job ID.</param>
+/// <param name="ExternalId">ID of the job in its source, for example the number LinkedIn gives it.</param>
 /// <param name="Url">LinkedIn job URL.</param>
 /// <param name="Title">Job title.</param>
 /// <param name="Company">Company name.</param>
@@ -14,7 +15,7 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="TitleType">Title classification.</param>
 /// <param name="Description">Job description, plain text.</param>
 /// <param name="EmploymentType">Employment type, if shown.</param>
-/// <param name="Salary">Salary, if shown.</param>
+/// <param name="Salary">Salary as free text, if known.</param>
 /// <param name="LinkedInMatch">LinkedIn's match label as shown on the page.</param>
 /// <param name="SearchName">Name of the configured search that found the job.</param>
 /// <param name="FetchedAt">When the Collector saved the job.</param>
@@ -32,6 +33,7 @@ namespace JobReviewer.Api.Features.Jobs;
 /// <param name="ReviewUpdatedAt">When the review was last saved; <see langword="null"/> when the job has no review.</param>
 public sealed record JobDetail(
     long Id,
+    string ExternalId,
     string Url,
     string Title,
     string Company,

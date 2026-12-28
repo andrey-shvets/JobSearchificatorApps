@@ -16,6 +16,7 @@
       "Invalid",
       "InvalidTitleType",
       "LogDatabaseFileMissing",
+      "LogSchemaVersionNotSupported",
       "ParseDate",
       "TypedResults.Problem",
       "WithName"

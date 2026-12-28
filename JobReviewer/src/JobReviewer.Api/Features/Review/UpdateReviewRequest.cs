@@ -1,3 +1,5 @@
+using JobSearch.Data.Review;
+
 namespace JobReviewer.Api.Features.Review;
 
 /// <summary>

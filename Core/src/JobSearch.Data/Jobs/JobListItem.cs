@@ -1,11 +1,11 @@
-using JobReviewer.Api.Features.Review;
+using JobSearch.Data.Review;
 
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// One row of the job list.
 /// </summary>
-/// <param name="Id">LinkedIn job ID.</param>
+/// <param name="Id">Job ID.</param>
 /// <param name="Title">Job title.</param>
 /// <param name="Company">Company name.</param>
 /// <param name="Location">Job location.</param>

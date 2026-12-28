@@ -359,6 +359,7 @@
       "JobDetail": {
         "required": [
           "id",
+          "externalId",
           "url",
           "title",
           "company",
@@ -388,8 +389,12 @@
         "properties": {
           "id": {
             "type": "integer",
-            "description": "LinkedIn job ID.",
+            "description": "Job ID.",
             "format": "int64"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "ID of the job in its source, for example the number LinkedIn gives it."
           },
           "url": {
             "type": "string",
@@ -431,7 +436,7 @@
               "null",
               "string"
             ],
-            "description": "Salary, if shown."
+            "description": "Salary as free text, if known."
           },
           "linkedInMatch": {
             "type": [
@@ -568,7 +573,7 @@
         "properties": {
           "id": {
             "type": "integer",
-            "description": "LinkedIn job ID.",
+            "description": "Job ID.",
             "format": "int64"
           },
           "title": {

@@ -1,6 +1,6 @@
-using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Features.TitleType;
+using JobSearch.Data.Jobs;
 using RestEase;
 
 namespace JobReviewer.Api.Tests.Features.Jobs;

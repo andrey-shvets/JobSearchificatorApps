@@ -7,7 +7,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Dapper" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
 		<PackageReference Include="Microsoft.Data.Sqlite" />
 		<PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
@@ -23,7 +22,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="Data\Schema\*.sql" LogicalName="%(Filename)%(Extension)" />
+		<ProjectReference Include="..\..\..\Core\src\JobSearch.Data\JobSearch.Data.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,5 +1,7 @@
-﻿using JobReviewer.Api.Data;
+﻿using JobReviewer.Api.Features.TitleType;
+using JobSearch.Data.Jobs;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Options;
 
 namespace JobReviewer.Api.Features.Jobs;
 
@@ -15,6 +17,7 @@ internal static class JobsEndpoints
 
     private static async Task<Results<Ok<PagedResponse<JobListItem>>, ValidationProblem>> GetJobs(
         [AsParameters] JobsQuery query,
+        IOptions<TitleTypeOptions> titleTypeOptions,
         IJobsRepository jobsRepository,
         CancellationToken cancellationToken)
     {
@@ -31,7 +34,8 @@ internal static class JobsEndpoints
         if (errors.Count > 0)
             return TypedResults.ValidationProblem(errors);
 
-        var jobList = await jobsRepository.GetPageAsync(filter, order, query.Page, query.PageSize, cancellationToken);
+        var titleTypeOrder = titleTypeOptions.Value.Choices;
+        var jobList = await jobsRepository.GetPageAsync(filter, order, titleTypeOrder, query.Page, query.PageSize, cancellationToken);
 
         return TypedResults.Ok(jobList);
     }

@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using JobReviewer.Api.Features.Jobs;
+using JobSearch.Data.Jobs;
 using Microsoft.Playwright;
 
 namespace JobReviewer.UI.Tests.Features.Jobs;

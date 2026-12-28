@@ -1,9 +1,9 @@
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// Field the job list is sorted by. Each one has a natural order, which <see cref="JobsOrder.IsReversed"/> turns around.
 /// </summary>
-internal enum JobSortField
+public enum JobSortField
 {
     /// <summary>Newest first.</summary>
     FetchedAt,

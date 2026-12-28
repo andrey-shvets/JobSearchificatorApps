@@ -2,6 +2,37 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 12 (2026-12-28): shared data project
+
+**Goal:** move the data access code from `JobReviewer.Api` to `Core/src/JobSearch.Data`, which all apps will use. Two additions: adding a job, and database migrations.
+
+**Decisions**
+- A row in `jobs` never changes after it was added. Fields that can change later are in the new table `job_metadata`: `title_type` and `salary`. The salary stays free text; the Evaluator will be able to update it.
+- The database creates `job_id`. The ID in the source is `external_id`, stored as text, because other sources may not use numbers.
+- Adding a job always creates a new row. The Collector skips jobs that are already saved; the repository does not check this. This replaces item 8 of the original plan.
+- Migrations: numbered scripts, run in one transaction, with the schema version in `PRAGMA user_version`. The version is a plain number: every script runs in order, and whether a change is harmless cannot be decided reliably.
+- With a newer schema version than it supports, the Reviewer opens the database read-only. The other apps will stop.
+- `/health` compares the schema versions itself. The connection factory and the error response do not name a reason for read-only mode.
+- Script 1 creates the final tables. Existing data is not moved, because there was only test data.
+- Reviews are allowed at any time, also while the Evaluator runs: they never write the same fields.
+- The tests of the data project add and read through its own methods, without SQL. `JobsSeeder` in the API tests keeps its inserts, because those tests choose the IDs.
+- One mutation test script per project.
+
+**Changes**
+- `JobSearch.Data`: connection, `DatabaseMigrator`, `Schema/0001_create_tables.sql`, both repositories and their types, `Job`, `JobMetadata`, `AddAsync`. `JobSearch.Data.Tests` is new.
+- `JobReviewer.Api`: migrates the database at startup. A change of a read-only database returns 503. `JobDetail` has the new field `externalId`; the UI does not show it.
+- `JobSearch.test.db` was created again with the same 55 jobs. Database files from before this iteration are not supported.
+- `mutation-tests.ps1` is now `mutation-tests-api.ps1`; `mutation-tests-data.ps1` is new. The permission rules cover all of these scripts.
+- Documents: `plan-1-collector.md` (nested job details are iteration 13, the Collector starts in 14), `design.md`, `GLOSSARY.md` (Job ID, External ID), READMEs, `Core/CLAUDE.md`.
+
+**Verified:** `check.ps1` passes with 0 warnings: `CodeRules.Tests` 43/43, `JobSearch.Data.Tests` 7/7, `WebAppTools.Tests` 23/23, `JobReviewer.Api.Tests` 178/178, `JobReviewer.UI.Tests` 101/101, UI component tests 133/133. The move was checked separately, before the other changes. Mutation score of the API: 93.91% (108 of 115), of the data project: 96.30% (104 of 108). The API run took place before `SchemaVersions.App` was renamed to `Supported`.
+
+**Open**
+- The order in which migration scripts run has no test that can fail while there is only one script.
+- WAL mode is not turned on; it is planned for iteration 14.
+
+**Next iteration (13):** nested job details.
+
 ## Iteration 11 (2026-12-27 – 2026-12-28): plan of the Collector
 
 **Goal:** an agreed plan for the Collector. No application code.

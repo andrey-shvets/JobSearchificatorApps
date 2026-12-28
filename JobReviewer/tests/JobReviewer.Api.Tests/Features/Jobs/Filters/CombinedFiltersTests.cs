@@ -1,5 +1,6 @@
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data.Review;
 
 namespace JobReviewer.Api.Tests.Features.Jobs.Filters;
 

@@ -1,10 +1,12 @@
 namespace JobReviewer.Api.Tests.Infrastructure;
 
 /// <summary>
-/// A <c>jobs</c> row to seed. Required columns have defaults, so a test sets only what it checks.
+/// A job to seed, with its <c>job_metadata</c>. Required columns have defaults, so a test sets only what it checks.
 /// </summary>
 public sealed record JobRow(long JobId)
 {
+    public string ExternalId { get; init; } = "123";
+
     public string Url { get; init; } = "https://www.linkedin.com/jobs/view/1/";
 
     public string Title { get; init; } = "Software Engineer";

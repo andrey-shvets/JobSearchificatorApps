@@ -1,4 +1,4 @@
-namespace JobReviewer.Api.Features.Jobs;
+namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// Evaluation verdict of a job (<c>evaluation.verdict</c>), best first.

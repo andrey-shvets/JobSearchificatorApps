@@ -1,5 +1,5 @@
-using JobReviewer.Api.Features.Jobs;
 using JobReviewer.UI.Tests.Infrastructure;
+using JobSearch.Data.Jobs;
 using Microsoft.Playwright;
 using TUnit.Playwright;
 

@@ -7,6 +7,7 @@ import { JobDetail } from '../api/api';
 export function createJob(id: number, values: Partial<JobDetail> = {}): JobDetail {
   return {
     id,
+    externalId: `${id}`,
     title: `Job ${id}`,
     company: 'Company',
     location: 'Location',

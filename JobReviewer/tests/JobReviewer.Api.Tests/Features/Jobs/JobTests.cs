@@ -1,7 +1,8 @@
 using System.Net;
-using JobReviewer.Api.Features.Jobs;
 using JobReviewer.Api.Features.Review;
 using JobReviewer.Api.Tests.Infrastructure;
+using JobSearch.Data.Jobs;
+using JobSearch.Data.Review;
 using Microsoft.Extensions.Time.Testing;
 using RestEase;
 
@@ -44,7 +45,8 @@ public class JobTests
     {
         var requestedJob = new JobRow(JobId)
         {
-            Url = "https://www.linkedin.com/jobs/view/4012345678/",
+            ExternalId = "4387654321",
+            Url = "https://www.linkedin.com/jobs/view/4387654321/",
             Title = "Senior QA Engineer",
             Company = "Acme",
             Location = "Berlin, Germany",
@@ -64,6 +66,7 @@ public class JobTests
         var job = await jobsClient.GetJob(requestedJob.JobId);
 
         job.Id.Should().Be(requestedJob.JobId);
+        job.ExternalId.Should().Be(requestedJob.ExternalId);
         job.Url.Should().Be(requestedJob.Url);
         job.Title.Should().Be(requestedJob.Title);
         job.Company.Should().Be(requestedJob.Company);
