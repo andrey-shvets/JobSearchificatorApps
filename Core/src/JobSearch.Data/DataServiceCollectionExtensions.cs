@@ -1,3 +1,4 @@
+using JobSearch.Data.Evaluations;
 using JobSearch.Data.Jobs;
 using JobSearch.Data.Review;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ public static class DataServiceCollectionExtensions
         services.AddSingleton<SqliteConnectionFactory>();
         services.AddSingleton(provider => new DatabaseMigrator(provider.GetRequiredService<SqliteConnectionFactory>(), MigrationScript.All));
         services.AddScoped<IJobsRepository, JobsRepository>();
+        services.AddScoped<IEvaluationRepository, EvaluationRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
 
         return services;
