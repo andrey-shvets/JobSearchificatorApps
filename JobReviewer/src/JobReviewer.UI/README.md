@@ -52,7 +52,7 @@ Stop each one with Ctrl+C. The dev server forwards `/api` requests to the API; t
 npm run generate:api
 ```
 
-`check.ps1` in the solution root does both, and fails when the files were out of date.
+`scripts/check.ps1` does both, and fails when the files were out of date.
 
 ## Test
 

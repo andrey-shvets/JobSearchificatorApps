@@ -8,7 +8,7 @@
   Survived mutants do not fail the run.
   Exit code: 0 when the run completed, otherwise the exit code of the failed command.
 .EXAMPLE
-  ./mutation-tests-api.ps1
+  ./scripts/mutation-tests-api.ps1
 #>
 [CmdletBinding()]
 param()
@@ -17,7 +17,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
-$testProject = Join-Path $PSScriptRoot 'JobReviewer/tests/JobReviewer.Api.Tests'
+$repositoryRoot = Split-Path $PSScriptRoot
+$testProject = Join-Path $repositoryRoot 'JobReviewer/tests/JobReviewer.Api.Tests'
 $testDatabases = Join-Path $testProject 'bin/Release/*/TestDatabases'
 
 # During a mutation run the tests do not remove databases, because several test processes use the folder.

@@ -2,7 +2,7 @@
 
 Rules for all C# code in this solution. Check every file against them before reporting a task done.
 
-Other rules are checked by the analyzers and by the architecture tests in `Core/tests/CodeRules.Tests`. `./check.ps1` runs them all and fails on any warning.
+Other rules are checked by the analyzers and by the architecture tests in `Core/tests/CodeRules.Tests`. `./scripts/check.ps1` runs them all and fails on any warning.
 
 ## C# style
 - Current .NET 11 / C# idioms, not older patterns.

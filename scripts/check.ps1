@@ -11,9 +11,9 @@
 .PARAMETER Configuration
   Release by default, because a running API locks the Debug files.
 .EXAMPLE
-  ./check.ps1
+  ./scripts/check.ps1
 .EXAMPLE
-  ./check.ps1 -Configuration Debug
+  ./scripts/check.ps1 -Configuration Debug
 #>
 [CmdletBinding()]
 param(
@@ -25,7 +25,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
-$root = $PSScriptRoot
+$root = Split-Path $PSScriptRoot
 $solution = Join-Path $root 'JobSearchificatorApps.slnx'
 $uiFolder = Join-Path $root 'JobReviewer/src/JobReviewer.UI'
 $angularCli = Join-Path $uiFolder 'node_modules/@angular/cli/bin/ng.js'
