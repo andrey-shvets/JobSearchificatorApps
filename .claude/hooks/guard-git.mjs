@@ -176,7 +176,7 @@ const UNSAFE_OPTION = /^(--ou(t(p(ut?)?)?)?(=|$)|-O|--open-files-in-pager|--ext-
 function hasOnlyMessages(parameters) {
   for (let index = 0; index < parameters.length; index++) {
     if (['-m', '--message'].includes(parameters[index])) index++;
-    else if (!/^(-m.|--message=)/.test(parameters[index])) return false;
+    else if (!/^(-m.|--message=)/.test(parameters[index]) && !['-q', '--quiet'].includes(parameters[index])) return false;
   }
   return parameters.length > 0;
 }
@@ -196,10 +196,13 @@ const UNWANTED_TEXT = /co-authored-by|generated with|\biteration\b|\bstep \d/i;
 /** What the developer wrote, and what the agent showed before the developer's last message. */
 function textsSeenByDeveloper(transcriptFile) {
   const entries = readFileSync(transcriptFile, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
-  const isFromDeveloper = entry => entry.type === 'user' && entry.origin?.kind === 'human' && !entry.isMeta;
-  const textOf = ({ message }) => typeof message.content === 'string'
-    ? message.content
-    : message.content.filter(part => part.type === 'text').map(part => part.text).join('\n');
+  // A message that the developer sends while the agent works is stored as an attachment.
+  const isSentDuringWork = ({ type, attachment }) => type === 'attachment' && attachment?.type === 'queued_command' && attachment.origin?.kind === 'human';
+  const isFromDeveloper = entry => isSentDuringWork(entry) || (entry.type === 'user' && entry.origin?.kind === 'human' && !entry.isMeta);
+  const textOf = entry => {
+    const content = isSentDuringWork(entry) ? entry.attachment.prompt : entry.message.content;
+    return typeof content === 'string' ? content : content.filter(part => part.type === 'text').map(part => part.text).join('\n');
+  };
 
   return entries
     .slice(0, entries.findLastIndex(isFromDeveloper) + 1)

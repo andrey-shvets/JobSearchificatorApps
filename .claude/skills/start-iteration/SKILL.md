@@ -25,7 +25,7 @@ You are the orchestrator. The developer decides at every gate. **GATE** means: s
 
 ## Once per iteration
 
-1. **Context.** Read the given kickoff file. Without an argument, read `kickoff-prompt.md` in the start folder; if it is missing, ask for the goal. Read what it names, then the relevant code. If it contradicts the code or the documents, list the problems and wait for an answer. Run `STATE start <repository> <name> [<kickoff file>]`. Find the build, test and mutation test commands in the instruction file or the repository, and save them in the state.
+1. **Context.** Read the given kickoff file. Without an argument, read `kickoff-prompt.md` in the start folder; if it is missing, ask for the goal. Read what it names, then the relevant code. The kickoff file takes precedence over plans and design documents. Report a contradiction only if it blocks the goal, and wait for an answer. Run `STATE start <repository> <name> [<kickoff file>]`. Find the build, test and mutation test commands in the instruction file or the repository, and save them in the state.
 2. **Questions.** Run `grill-with-docs`, or ask the user to run it. If it is not installed, use `grill-me` the same way. Ask what the code and the documents cannot answer, and recommend an answer for each question. The kickoff prompt says what is wanted; how to build it is decided here.
 3. **Spec.** Write `spec.md` in the state folder from [spec-template.md](references/spec-template.md), with numbered acceptance criteria. **GATE**
 4. **Steps.** Only now split the spec into small steps. One goal of the kickoff prompt can need several steps. Each one names its criteria and leaves the solution buildable. Save them in the state. **GATE**
@@ -36,21 +36,20 @@ Begin with `STATE step <number>`. It takes the snapshot for the diffs of this st
 
 5. **Contracts and test list.** Create contracts and skeletons that throw `NotImplementedException`, or the equivalent of the language. The solution builds. Suggest tests, each mapped to a criterion and named `UnitOfWork_StateUnderTest_ExpectedBehavior`.
 6. **Review of the design.** Start a new `iteration-reviewer` and record it with `STATE review`. Send it the contracts and the test list. Adjust.
-7. **Approval of the design.** Two separate gates:
-   - the contracts. **GATE**
-   - then the tests. **GATE**
+7. **Approval of the design.** The reviewer approves the contracts and the tests; this is not a gate. Ask the developer only about the scope and about behavior that the user sees.
 8. **Tests.** Write the approved tests. Run them and confirm that the new ones fail for the expected reason, not because of a build or setup error. Then run `STATE protect <files>` for all files with approved tests. From here until the next step starts, a hook blocks edits to these files.
 9. **Implementation.** Implement until the build, the analyzers and the tests pass. Whenever a complete check passes, here or later, run `STATE passed <check>`, for example `build`, `tests` or `mutation-<project>`.
 10. **Review of the code.** Run `STATE diff step` and send the diff to the same reviewer. Fix the findings.
-11. **Mutation tests.** Run them on the changes of this step. Close reasonable gaps, and explain each survivor you leave. If the repository has no mutation testing tool, propose one and ask. If the developer declines it, or it cannot run, say so in the report. Never skip this stage silently.
-12. **Review of the rest.** Run `STATE diff review` and send everything changed since the last review to the same reviewer. Fix the findings.
+11. **Mutation tests.** Run them on the changes of this step, without asking. Close reasonable gaps, and explain each survivor you leave. If the repository has no mutation testing tool, propose one and ask. If the developer declines it, or it cannot run, say so in the report. Never skip this stage silently.
+12. **Review of the rest.** Only if product code changed after the code review: run `STATE diff review` and send the diff to the same reviewer. Fix the findings. The final review covers other changes.
 13. **Report.**
     1. Run the build and the tests, and `STATE verify`.
     2. Report with [step-report-template.md](references/step-report-template.md). If extra tests are in a new file, propose merging them into the main test file; this needs an exception for that file. **GATE**
-    3. Apply requested changes, verify again, and report again until approved. The tests stay protected during this. If code changed after the last review, send it to the reviewer as in stage 12.
+    3. Apply requested changes, verify again, and report again until approved. The tests stay protected during this. If product code changed after the last review, send it to the reviewer as in stage 12.
     4. Suggest a commit message, or several if the step should be split into several commits. Commit only what the developer approves; the approval of the step is not an approval of a commit.
-14. **Cosmetic feedback.** For feedback about style, propose a matching rule for `.editorconfig`, an analyzer or the instruction file. Apply it only if approved.
-15. **Next step.** Describe it. Run `grill-with-docs`, or ask the user to run it, only if there are new unknowns. If the finished step used much context, suggest `/compact` with a short text that says what to keep. Update the state before. After it, read this file and the state again. Wait until the developer tells you to continue.
+    5. The developer's own commit, or an instruction to continue, approves the step. If you change code after the report, report again.
+14. **Style feedback.** After feedback about style or structure, propose a matching rule for `.editorconfig`, an analyzer or the instruction file in the next step report. Apply it only if approved.
+15. **Next step.** Describe it. Run `grill-with-docs`, or ask the user to run it, only if there are new unknowns. Mention `/compact` after every step: suggest it, with a short text that says what to keep, when the context has grown large and the next step does not need the details of this one. Otherwise state explicitly that there is no reason to run it. Update the state before. After it, read this file and the state again. Wait until the developer tells you to continue. After the last step is approved, continue with stages 16 to 18 without waiting.
 
 ## After all steps
 
@@ -68,16 +67,20 @@ Begin with `STATE step <number>`. It takes the snapshot for the diffs of this st
 
 - Never change, delete or disable an approved test, by any tool, without stating why and getting approval. This also applies to tests of earlier steps.
 - After the approval: `STATE except <file> <reason>`, make the change, run the tests, then `STATE protect <file>`. The exception applies only to the named file.
+- You may correct the setup of a test that you wrote in this step without approval, if its checks stay the same. Record the exception, and list the change in the report.
 - Adding tests is allowed. While the files are protected, put extra tests into a new file.
 - If the hook reports a file changed by a shell command, tell the developer. Then run `STATE restore <file>`, or ask for approval of the change.
 
 ## Git
+
+Commit messages have the form `<Project>. <what changed and where>`. Each one is short and specific, and is clear without knowing the iteration. Together they cover everything that is not committed yet, not only the last fixes. Check for uncommitted changes directly before you suggest a commit. Never report commits, pushes or the developer's own files.
 
 Allowed: commands that only read, `git add`, and `git commit -m` after the developer approved this commit. Never push. Never use another git command, an alias or a script to get around this. A hook enforces it; if another command is needed, ask the developer to run it.
 
 ## Rules
 
 - Never pass a gate without an explicit answer.
+- If only one fix is reasonable, make it and report it. A change to the checks of an approved test still needs approval.
 - If the spec proves wrong, stop, update it and get approval again.
 - After 3 failed attempts to get a green build or green tests, stop and report what was tried.
 - Report failed and skipped checks as such.
