@@ -1,0 +1,16 @@
+{
+  "Browser": {
+    "PopupCloseButton": ".contextual-sign-in-modal__modal-dismiss"
+  },
+  "Selectors": {
+    "LinkedInPublic": {
+      "JobCard": ".job-search-card[data-entity-urn^='urn:li:jobPosting:']",
+      "ExternalId": "[data-semaphore-content-urn^='urn:li:jobPosting:']",
+      "Title": ".topcard__title",
+      "Company": ".topcard__flavor:not(.topcard__flavor--bullet)",
+      "Location": ".topcard__flavor--bullet",
+      "Description": ".show-more-less-html__markup",
+      "EmploymentType": ".description__job-criteria-item:has(h3:contains('Employment type')) .description__job-criteria-text"
+    }
+  }
+}

@@ -23,7 +23,7 @@ Agreed in iteration 11 (2026-12-28). `design.md` holds the design decisions; thi
 
 The Collector opens one search link without login, in a private browser session, and reads the first three job descriptions. The search link and the database path are in the config file; the database path has no default.
 
-1. The flow, with a mock extractor: read the first three job links from the search page, open each page, pass its HTML to the extractor, save the jobs that are not saved yet to a temporary database. The IDs and links are real, the other fields are made up.
+1. The flow, with a mock extractor: read the first three job links from the search page, ask the repository which of these jobs are not saved yet, open only their pages, pass the HTML to the extractor, save the jobs to a temporary database. The IDs and links are real, the other fields are made up.
 2. The real extractor replaces the mock. It takes HTML and returns a job. It is built and tested with pages that the flow loaded; they are stored in the repository.
 3. The title type: ordered regex rules in the config, first match wins, otherwise `Other`.
 4. The shared project turns on WAL mode, which `design.md` requires but the code does not set yet: from here on, a second app writes to the database.
@@ -32,9 +32,16 @@ The Collector opens one search link without login, in a private browser session,
 
 The result includes a list of the limitations found. Expected ones, not verified: a login page instead of results, ignored filters, only part of the results, blocked requests after a number of pages.
 
+## Iteration 15: class library and simple filters
+
+1. `JobCollector` becomes a class library. The new project `JobCollector.Console` starts it. An API can be added later without changing the flow.
+2. Filters in the config: `include` and `exclude` lists for title, company and location. They use the data on the job cards, so a rejected job is not opened.
+3. A rejected job is written to the console with its rule and is not saved, so no new tables are needed. Each run checks it again.
+4. The search stays in the config.
+
 ## Later iterations, all with public pages
 
-1. `add-search` and `collect` for the first results page, with the title and company filter, pacing, a limit on opened jobs, and a stop on login or CAPTCHA pages.
+1. Searches in the database, with `add-search` and `collect`, the tables for filter results, and a stop on login or CAPTCHA pages.
 2. All result pages, run history, and only newer jobs on repeated runs.
 3. The detailed filter, and rejected jobs in the Reviewer. Until then, every opened job appears there unfiltered.
 4. Database backup before a run.

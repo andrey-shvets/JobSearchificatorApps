@@ -11,18 +11,32 @@ public sealed class DatabaseMigrator(SqliteConnectionFactory connectionFactory, 
     private int SupportedVersion { get; } = scripts.Max(script => script.Version);
 
     /// <summary>
-    /// Runs the missing scripts in one transaction: when one fails, the database stays unchanged. A database newer than the scripts also
+    /// Creates an empty database when none exists; an existing one stays unchanged. Only the Collector calls it.
+    /// </summary>
+    public Task CreateIfNotExistsAsync(CancellationToken cancellationToken) => connectionFactory.CreateDatabaseFileAsync(cancellationToken);
+
+    /// <summary>
+    /// Turns on WAL mode and runs the missing scripts by version, in one transaction: when one fails, the database stays unchanged. A database newer than the scripts also
     /// stays unchanged; the calling app decides what to do with it.
     /// </summary>
     /// <returns>The versions after the migration.</returns>
     public async Task<SchemaVersions> MigrateAsync(CancellationToken cancellationToken)
     {
         await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+        var versionBefore = await ReadVersionAsync(connection, transaction: null, cancellationToken);
+
+        if (versionBefore > SupportedVersion)
+            return new SchemaVersions(versionBefore, SupportedVersion);
+
+        // Lets one app read while another one writes. The file keeps the mode. SQLite cannot change it in a transaction.
+        await connection.ExecuteAsync(new CommandDefinition("PRAGMA journal_mode = WAL", cancellationToken: cancellationToken));
+
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        // Read again: another app may have migrated the database in the meantime.
         var databaseVersion = await ReadVersionAsync(connection, transaction, cancellationToken);
 
-        foreach (var script in scripts.Where(script => script.Version > databaseVersion))
+        foreach (var script in scripts.Where(script => script.Version > databaseVersion).OrderBy(script => script.Version))
         {
             // A PRAGMA takes no parameters.
             var sql = $"{script.Sql}; PRAGMA user_version = {script.Version};";

@@ -8,6 +8,16 @@ public interface IJobsRepository
     Task<long> AddAsync(Job job, JobMetadata metadata, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns whether a job with <paramref name="externalId"/> is saved.
+    /// </summary>
+    Task<bool> ExistsAsync(string externalId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns <paramref name="externalIds"/> without those of saved jobs, in the given order.
+    /// </summary>
+    Task<IReadOnlyList<string>> ExcludeSeenAsync(IReadOnlyList<string> externalIds, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Returns one page of the jobs that pass <paramref name="filter"/>, in the given <paramref name="order"/>, and their total count.
     /// </summary>
     /// <param name="filter">Filters a job must pass.</param>

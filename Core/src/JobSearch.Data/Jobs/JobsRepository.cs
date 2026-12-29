@@ -65,6 +65,25 @@ internal sealed class JobsRepository(SqliteConnectionFactory connectionFactory) 
         return jobId;
     }
 
+    public async Task<bool> ExistsAsync(string externalId, CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+
+        const string ExistsSql = "SELECT EXISTS (SELECT 1 FROM jobs WHERE external_id = @ExternalId)";
+
+        return await connection.ExecuteScalarAsync<bool>(new CommandDefinition(ExistsSql, new { ExternalId = externalId }, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<string>> ExcludeSeenAsync(IReadOnlyList<string> externalIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await connectionFactory.OpenAsync(cancellationToken);
+
+        const string SavedSql = "SELECT external_id FROM jobs WHERE external_id IN @ExternalIds";
+        var savedIds = await connection.QueryAsync<string>(new CommandDefinition(SavedSql, new { ExternalIds = externalIds }, cancellationToken: cancellationToken));
+
+        return [.. externalIds.Except(savedIds)];
+    }
+
     public async Task<PagedResponse<JobListItem>> GetPageAsync(
         JobsFilter filter, JobsOrder order, IReadOnlyList<string> titleTypeOrder, int page, int pageSize, CancellationToken cancellationToken)
     {

@@ -11,7 +11,7 @@ namespace JobSearch.Data;
 public sealed record MigrationScript(int Version, string Sql)
 {
     /// <summary>
-    /// The scripts in the <c>Schema</c> folder, in the order they run. Their file names start with the version, for example <c>0001_</c>.
+    /// The scripts in the <c>Schema</c> folder, in any order. Their file names start with the version, for example <c>0001_</c>.
     /// </summary>
     public static IReadOnlyList<MigrationScript> All => ReadAll();
 
@@ -20,7 +20,7 @@ public sealed record MigrationScript(int Version, string Sql)
         var assembly = typeof(MigrationScript).Assembly;
         var scriptNames = assembly.GetManifestResourceNames().Where(name => name.EndsWith(".sql", StringComparison.Ordinal));
 
-        return [.. scriptNames.Select(name => Read(assembly, name)).OrderBy(script => script.Version)];
+        return [.. scriptNames.Select(name => Read(assembly, name))];
     }
 
     private static MigrationScript Read(Assembly assembly, string name)

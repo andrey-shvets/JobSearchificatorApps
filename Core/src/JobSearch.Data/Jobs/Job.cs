@@ -1,4 +1,4 @@
-namespace JobSearch.Data.Jobs;
+﻿namespace JobSearch.Data.Jobs;
 
 /// <summary>
 /// A job as the Collector found it (<c>jobs</c>). It never changes after it was added.
@@ -11,12 +11,12 @@ public record Job
     public required string ExternalId { get; init; }
 
     /// <summary>
-    /// LinkedIn job URL.
+    /// Address of the job page in its source.
     /// </summary>
     public required string Url { get; init; }
 
     /// <summary>
-    /// Job title.
+    /// Job title, with the text of the page.
     /// </summary>
     public required string Title { get; init; }
 
@@ -26,32 +26,34 @@ public record Job
     public required string Company { get; init; }
 
     /// <summary>
-    /// Job location.
+    /// Place of the job, with the text of the page: usually city, region and country, sometimes only an area.
     /// </summary>
     public required string Location { get; init; }
 
     /// <summary>
-    /// Workplace type as shown on LinkedIn.
+    /// Where the work is done: "Remote", "Hybrid" or "On-site", with the text of the page. "Unknown" when the page does not show it.
     /// </summary>
     public required string WorkplaceType { get; init; }
 
     /// <summary>
-    /// Job description, plain text.
+    /// Job description as plain text with line breaks; list items start with "- ".
     /// </summary>
     public required string Description { get; init; }
 
     /// <summary>
-    /// Employment type, if shown.
+    /// How the person is employed, for example "Full-time", "Part-time" or "Contract", with the text of the page.
+    /// <see langword="null"/> when the page does not show it.
     /// </summary>
     public required string? EmploymentType { get; init; }
 
     /// <summary>
-    /// LinkedIn's match label as shown on the page.
+    /// LinkedIn's own rating of how well the job fits the user's profile, with the text of the page, for example "match some".
+    /// <see langword="null"/> when the page does not show it, as on LinkedIn's public pages.
     /// </summary>
     public required string? LinkedInMatch { get; init; }
 
     /// <summary>
-    /// Name of the search that found the job.
+    /// Unique name of the search that found the job.
     /// </summary>
     public required string SearchName { get; init; }
 

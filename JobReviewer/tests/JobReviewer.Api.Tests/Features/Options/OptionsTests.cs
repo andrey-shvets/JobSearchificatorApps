@@ -106,7 +106,7 @@ public class OptionsTests
 
         var options = await optionsClient.GetOptions();
 
-        options.TitleTypeChoices.Should().Equal("Software Developer", "SDET", "QA", "Other");
+        options.TitleTypeChoices.Should().Equal("Software Developer", "SDET", "QA", "Manual QA", "Other");
     }
 
     [Test]
@@ -127,7 +127,8 @@ public class OptionsTests
             .WithConfiguration($"{TitleTypesKey}:0", "QA")
             .WithConfiguration($"{TitleTypesKey}:1", " ")
             .WithConfiguration($"{TitleTypesKey}:2", "qa ")
-            .WithConfiguration($"{TitleTypesKey}:3", "SDET");
+            .WithConfiguration($"{TitleTypesKey}:3", "SDET")
+            .WithConfiguration($"{TitleTypesKey}:4", string.Empty);
 
         var optionsClient = apiFactory.ClientFor<IOptionsApi>();
 

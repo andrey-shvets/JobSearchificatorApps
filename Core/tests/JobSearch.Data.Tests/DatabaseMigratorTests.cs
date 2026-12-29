@@ -11,10 +11,92 @@ public class DatabaseMigratorTests
     private static MigrationScript CreateSecondTable { get; } = new(2, "CREATE TABLE second (value TEXT)");
 
     [Test]
+    public async Task CreateIfNotExists_NoDatabase_CreatesDatabaseThatCanBeMigrated()
+    {
+        await using var database = TestDatabase.WithoutFile();
+        var migrator = database.Get<DatabaseMigrator>();
+
+        await migrator.CreateIfNotExistsAsync(CancellationToken.None);
+
+        await migrator.MigrateAsync(CancellationToken.None);
+        var tables = await database.GetTablesAsync();
+        tables.Should().BeEquivalentTo(SqliteSchema.Tables);
+    }
+
+    [Test]
+    public async Task CreateIfNotExists_ExistingDatabase_KeepsData()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        var jobsRepository = database.Get<IJobsRepository>();
+        var jobId = await jobsRepository.AddAsync(TestJob.Job, TestJob.Metadata, CancellationToken.None);
+
+        await database.Get<DatabaseMigrator>().CreateIfNotExistsAsync(CancellationToken.None);
+
+        var savedJob = await jobsRepository.GetByIdAsync(jobId, CancellationToken.None);
+        savedJob.Should().BeEquivalentTo(TestJob.Job);
+    }
+
+    [Test]
+    public async Task CreateIfNotExists_MissingFolder_Throws()
+    {
+        await using var database = TestDatabase.WithoutFolder();
+        var migrator = database.Get<DatabaseMigrator>();
+
+        var create = () => migrator.CreateIfNotExistsAsync(CancellationToken.None);
+
+        await create.Should().ThrowAsync<SqliteException>();
+    }
+
+    [Test]
+    public async Task Migrate_EmptyDatabase_TurnsOnWalMode()
+    {
+        await using var database = new TestDatabase();
+
+        await database.Get<DatabaseMigrator>().MigrateAsync(CancellationToken.None);
+
+        database.UsesWalMode.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Migrate_CurrentVersionWithoutWalMode_TurnsItOn()
+    {
+        await using var database = await TestDatabase.CreateMigratedAsync();
+        await database.TurnOffWalModeAsync();
+
+        await database.Get<DatabaseMigrator>().MigrateAsync(CancellationToken.None);
+
+        database.UsesWalMode.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Migrate_NewerVersion_KeepsJournalMode()
+    {
+        await using var database = new TestDatabase();
+        await database.MigratorWith(CreateFirstTable, CreateSecondTable).MigrateAsync(CancellationToken.None);
+        await database.TurnOffWalModeAsync();
+
+        await database.MigratorWith(CreateFirstTable).MigrateAsync(CancellationToken.None);
+
+        database.UsesWalMode.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task Migrate_SeveralScripts_RunsThemInVersionOrder()
+    {
+        await using var database = new TestDatabase();
+        var renameFirstTable = new MigrationScript(2, "ALTER TABLE first RENAME TO renamed");
+
+        await database.MigratorWith(renameFirstTable, CreateFirstTable).MigrateAsync(CancellationToken.None);
+
+        var tables = await database.GetTablesAsync();
+        tables.Should().Equal("renamed");
+    }
+
+    [Test]
     public async Task Migrate_EmptyDatabase_CreatesAllTables()
     {
         await using var database = new TestDatabase();
-        var latestVersion = MigrationScript.All[^1].Version;
+        var latestVersion = MigrationScript.All.Max(script => script.Version);
 
         var result = await database.Get<DatabaseMigrator>().MigrateAsync(CancellationToken.None);
 

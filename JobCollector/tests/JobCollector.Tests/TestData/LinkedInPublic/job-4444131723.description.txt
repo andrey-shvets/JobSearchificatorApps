@@ -1,0 +1,53 @@
+EBS is a rapidly expanding, entrepreneurial technology company and part of Alarm.com. Alarm.com is the leading cloud-based platform for smart security and the Internet of Things. More than 7.6+ million home and business owners depend on our solutions every day to make their properties safer, smarter, and more efficient. We’re innovating new technologies in rapidly evolving spaces including AI, video analytics, facial recognition, machine learning, energy analytics, and more.
+
+The Access Control (AC) team is a blend of full-stack engineers, leaning backend, who build the platform that businesses rely on to secure and manage physical access to their properties. Our services span the full journey of an access control system — from cloud APIs and event pipelines down to the communication layer that talks directly to panels, card readers, and smart locks in the field. Some examples include enabling multi-site businesses to manage access from a single dashboard, delivering real-time access activity and history to property managers, and keeping thousands of controllers in the field configured, updated, and in sync with the cloud. We're seeking a Senior Software Engineer (Backend-leaning Full-stack) who is passionate about building reliable, scalable systems that bridge cloud software and real-world hardware and wants to see their code open doors — literally — for businesses around the world.
+
+As a Senior Software Engineer on the Access Control team, you will design, develop, and optimize the backend services that power our access control platform — from cloud APIs and event pipelines down to the systems that communicate with physical controllers and readers in the field. While the role is backend-leaning, you’ll work across the full stack, contributing to our web front end when features call for it.
+
+Alarm.com values working together and collaborating in person. We are building a new team in Krakow. Our employees work fully from the office with possibility to work remotely occasionally.
+
+Responsibilities
+
+- Build and Deliver: Design, develop, and maintain scalable backend services, APIs, and data models that power our access control platform.
+- Bridge Cloud and Hardware: Build and improve the device communication layer that connects our cloud platform to access control hardware — panels, readers, and locks — including device configuration, firmware update, and real-time event processing flows.
+- Contribute Across Layers: Develop features across the full stack, including web front-end features (Ember.js), when projects require it.
+- Lead: Drive technical projects end to end — make architectural decisions, guide design reviews, and ensure scalability, security, and performance.
+- Mentor & Set Standards: Serve as a technical mentor and role model for the growing Kraków team — onboard new engineers, mentor junior and mid-level engineers through code reviews, design discussions, and pairing, and raise the bar for code quality.
+- Own the Lifecycle: Take part in the entire development lifecycle, from requirements gathering through deployment and production monitoring.
+- Get Hands-On: Work directly with real access control hardware to develop, test, and debug device integrations.
+- Balance Trade-offs: Know when to iterate quickly and when to build for scale, robustness, and maintainability.
+- Collaborate: Work closely with product managers, hardware/device engineers, and other software teams across time zones.
+- Continuous Improvement: Contribute to a culture of innovation by bringing new ideas and technical improvements to the team.
+
+What You Bring
+
+- Bachelor’s or Master’s degree in Computer Science, Computer Engineering, or a related field, or equivalent professional experience.
+- 5+ years of professional software development experience, with proven success in delivering complex projects.
+- Advanced object-oriented programming skills, preferably in C#.
+- Strong experience with database design, SQL, and backend services.
+- Proficiency with modern JavaScript frameworks such as Ember.js, Angular, or React a plus.
+- Experience in the IoT and/or home automation field is a plus.
+- Solid track record of implementing and improving unit testing and automated testing strategies.
+- Experience in distributed systems, real-time communications, or high-performance applications.
+- Excellent communication skills and ability to lead cross-functional collaboration.
+
+Why Work for Alarm.com?
+
+- Make an immediate impact — own projects that directly affect the businesses that rely on our security solutions every day.
+- Work with real-world IoT devices — see your code in action on the access control panels, readers, and locks we integrate with.
+- Be empowered — take ownership of features, drive technical decisions, and build best-in-class products.
+- Work with modern technologies — our stack includes C#, .NET, SQL Server, Kafka, Ember.js, and native mobile applications.
+- Long-term employment based on a permanent employment contract (CoE).
+- Attractive benefits package — Medical care, life insurance, sports package, annual budget for professional development ($2,000).
+
+Company Info
+
+Alarm.com is the leading cloud-based platform for smart security and the Internet of Things. More than 7.6 million home and business owners depend on our solutions every day to make their properties safer, smarter, and more efficient. And every day, we're innovating new technologies in rapidly evolving spaces including AI, video analytics, facial recognition, machine learning, energy analytics, and more. We're seeking those who are passionate about creating change through technology and who want to make a lasting impact on the world around them.
+
+EBS Sp. z o.o. is a dynamically growing Polish technology company, combining decades of innovation with deep expertise in smart security solutions. We are part of the American corporation Alarm.com, a leading global provider of intelligent security solutions for homes and businesses.
+
+For more information, please visit www.alarm.com or ebssmart.com
+
+Alarm.com is an Equal Opportunity Employer
+
+In connection with your application, we collect information that identifies, reasonably relates to, or describes you ("Personal Information"). The categories of Personal Information that we may collect include your name, government-issued identification number(s), email address, mailing address, other contact information, emergency contact information, employment history, educational history, criminal record, and demographic information. We collect and use those categories of Personal Information about you for human resources and other business management purposes, including identifying and evaluating you as a candidate for potential or future employment or future positions, recordkeeping in relation to recruiting and hiring, conducting criminal background checks as permitted by law, conducting analytics, and ensuring compliance with applicable legal requirements and Company policies. By submitting your application, you acknowledge that we may retain some of the personal data that you provide in your application for our internal operations, such as managing our recruitment system and ensuring compliance with labor laws and regulations, even after we have made our employment decision. We will retain this data for a maximum of 3 years after the end of the recruitment process. The data administrator is EBS Sp. z o.o.

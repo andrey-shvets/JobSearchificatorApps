@@ -481,11 +481,11 @@
           },
           "url": {
             "type": "string",
-            "description": "LinkedIn job URL."
+            "description": "Address of the job page in its source."
           },
           "title": {
             "type": "string",
-            "description": "Job title."
+            "description": "Job title, with the text of the page."
           },
           "company": {
             "type": "string",
@@ -493,33 +493,33 @@
           },
           "location": {
             "type": "string",
-            "description": "Job location."
+            "description": "Place of the job, with the text of the page: usually city, region and country, sometimes only an area."
           },
           "workplaceType": {
             "type": "string",
-            "description": "Workplace type as shown on LinkedIn."
+            "description": "Where the work is done: \"Remote\", \"Hybrid\" or \"On-site\", with the text of the page. \"Unknown\" when the page does not show it."
           },
           "description": {
             "type": "string",
-            "description": "Job description, plain text."
+            "description": "Job description as plain text with line breaks; list items start with \"- \"."
           },
           "employmentType": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Employment type, if shown."
+            "description": "How the person is employed, for example \"Full-time\", \"Part-time\" or \"Contract\", with the text of the page.\r\n`null` when the page does not show it."
           },
           "linkedInMatch": {
             "type": [
               "null",
               "string"
             ],
-            "description": "LinkedIn's match label as shown on the page."
+            "description": "LinkedIn's own rating of how well the job fits the user's profile, with the text of the page, for example \"match some\".\r\n`null` when the page does not show it, as on LinkedIn's public pages."
           },
           "searchName": {
             "type": "string",
-            "description": "Name of the search that found the job."
+            "description": "Unique name of the search that found the job."
           },
           "fetchedAt": {
             "type": "string",
@@ -624,14 +624,14 @@
         "properties": {
           "titleType": {
             "type": "string",
-            "description": "Title classification."
+            "description": "Kind of role the job title stands for, for example \"SDET\" or \"QA\". The Collector sets it, and the user can change it."
           },
           "salary": {
             "type": [
               "null",
               "string"
             ],
-            "description": "Salary as free text, if known."
+            "description": "Salary as free text with its currency and period, for example \"€70K/yr - €85K/yr\". `null` when it is not known."
           }
         },
         "description": "Fields of a job that can change after it was added (`job_metadata`)."

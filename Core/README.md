@@ -12,7 +12,7 @@ Used by the solution's API test projects (e.g. `JobReviewer.Api.Tests`).
 | `tests/ServicesTestFramework.ExampleApi` | Minimal API used only as the system under test for the library's own tests. |
 | `tests/ServicesTestFramework.WebAppTools.Tests` | TUnit tests of the library. |
 | `src/JobSearch.Data` | Database access for all apps: connection, migrations, repositories and their types. |
-| `tests/JobSearch.Data.Tests` | Tests of adding jobs and of the migrations. The queries are tested through `JobReviewer.Api.Tests`. |
+| `tests/JobSearch.Data.Tests` | Tests of adding jobs, of finding jobs that are already saved, and of creating and migrating the database. The other queries are tested through `JobReviewer.Api.Tests`. |
 | `src/CodeRules.Analyzers` | Our analyzers, applied to every C# project of the solution. |
 | `tests/CodeRules.Tests` | Tests of the analyzers, and architecture tests for the whole solution. |
 

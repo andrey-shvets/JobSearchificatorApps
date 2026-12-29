@@ -2,6 +2,48 @@
 
 One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
 
+## Iteration 14 (2026-12-29): read three jobs from a public search
+
+**Goal:** the Collector opens one LinkedIn search link without login, reads the first three jobs and saves those that are not saved yet. The result includes a list of the limitations of the public pages.
+
+**Decisions**
+- Playwright stays. `HttpClient` runs no scripts and does not fit the logged-in search later. Edge is the default browser; without a data folder each run starts without cookies and logins. The logged-in search will use its own data folder, not a profile of the user's normal browser.
+- The Collector sends the IDs of a batch to `ExcludeSeenAsync` and opens only the jobs that are not saved. `ExistsAsync` checks one ID; the Collector does not use it.
+- Saved jobs count towards the batch (`BatchSize` 3, `MaxBatches` 1). A random pause of 3 to 8 seconds comes before each job page.
+- When a link leads to another job, the Collector writes a warning and continues. The first version stopped, so one such job would have blocked every later run. A missing required field still stops the run.
+- All settings are checked before the database is created or a page is opened. This is part of the run, not of `Program.cs`, because the type of the app is not decided.
+- Only the Collector creates the database file. `external_id` has an index that is not unique.
+- Our own migration code stays. Evolve has had no stable release since 2023; DbUp is the first choice if a library is needed later.
+- The extractors are named after the kind of page (`LinkedInPublic...`), because other kinds will follow. Choosing between them waits for the second kind.
+- New title type `Manual QA`, also in the Reviewer.
+- Tests that open a browser are in their own project, so that the mutation tests do not run them. The test that opens LinkedIn runs only on request.
+- Orval formats `api.ts` with Prettier. Its raw output has double empty lines, and formatting the file afterwards made `check.ps1` fail.
+
+**Changes**
+- `JobCollector`, `JobCollector.Tests` and `JobCollector.UI.Tests` are new. The extractor tests use pages from LinkedIn that are stored in the repository.
+- `JobSearch.Data`: `CreateIfNotExistsAsync`, WAL mode, `Schema/0002_index_external_id.sql`, `ExcludeSeenAsync`, `ExistsAsync`. The migrator sorts the scripts by version.
+- `Job` and `JobMetadata` have more detailed summaries; `openapi.json` and `api.ts` are generated again.
+- `mutation-tests-collector.ps1` has its content; `mutation-tests-data.ps1` also runs the Collector's tests.
+- Documents: `design.md`, `plan-1-collector.md` (iteration 15 is new), Collector README (new), API README, `Core/README.md`.
+
+**Limitations of the public pages**
+1. Workplace type, salary and LinkedIn match have no field on the job page.
+2. The first page showed 60 of 232 jobs. The rest needs scrolling or the "show more" button.
+3. 5 of 60 job cards show an area without a country, for example "Warsaw Metropolitan Area".
+4. Some job pages load twice. The cause is unknown; the page loader reads the page again.
+5. The employment type is found by its English label, so the browser asks for English pages.
+6. Job pages show a login popup, which the page loader closes. The search page showed none.
+
+The filters of the link were respected. No login page, CAPTCHA or block appeared in the small number of pages opened.
+
+**Verified:** `check.ps1` passes with 0 warnings: `CodeRules.Tests` 43/43, `JobSearch.Data.Tests` 20/20, `WebAppTools.Tests` 23/23, `JobCollector.Tests` 86/86, `JobCollector.UI.Tests` 10/10, `JobReviewer.Api.Tests` 178/178, `JobReviewer.UI.Tests` 101/101, UI component tests 134/134. On LinkedIn, a first run saved three jobs, and a second run opened no job page. The test that opens LinkedIn passed on request. Mutation score of the Collector: 95.77% (136 of 142), without the browser code and the classes that hold only settings; of the data project: 95.00% (114 of 120). One test was added after each of these two runs, for survived mutants. The API and UI mutation tests were not run.
+
+**Open**
+- Whether a LinkedIn login in Edge lasts between runs. This belongs to the logged-in search.
+- Low priority: what LinkedIn shows for a removed job.
+
+**Next iteration (15):** class library and simple filters.
+
 ## Iteration 13 (2026-12-28): nested job details
 
 **Goal:** `JobDetail` groups the metadata, the evaluation and the review of a job, instead of one flat list of fields. What the user sees, `JobListItem` and the database do not change.

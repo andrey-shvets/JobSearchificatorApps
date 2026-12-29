@@ -3,7 +3,8 @@
     "project": "JobSearch.Data.csproj",
     "test-projects": [
       "../../tests/JobSearch.Data.Tests/JobSearch.Data.Tests.csproj",
-      "../../../JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj"
+      "../../../JobReviewer/tests/JobReviewer.Api.Tests/JobReviewer.Api.Tests.csproj",
+      "../../../JobCollector/tests/JobCollector.Tests/JobCollector.Tests.csproj"
     ],
     "configuration": "Release",
     "test-runner": "mtp",

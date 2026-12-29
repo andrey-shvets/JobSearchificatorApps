@@ -4,11 +4,7 @@
  * JobReviewer.Api | v1
  * OpenAPI spec version: 1.0.0
  */
-import {
-  HttpClient,
-  HttpHeaders,
-  httpResource
-} from '@angular/common/http';
+import { HttpClient, HttpHeaders, httpResource } from '@angular/common/http';
 import type {
   HttpContext,
   HttpEvent,
@@ -16,32 +12,22 @@ import type {
   HttpResourceOptions,
   HttpResourceRef,
   HttpResourceRequest,
-  HttpResponse as AngularHttpResponse
+  HttpResponse as AngularHttpResponse,
 } from '@angular/common/http';
 
-import {
-  Injectable,
-  inject
-} from '@angular/core';
-import type {
-  ResourceStatus,
-  Signal
-} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import type { ResourceStatus, Signal } from '@angular/core';
 
-import type {
-  Observable
-} from 'rxjs';
+import type { Observable } from 'rxjs';
 
-export type EvaluationStatus = typeof EvaluationStatus[keyof typeof EvaluationStatus] | null;
-
+export type EvaluationStatus = (typeof EvaluationStatus)[keyof typeof EvaluationStatus] | null;
 
 export const EvaluationStatus = {
   completed: 'completed',
   failed: 'failed',
 } as const;
 
-export type Verdict = typeof Verdict[keyof typeof Verdict] | null;
-
+export type Verdict = (typeof Verdict)[keyof typeof Verdict] | null;
 
 export const Verdict = {
   strong: 'strong',
@@ -58,32 +44,32 @@ export interface EvaluationDetail {
   status: EvaluationStatus;
   verdict: null | Verdict;
   /**
-     * Score, 0–10; `null` unless the evaluation is completed.
-     * @nullable
-     */
+   * Score, 0–10; `null` unless the evaluation is completed.
+   * @nullable
+   */
   score: number | null;
   /**
-     * Reasons for the verdict; `null` unless the evaluation is completed.
-     * @nullable
-     */
+   * Reasons for the verdict; `null` unless the evaluation is completed.
+   * @nullable
+   */
   reasons: string[] | null;
   /**
-     * Requirements the CV does not meet; `null` unless the evaluation is completed.
-     * @nullable
-     */
+   * Requirements the CV does not meet; `null` unless the evaluation is completed.
+   * @nullable
+   */
   missingRequirements: string[] | null;
   /** Model that evaluated the job. */
   model: string;
   /** When the job was evaluated. */
   evaluatedAt: string;
   /**
-     * Error of a failed evaluation; `null` otherwise.
-     * @nullable
-     */
+   * Error of a failed evaluation; `null` otherwise.
+   * @nullable
+   */
   error: string | null;
 }
 
-export type HttpValidationProblemDetailsErrors = {[key: string]: string[]};
+export type HttpValidationProblemDetailsErrors = { [key: string]: string[] };
 
 export interface HttpValidationProblemDetails {
   /** @nullable */
@@ -103,20 +89,19 @@ export interface HttpValidationProblemDetails {
  * Fields of a job that can change after it was added (`job_metadata`).
  */
 export interface JobMetadata {
-  /** Title classification. */
+  /** Kind of role the job title stands for, for example "SDET" or "QA". The Collector sets it, and the user can change it. */
   titleType: string;
   /**
-     * Salary as free text, if known.
-     * @nullable
-     */
+   * Salary as free text with its currency and period, for example "€70K/yr - €85K/yr". `null` when it is not known.
+   * @nullable
+   */
   salary: string | null;
 }
 
 /**
  * Review status of a job (`review.status`).
  */
-export type ReviewStatus = typeof ReviewStatus[keyof typeof ReviewStatus];
-
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus];
 
 export const ReviewStatus = {
   new: 'new',
@@ -132,19 +117,19 @@ export interface ReviewDetail {
   /** Review status; ReviewStatus.New when no review was saved. */
   status: ReviewStatus;
   /**
-     * Skip reason; `null` unless the job is skipped.
-     * @nullable
-     */
+   * Skip reason; `null` unless the job is skipped.
+   * @nullable
+   */
   reason: string | null;
   /**
-     * Free-text note.
-     * @nullable
-     */
+   * Free-text note.
+   * @nullable
+   */
   note: string | null;
   /**
-     * When the review was last saved; `null` when no review was saved.
-     * @nullable
-     */
+   * When the review was last saved; `null` when no review was saved.
+   * @nullable
+   */
   updatedAt: string | null;
 }
 
@@ -161,29 +146,31 @@ export interface JobDetail {
   review: ReviewDetail;
   /** ID of the job in its source, for example the number LinkedIn gives it. */
   externalId: string;
-  /** LinkedIn job URL. */
+  /** Address of the job page in its source. */
   url: string;
-  /** Job title. */
+  /** Job title, with the text of the page. */
   title: string;
   /** Company name. */
   company: string;
-  /** Job location. */
+  /** Place of the job, with the text of the page: usually city, region and country, sometimes only an area. */
   location: string;
-  /** Workplace type as shown on LinkedIn. */
+  /** Where the work is done: "Remote", "Hybrid" or "On-site", with the text of the page. "Unknown" when the page does not show it. */
   workplaceType: string;
-  /** Job description, plain text. */
+  /** Job description as plain text with line breaks; list items start with "- ". */
   description: string;
   /**
-     * Employment type, if shown.
-     * @nullable
-     */
+   * How the person is employed, for example "Full-time", "Part-time" or "Contract", with the text of the page.
+   * `null` when the page does not show it.
+   * @nullable
+   */
   employmentType: string | null;
   /**
-     * LinkedIn's match label as shown on the page.
-     * @nullable
-     */
+   * LinkedIn's own rating of how well the job fits the user's profile, with the text of the page, for example "match some".
+   * `null` when the page does not show it, as on LinkedIn's public pages.
+   * @nullable
+   */
   linkedInMatch: string | null;
-  /** Name of the search that found the job. */
+  /** Unique name of the search that found the job. */
   searchName: string;
   /** When the Collector saved the job. */
   fetchedAt: string;
@@ -205,15 +192,15 @@ export interface JobListItem {
   titleType: string;
   verdict: null | Verdict;
   /**
-     * Evaluation score, 0–10; `null` unless the evaluation is completed.
-     * @nullable
-     */
+   * Evaluation score, 0–10; `null` unless the evaluation is completed.
+   * @nullable
+   */
   evaluationScore: number | null;
   evaluationStatus: null | EvaluationStatus;
   /**
-     * LinkedIn's match label as shown on the page.
-     * @nullable
-     */
+   * LinkedIn's match label as shown on the page.
+   * @nullable
+   */
   linkedInMatch: string | null;
   /** Review status; ReviewStatus.New when the job has no review. */
   reviewStatus: ReviewStatus;
@@ -255,14 +242,14 @@ export interface PagedResponseOfJobListItem {
 export interface UpdateReviewRequest {
   status?: null | ReviewStatus;
   /**
-     * Skip reason, one of the configured ones. Required with the status `skipped` and not allowed without it; any other status removes the saved reason.
-     * @nullable
-     */
+   * Skip reason, one of the configured ones. Required with the status `skipped` and not allowed without it; any other status removes the saved reason.
+   * @nullable
+   */
   reason?: string | null;
   /**
-     * Free-text note, stored trimmed. A blank note removes the saved one.
-     * @nullable
-     */
+   * Free-text note, stored trimmed. A blank note removes the saved one.
+   * @nullable
+   */
   note?: string | null;
 }
 
@@ -271,9 +258,9 @@ export interface UpdateReviewRequest {
  */
 export interface UpdateTitleTypeRequest {
   /**
-     * Title type; must not be blank. Stored trimmed.
-     * @nullable
-     */
+   * Title type; must not be blank. Stored trimmed.
+   * @nullable
+   */
   titleType: string | null;
 }
 
@@ -319,10 +306,13 @@ export interface OrvalHttpResourceRequestExtension {
   request?: (request: HttpResourceRequest) => HttpResourceRequest;
 }
 
-export type OrvalHttpResourceOptions<TValue, TRaw = unknown, TOmitParse extends boolean = false> =
-  (TOmitParse extends true
-    ? Omit<HttpResourceOptions<TValue, TRaw>, 'parse'>
-    : HttpResourceOptions<TValue, TRaw>) &
+export type OrvalHttpResourceOptions<
+  TValue,
+  TRaw = unknown,
+  TOmitParse extends boolean = false,
+> = (TOmitParse extends true
+  ? Omit<HttpResourceOptions<TValue, TRaw>, 'parse'>
+  : HttpResourceOptions<TValue, TRaw>) &
   OrvalHttpResourceRequestExtension;
 
 function mergeOrvalResourceHeaders(
@@ -331,24 +321,22 @@ function mergeOrvalResourceHeaders(
 ): NonNullable<HttpResourceRequest['headers']> {
   if (!base) return extra;
   if (base instanceof HttpHeaders || extra instanceof HttpHeaders) {
-    const toHeaderValue = (
-      value: string | readonly string[],
-    ): string | string[] =>
+    const toHeaderValue = (value: string | readonly string[]): string | string[] =>
       Array.isArray(value) ? Array.from(value, String) : String(value);
     let merged =
       base instanceof HttpHeaders
         ? base
         : Object.entries(base).reduce(
-            (headers, [key, value]) => headers.set(key, toHeaderValue(value)),
-            new HttpHeaders(),
-          );
+          (headers, [key, value]) => headers.set(key, toHeaderValue(value)),
+          new HttpHeaders(),
+        );
     const extraRecord =
       extra instanceof HttpHeaders
         ? extra.keys().reduce<Record<string, string[]>>((record, key) => {
-            const values = extra.getAll(key);
-            if (values) record[key] = values;
-            return record;
-          }, {})
+          const values = extra.getAll(key);
+          if (values) record[key] = values;
+          return record;
+        }, {})
         : extra;
     for (const [key, value] of Object.entries(extraRecord)) {
       merged = merged.set(key, toHeaderValue(value));
@@ -372,13 +360,11 @@ export function applyOrvalRequestExtension(
     return base;
   }
   let next: HttpResourceRequest = { ...base };
-  const extraHeaders =
-    typeof options.headers === 'function' ? options.headers() : options.headers;
+  const extraHeaders = typeof options.headers === 'function' ? options.headers() : options.headers;
   if (extraHeaders) {
     next = { ...next, headers: mergeOrvalResourceHeaders(next.headers, extraHeaders) };
   }
-  const context =
-    typeof options.context === 'function' ? options.context() : options.context;
+  const context = typeof options.context === 'function' ? options.context() : options.context;
   if (context !== undefined) {
     next = { ...next, context };
   }
@@ -430,9 +416,9 @@ function filterParams(
               typeof item === 'boolean' ||
               (item instanceof Date && !Number.isNaN(item.getTime()))),
         )
-        .map((item) =>
-          item instanceof Date ? item.toISOString() : item,
-        ) as Array<string | number | boolean>;
+        .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<
+          string | number | boolean
+        >;
       if (filtered.length) {
         filteredParams[key] = filtered;
       }
@@ -448,59 +434,95 @@ function filterParams(
       filteredParams[key] = value.toISOString();
     } else if (
       value != null &&
-      (typeof value === 'string' ||
-        typeof value === 'number' ||
-        typeof value === 'boolean')
+      (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
     ) {
       filteredParams[key] = value;
     }
   }
   return filteredParams;
 }
-export function getJobsResource(params: Signal<GetJobsParams | undefined> | undefined,
-  options: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown> & { defaultValue: NoInfer<PagedResponseOfJobListItem> }): HttpResourceRef<PagedResponseOfJobListItem>;
-export function getJobsResource(params?: Signal<GetJobsParams | undefined>,
-  options?: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown>): HttpResourceRef<PagedResponseOfJobListItem | undefined>;
-export function getJobsResource(params?: Signal<GetJobsParams | undefined>,
-  options?: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown>): HttpResourceRef<PagedResponseOfJobListItem | undefined> {
+export function getJobsResource(
+  params: Signal<GetJobsParams | undefined> | undefined,
+  options: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown> & {
+    defaultValue: NoInfer<PagedResponseOfJobListItem>;
+  },
+): HttpResourceRef<PagedResponseOfJobListItem>;
+export function getJobsResource(
+  params?: Signal<GetJobsParams | undefined>,
+  options?: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown>,
+): HttpResourceRef<PagedResponseOfJobListItem | undefined>;
+export function getJobsResource(
+  params?: Signal<GetJobsParams | undefined>,
+  options?: OrvalHttpResourceOptions<PagedResponseOfJobListItem, unknown>,
+): HttpResourceRef<PagedResponseOfJobListItem | undefined> {
   return httpResource<PagedResponseOfJobListItem>(() => {
     if (params && params() === undefined) return undefined;
-    const request = ({
+    const request = {
       url: `/api/jobs`,
-      params: filterParams(params?.() ?? {}, new Set<string>([]))
-    });
+      params: filterParams(params?.() ?? {}, new Set<string>([])),
+    };
     return applyOrvalRequestExtension(request, options);
   }, options);
 }
 
-export function getJobResource(id: Signal<number | undefined>,
-  options: OrvalHttpResourceOptions<JobDetail, unknown> & { defaultValue: NoInfer<JobDetail> }): HttpResourceRef<JobDetail>;
-export function getJobResource(id: Signal<number | undefined>,
-  options?: OrvalHttpResourceOptions<JobDetail, unknown>): HttpResourceRef<JobDetail | undefined>;
-export function getJobResource(id: Signal<number | undefined>,
-  options?: OrvalHttpResourceOptions<JobDetail, unknown>): HttpResourceRef<JobDetail | undefined> {
-  return httpResource<JobDetail>(() => (id() === undefined ? undefined : applyOrvalRequestExtension(`/api/jobs/${id()}`, options)), options);
+export function getJobResource(
+  id: Signal<number | undefined>,
+  options: OrvalHttpResourceOptions<JobDetail, unknown> & { defaultValue: NoInfer<JobDetail> },
+): HttpResourceRef<JobDetail>;
+export function getJobResource(
+  id: Signal<number | undefined>,
+  options?: OrvalHttpResourceOptions<JobDetail, unknown>,
+): HttpResourceRef<JobDetail | undefined>;
+export function getJobResource(
+  id: Signal<number | undefined>,
+  options?: OrvalHttpResourceOptions<JobDetail, unknown>,
+): HttpResourceRef<JobDetail | undefined> {
+  return httpResource<JobDetail>(
+    () =>
+      id() === undefined ? undefined : applyOrvalRequestExtension(`/api/jobs/${id()}`, options),
+    options,
+  );
 }
 
-export function getOptionsResource(options: OrvalHttpResourceOptions<OptionsResponse, unknown> & { defaultValue: NoInfer<OptionsResponse> }): HttpResourceRef<OptionsResponse>;
-export function getOptionsResource(options?: OrvalHttpResourceOptions<OptionsResponse, unknown>): HttpResourceRef<OptionsResponse | undefined>;
-export function getOptionsResource(options?: OrvalHttpResourceOptions<OptionsResponse, unknown>): HttpResourceRef<OptionsResponse | undefined> {
-  return httpResource<OptionsResponse>(() => applyOrvalRequestExtension(`/api/options`, options), options);
+export function getOptionsResource(
+  options: OrvalHttpResourceOptions<OptionsResponse, unknown> & {
+    defaultValue: NoInfer<OptionsResponse>;
+  },
+): HttpResourceRef<OptionsResponse>;
+export function getOptionsResource(
+  options?: OrvalHttpResourceOptions<OptionsResponse, unknown>,
+): HttpResourceRef<OptionsResponse | undefined>;
+export function getOptionsResource(
+  options?: OrvalHttpResourceOptions<OptionsResponse, unknown>,
+): HttpResourceRef<OptionsResponse | undefined> {
+  return httpResource<OptionsResponse>(
+    () => applyOrvalRequestExtension(`/api/options`, options),
+    options,
+  );
 }
 
-export function getVersionResource(options: OrvalHttpResourceOptions<VersionResponse, unknown> & { defaultValue: NoInfer<VersionResponse> }): HttpResourceRef<VersionResponse>;
-export function getVersionResource(options?: OrvalHttpResourceOptions<VersionResponse, unknown>): HttpResourceRef<VersionResponse | undefined>;
-export function getVersionResource(options?: OrvalHttpResourceOptions<VersionResponse, unknown>): HttpResourceRef<VersionResponse | undefined> {
-  return httpResource<VersionResponse>(() => applyOrvalRequestExtension(`/api/version`, options), options);
+export function getVersionResource(
+  options: OrvalHttpResourceOptions<VersionResponse, unknown> & {
+    defaultValue: NoInfer<VersionResponse>;
+  },
+): HttpResourceRef<VersionResponse>;
+export function getVersionResource(
+  options?: OrvalHttpResourceOptions<VersionResponse, unknown>,
+): HttpResourceRef<VersionResponse | undefined>;
+export function getVersionResource(
+  options?: OrvalHttpResourceOptions<VersionResponse, unknown>,
+): HttpResourceRef<VersionResponse | undefined> {
+  return httpResource<VersionResponse>(
+    () => applyOrvalRequestExtension(`/api/version`, options),
+    options,
+  );
 }
-
 
 interface HttpClientOptions {
   readonly headers?: HttpHeaders | Record<string, string | string[]>;
   readonly context?: HttpContext;
   readonly params?:
-        | HttpParams
-      | Record<string, string | number | boolean | Array<string | number | boolean>>;
+  HttpParams | Record<string, string | number | boolean | Array<string | number | boolean>>;
   readonly reportProgress?: boolean;
   readonly withCredentials?: boolean;
   readonly credentials?: RequestCredentials;
@@ -512,7 +534,7 @@ interface HttpClientOptions {
   readonly referrer?: string;
   readonly integrity?: string;
   readonly referrerPolicy?: ReferrerPolicy;
-  readonly transferCache?: {includeHeaders?: string[]} | boolean;
+  readonly transferCache?: { includeHeaders?: string[] } | boolean;
   readonly timeout?: number;
 }
 
@@ -532,112 +554,98 @@ type HttpClientObserveOptions = HttpClientOptions & {
   readonly observe?: 'body' | 'events' | 'response';
 };
 
-
-
-
-
-
-
 @Injectable({ providedIn: 'root' })
 export class JobReviewerApiV1Service {
   private readonly http = inject(HttpClient);
 
- updateReview<TData = void>(id: number,
-    updateReviewRequest: UpdateReviewRequest, options?: HttpClientBodyOptions): Observable<TData>;
- updateReview<TData = void>(id: number,
-    updateReviewRequest: UpdateReviewRequest, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- updateReview<TData = void>(id: number,
-    updateReviewRequest: UpdateReviewRequest, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
   updateReview<TData = void>(
     id: number,
-    updateReviewRequest: UpdateReviewRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    updateReviewRequest: UpdateReviewRequest,
+    options?: HttpClientBodyOptions,
+  ): Observable<TData>;
+  updateReview<TData = void>(
+    id: number,
+    updateReviewRequest: UpdateReviewRequest,
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  updateReview<TData = void>(
+    id: number,
+    updateReviewRequest: UpdateReviewRequest,
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  updateReview<TData = void>(
+    id: number,
+    updateReviewRequest: UpdateReviewRequest,
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
-      return this.http.patch<TData>(
-      `/api/jobs/${id}/review`,
-      updateReviewRequest,{
+      return this.http.patch<TData>(`/api/jobs/${id}/review`, updateReviewRequest, {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'events',
-      }
-    );
+      });
     }
 
     if (options?.observe === 'response') {
-      return this.http.patch<TData>(
-      `/api/jobs/${id}/review`,
-      updateReviewRequest,{
+      return this.http.patch<TData>(`/api/jobs/${id}/review`, updateReviewRequest, {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'response',
-      }
-    );
+      });
     }
 
-    return this.http.patch<TData>(
-      `/api/jobs/${id}/review`,
-      updateReviewRequest,{
-        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'body',
-      }
-    );
+    return this.http.patch<TData>(`/api/jobs/${id}/review`, updateReviewRequest, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
   }
 
- updateTitleType<TData = void>(id: number,
-    updateTitleTypeRequest: UpdateTitleTypeRequest, options?: HttpClientBodyOptions): Observable<TData>;
- updateTitleType<TData = void>(id: number,
-    updateTitleTypeRequest: UpdateTitleTypeRequest, options?: HttpClientEventOptions): Observable<HttpEvent<TData>>;
- updateTitleType<TData = void>(id: number,
-    updateTitleTypeRequest: UpdateTitleTypeRequest, options?: HttpClientResponseOptions): Observable<AngularHttpResponse<TData>>;
   updateTitleType<TData = void>(
     id: number,
-    updateTitleTypeRequest: UpdateTitleTypeRequest, options?: HttpClientObserveOptions): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
+    updateTitleTypeRequest: UpdateTitleTypeRequest,
+    options?: HttpClientBodyOptions,
+  ): Observable<TData>;
+  updateTitleType<TData = void>(
+    id: number,
+    updateTitleTypeRequest: UpdateTitleTypeRequest,
+    options?: HttpClientEventOptions,
+  ): Observable<HttpEvent<TData>>;
+  updateTitleType<TData = void>(
+    id: number,
+    updateTitleTypeRequest: UpdateTitleTypeRequest,
+    options?: HttpClientResponseOptions,
+  ): Observable<AngularHttpResponse<TData>>;
+  updateTitleType<TData = void>(
+    id: number,
+    updateTitleTypeRequest: UpdateTitleTypeRequest,
+    options?: HttpClientObserveOptions,
+  ): Observable<TData | HttpEvent<TData> | AngularHttpResponse<TData>> {
     if (options?.observe === 'events') {
-      return this.http.put<TData>(
-      `/api/jobs/${id}/title-type`,
-      updateTitleTypeRequest,{
+      return this.http.put<TData>(`/api/jobs/${id}/title-type`, updateTitleTypeRequest, {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'events',
-      }
-    );
+      });
     }
 
     if (options?.observe === 'response') {
-      return this.http.put<TData>(
-      `/api/jobs/${id}/title-type`,
-      updateTitleTypeRequest,{
+      return this.http.put<TData>(`/api/jobs/${id}/title-type`, updateTitleTypeRequest, {
         ...(options as Omit<NonNullable<typeof options>, 'observe'>),
         observe: 'response',
-      }
-    );
+      });
     }
 
-    return this.http.put<TData>(
-      `/api/jobs/${id}/title-type`,
-      updateTitleTypeRequest,{
-        ...(options as Omit<NonNullable<typeof options>, 'observe'>),
-        observe: 'body',
-      }
-    );
+    return this.http.put<TData>(`/api/jobs/${id}/title-type`, updateTitleTypeRequest, {
+      ...(options as Omit<NonNullable<typeof options>, 'observe'>),
+      observe: 'body',
+    });
   }
+}
 
-};
+export type GetJobsResourceResult = NonNullable<PagedResponseOfJobListItem>;
+export type GetJobResourceResult = NonNullable<JobDetail>;
+export type GetOptionsResourceResult = NonNullable<OptionsResponse>;
+export type GetVersionResourceResult = NonNullable<VersionResponse>;
 
-export type GetJobsResourceResult = NonNullable<PagedResponseOfJobListItem>
-export type GetJobResourceResult = NonNullable<JobDetail>
-export type GetOptionsResourceResult = NonNullable<OptionsResponse>
-export type GetVersionResourceResult = NonNullable<VersionResponse>
-
-
-
-
-
-
-
-
-
-
-
-
-export type UpdateReviewClientResult = NonNullable<void>
-export type UpdateTitleTypeClientResult = NonNullable<void>
+export type UpdateReviewClientResult = NonNullable<void>;
+export type UpdateTitleTypeClientResult = NonNullable<void>;
 
 /**
  * Utility type for httpResource results with status tracking.

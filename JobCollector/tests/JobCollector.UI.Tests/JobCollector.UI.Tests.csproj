@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Tests that open a browser. They are separate, so that the mutation tests do not run them. -->
+
+	<ItemGroup>
+		<!-- Local web server for the page loader tests. -->
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AwesomeAssertions" />
+		<PackageReference Include="TUnit" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\JobCollector\JobCollector.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="AwesomeAssertions" />
+	</ItemGroup>
+
+</Project>

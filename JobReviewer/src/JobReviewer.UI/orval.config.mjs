@@ -6,6 +6,7 @@ export default {
       target: 'src/app/api/api.ts',
       client: 'angular',
       mode: 'single',
+      formatter: 'prettier',
       override: { angular: { retrievalClient: 'httpResource' } },
     },
   },

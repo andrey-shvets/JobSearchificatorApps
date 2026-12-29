@@ -18,6 +18,7 @@
 		<PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.*" />
+		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.*" />
 	</ItemGroup>
 
@@ -28,8 +29,10 @@
 	</ItemGroup>
 
 	<ItemGroup Label="Libraries">
+		<PackageVersion Include="AngleSharp" Version="*" />
 		<PackageVersion Include="Dapper" Version="*" />
 		<PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="*" />
+		<PackageVersion Include="Microsoft.Playwright" Version="*" />
 		<PackageVersion Include="RestEase" Version="*" />
 	</ItemGroup>
 

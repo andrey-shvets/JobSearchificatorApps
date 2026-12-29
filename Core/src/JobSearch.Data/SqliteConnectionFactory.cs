@@ -15,7 +15,7 @@ public sealed class SqliteConnectionFactory(IConfiguration configuration)
 
     public string DatabasePath => new SqliteConnectionStringBuilder(configuration.GetConnectionString("Default")).DataSource;
 
-    // ReadWrite, not the default ReadWriteCreate: creating the file belongs to the Collector.
+    // ReadWrite, not the default ReadWriteCreate: only CreateDatabaseFileAsync creates the file.
     private SqliteOpenMode OpenMode { get; set; } = SqliteOpenMode.ReadWrite;
 
     public bool DatabaseFileExists() => File.Exists(DatabasePath);
@@ -25,11 +25,21 @@ public sealed class SqliteConnectionFactory(IConfiguration configuration)
     /// </summary>
     public void UseReadOnly() => OpenMode = SqliteOpenMode.ReadOnly;
 
-    public async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Creates an empty database file when none exists. Its folder must exist.
+    /// </summary>
+    public async Task CreateDatabaseFileAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await OpenAsync(SqliteOpenMode.ReadWriteCreate, cancellationToken);
+    }
+
+    public Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken) => OpenAsync(OpenMode, cancellationToken);
+
+    private async Task<SqliteConnection> OpenAsync(SqliteOpenMode openMode, CancellationToken cancellationToken)
     {
         var connectionString = new SqliteConnectionStringBuilder(configuration.GetConnectionString("Default"))
         {
-            Mode = OpenMode,
+            Mode = openMode,
         };
 
         var connection = new SqliteConnection(connectionString.ToString());

@@ -106,7 +106,7 @@ The mutation tests are not part of `check.ps1`. Run them when needed, for exampl
    ./mutation-tests-api.ps1
    ```
 
-It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. The shared project `JobSearch.Data` has its own script, `./mutation-tests-data.ps1`, which runs its own tests and the API tests in about 2 minutes; its settings and reports are in `Core/src/JobSearch.Data`. Survived mutants do not fail the run, and there is no minimum score.
+It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. The shared project `JobSearch.Data` has its own script, `./mutation-tests-data.ps1`, which runs its own tests, the API tests and the Collector tests in about 2 minutes; its settings and reports are in `Core/src/JobSearch.Data`. Survived mutants do not fail the run, and there is no minimum score.
 
 To test one file only, for example after adding a test, run Stryker directly:
 

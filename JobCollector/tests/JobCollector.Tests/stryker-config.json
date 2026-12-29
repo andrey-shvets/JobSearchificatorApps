@@ -1,0 +1,11 @@
+{
+  "stryker-config": {
+    "project": "JobCollector.csproj",
+    "configuration": "Release",
+    "test-runner": "mtp",
+    "concurrency": 6,
+    "reporters": [ "progress", "html", "json" ],
+    "mutate": [ "!**/Program.cs", "!**/PlaywrightPageLoader.cs", "!**/*Options.cs", "!**/TitleTypeRule.cs" ],
+    "ignore-methods": [ "*Exception.ctor", "LogBatch", "LogJobSaved", "LogJobsFound", "LogOtherJobShown" ]
+  }
+}
