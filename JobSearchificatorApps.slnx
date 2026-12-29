@@ -21,6 +21,13 @@
     <Project Path="JobCollector/tests/JobCollector.UI.Tests/JobCollector.UI.Tests.csproj" />
     <Project Path="JobCollector/tests/JobCollector.Tests/JobCollector.Tests.csproj" />
   </Folder>
+  <Folder Name="/JobEvaluator/" />
+  <Folder Name="/JobEvaluator/src/">
+    <Project Path="JobEvaluator/src/JobEvaluator/JobEvaluator.csproj" />
+  </Folder>
+  <Folder Name="/JobEvaluator/tests/">
+    <Project Path="JobEvaluator/tests/JobEvaluator.Tests/JobEvaluator.Tests.csproj" />
+  </Folder>
   <Folder Name="/JobReviewer/" />
   <Folder Name="/JobReviewer/src/">
     <Project Path="JobReviewer/src/JobReviewer.Api/JobReviewer.Api.csproj" Id="252b17dd-20c9-4510-91b3-e1898e870e3b" />
@@ -50,6 +57,7 @@
     <File Path="scripts/mutation-tests-api.ps1" />
     <File Path="scripts/mutation-tests-collector.ps1" />
     <File Path="scripts/mutation-tests-data.ps1" />
+    <File Path="scripts/mutation-tests-evaluator.ps1" />
     <File Path="scripts/mutation-tests-logging.ps1" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">
