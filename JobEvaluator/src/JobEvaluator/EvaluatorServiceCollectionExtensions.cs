@@ -18,6 +18,7 @@ public static class EvaluatorServiceCollectionExtensions
         services.Configure<EvaluationContextOptions>(configuration.GetSection(EvaluationContextOptions.SectionKey));
 
         services.AddJobSearchLogging(nameof(JobEvaluator));
+        services.AddJobSearchTracing(nameof(JobEvaluator));
         services.TryAddSingleton(TimeProvider.System);
         services.AddJobSearchData();
         services.AddSingleton<EvaluationContextReader>();

@@ -20,7 +20,7 @@ $env:ConnectionStrings__Default = "Data Source=C:\path\to\JobSearch.db"
 dotnet run --project JobCollector/src/JobCollector
 ```
 
-Exit code: 0 when the run completed, 1 when it stopped; the message on the console and in the log file names the page or the setting. Jobs saved before that stay saved.
+Exit code: 0 when the run completed, 1 when it stopped. The message on the console and in the log file gives the reason. An unexpected error ends the app with another code that is not 0; the log has the details. Jobs saved before that stay saved.
 
 ## Settings
 

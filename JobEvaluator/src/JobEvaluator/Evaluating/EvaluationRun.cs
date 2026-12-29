@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Diagnostics;
 using JobEvaluator.Context;
 using JobSearch.Data;
 using JobSearch.Data.Evaluations;
@@ -25,12 +26,15 @@ public sealed partial class EvaluationRun(
 {
     private const string DatabaseSetting = "ConnectionStrings:Default";
 
+    private static ActivitySource ActivitySource { get; } = new(nameof(JobEvaluator));
+
     /// <summary>
     /// Runs the evaluation. When one job fails, the failure is saved and the run continues. Evaluations saved before the run stops stay saved.
     /// </summary>
     /// <exception cref="RunStoppedException">The run cannot continue.</exception>
     public async Task RunAsync(CancellationToken cancellationToken)
     {
+        using var activity = ActivitySource.StartActivity("Evaluation run");
         logger.LogAppStarted(typeof(EvaluationRun).Assembly);
 
         try
@@ -38,9 +42,13 @@ public sealed partial class EvaluationRun(
             var (completedCount, failedCount) = await EvaluateWaitingJobsAsync(cancellationToken);
             LogRunFinished(logger, completedCount, failedCount);
         }
-        catch (RunStoppedException exception)
+        catch (Exception exception)
         {
-            LogRunStopped(logger, exception.Message);
+            MarkAsFailed(activity, exception);
+
+            if (!cancellationToken.IsCancellationRequested)
+                LogRunStopped(logger, exception);
+
             throw;
         }
     }
@@ -58,7 +66,16 @@ public sealed partial class EvaluationRun(
     private static partial void LogRunFinished(ILogger logger, int completedCount, int failedCount);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The run stopped. {Reason}")]
-    private static partial void LogRunStopped(ILogger logger, string reason);
+    private static partial void LogRunStopped(ILogger logger, Exception? exception, string reason);
+
+    /// <summary>
+    /// Logs the reason, and for an unexpected error also its details.
+    /// </summary>
+    private static void LogRunStopped(ILogger logger, Exception exception) =>
+        LogRunStopped(logger, exception is RunStoppedException ? null : exception, exception.Message);
+
+    private static void MarkAsFailed(Activity? activity, Exception exception) =>
+        activity?.SetStatus(ActivityStatusCode.Error, exception.Message).AddException(exception);
 
     private async Task<(int CompletedCount, int FailedCount)> EvaluateWaitingJobsAsync(CancellationToken cancellationToken)
     {
@@ -98,10 +115,7 @@ public sealed partial class EvaluationRun(
 
         foreach (var jobId in jobIds)
         {
-            // Jobs are never deleted, so the job exists.
-            var job = await jobsRepository.GetByIdAsync(jobId, cancellationToken);
-            var evaluation = await EvaluateAsync(job!, context, cancellationToken);
-            await evaluationRepository.SaveAsync(evaluation, cancellationToken);
+            var evaluation = await EvaluateAndSaveAsync(jobId, context, cancellationToken);
 
             if (evaluation is CompletedEvaluation)
                 completedCount++;
@@ -110,7 +124,29 @@ public sealed partial class EvaluationRun(
         return (completedCount, jobIds.Count - completedCount);
     }
 
-    private async Task<Evaluation> EvaluateAsync(JobDetail job, EvaluationContext context, CancellationToken cancellationToken)
+    private async Task<Evaluation> EvaluateAndSaveAsync(long jobId, EvaluationContext context, CancellationToken cancellationToken)
+    {
+        using var activity = ActivitySource.StartActivity("Evaluate job");
+        activity?.SetTag("JobId", jobId);
+
+        try
+        {
+            var job = await jobsRepository.GetByIdAsync(jobId, cancellationToken)
+                ?? throw new RunStoppedException($"The job {jobId} cannot be read: its row in 'jobs' or 'job_metadata' is missing.");
+
+            var evaluation = await EvaluateAsync(job, context, activity, cancellationToken);
+            await evaluationRepository.SaveAsync(evaluation, cancellationToken);
+
+            return evaluation;
+        }
+        catch (Exception exception)
+        {
+            MarkAsFailed(activity, exception);
+            throw;
+        }
+    }
+
+    private async Task<Evaluation> EvaluateAsync(JobDetail job, EvaluationContext context, Activity? activity, CancellationToken cancellationToken)
     {
         try
         {
@@ -133,6 +169,7 @@ public sealed partial class EvaluationRun(
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            MarkAsFailed(activity, exception);
             LogJobFailed(logger, exception, job.Title, job.Company);
 
             return new FailedEvaluation

@@ -153,8 +153,12 @@ public sealed class ApiFactory : IAsyncDisposable
     {
         await Factory.DisposeAsync();
 
-        if (Directory.Exists(LogFolder))
-            await WaitUntilClosedAsync(Directory.GetFiles(LogFolder));
+        if (!Directory.Exists(LogFolder))
+            return;
+
+        // The log file is closed last, so after that no new trace file appears.
+        await WaitUntilClosedAsync(Directory.GetFiles(LogFolder, "*-logs-*"));
+        await WaitUntilClosedAsync(Directory.GetFiles(LogFolder));
     }
 
     /// <summary>

@@ -1,7 +1,11 @@
 using System.Reflection;
 using JobEvaluator.Evaluating;
 using JobEvaluator.Tests.Infrastructure;
+using JobSearch.Data.Evaluations;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace JobEvaluator.Tests.Evaluating;
 
@@ -74,5 +78,38 @@ public class EvaluationRunLogTests
         var messages = evaluator.Log.GetSnapshot().Select(record => record.Message).ToArray();
         await Assert.That(messages).Contains("1 jobs wait for an evaluation. Context files: 1.");
         await Assert.That(messages).Contains($"Evaluated: {TestJobs.First.Title}, {TestJobs.First.Company}. Score 6, Stretch.");
+    }
+
+    [Test]
+    public async Task Run_WaitingJobCannotBeRead_StopsAndLogsJobIdAsError()
+    {
+        const long MissingJobId = 42;
+        var evaluationRepository = Substitute.For<IEvaluationRepository>();
+        evaluationRepository.GetWaitingJobIdsAsync(Arg.Any<CancellationToken>()).Returns([MissingJobId]);
+        await using var evaluator = new TestEvaluator(services => services.AddSingleton(evaluationRepository));
+        await evaluator.CreateDatabaseAsync();
+
+        var exception = await Assert.That(() => evaluator.RunAsync()).Throws<RunStoppedException>();
+
+        await Assert.That(exception!.Message).Contains($"job {MissingJobId} ");
+        var error = evaluator.Log.GetSnapshot().Single(record => record.Level == LogLevel.Error);
+        await Assert.That(error.Message).IsEqualTo($"The run stopped. {exception.Message}");
+        await Assert.That(error.Exception).IsNull();
+    }
+
+    [Test]
+    public async Task Run_UnexpectedError_LogsItAsError()
+    {
+        var unexpectedError = new InvalidOperationException("Unexpected.");
+        var evaluationRepository = Substitute.For<IEvaluationRepository>();
+        evaluationRepository.GetWaitingJobIdsAsync(Arg.Any<CancellationToken>()).ThrowsAsync(unexpectedError);
+        await using var evaluator = new TestEvaluator(services => services.AddSingleton(evaluationRepository));
+        await evaluator.CreateDatabaseAsync();
+
+        await Assert.That(() => evaluator.RunAsync()).Throws<InvalidOperationException>();
+
+        var error = evaluator.Log.GetSnapshot().Single(record => record.Level == LogLevel.Error);
+        await Assert.That(error.Message).IsEqualTo("The run stopped. Unexpected.");
+        await Assert.That(error.Exception).IsSameReferenceAs(unexpectedError);
     }
 }

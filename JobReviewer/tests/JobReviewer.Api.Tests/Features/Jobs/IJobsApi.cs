@@ -30,6 +30,13 @@ public interface IJobsApi
     [Get("api/jobs/{id}")]
     Task<JobDetail> GetJob([Path] long id);
 
+    /// <summary>
+    /// Sends the trace of the caller. Returns the raw response, so that an error status does not throw.
+    /// </summary>
+    [AllowAnyStatusCode]
+    [Get("api/jobs/{id}")]
+    Task<HttpResponseMessage> GetJobWithTraceParent([Path] long id, [Header("traceparent")] string traceParent);
+
     [Put("api/jobs/{id}/title-type")]
     Task<HttpResponseMessage> UpdateTitleType([Path] long id, [Body] UpdateTitleTypeRequest request);
 

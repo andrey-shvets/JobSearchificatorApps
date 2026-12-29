@@ -113,9 +113,11 @@ public sealed class TestCollector : IAsyncDisposable
         await newerMigrator.MigrateAsync(CancellationToken.None);
     }
 
+    public void DeleteDatabase() => File.Delete(DatabasePath);
+
     public async ValueTask DisposeAsync()
     {
         await Services.DisposeAsync();
-        File.Delete(DatabasePath);
+        DeleteDatabase();
     }
 }

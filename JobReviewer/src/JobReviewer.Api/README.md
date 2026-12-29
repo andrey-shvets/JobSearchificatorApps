@@ -55,7 +55,7 @@ The connection string stays set until the terminal is closed.
 | Key | Purpose | Default |
 |---|---|---|
 | `ConnectionStrings:Default` | SQLite database | `Data Source=JobSearch.db` |
-| `LogFiles:Folder` | Folder of the log files `JobReviewer.Api-logs-{date}.json`; the newest 14 are kept. A relative path starts at the folder of the program. Empty: no files | `logs` |
+| `LogFiles:Folder` | Folder of the log files `JobReviewer.Api-logs-{date}.json` and the trace files `JobReviewer.Api-traces-{date}.json`; the newest 14 of each are kept. A relative path starts at the folder of the program. Empty: no files | `logs` |
 | `Serilog:MinimumLevel` | Lowest level that is logged, as a default and for single sources (`Override`) | See `appsettings.json` |
 | `TitleTypes` | Title types a job can be set to, in the order used by the menu, the filter and the sorting | See `appsettings.json` |
 | `Review:SkipReasons` | Reasons allowed when a job is skipped, in display order | See `appsettings.json` |
@@ -102,19 +102,18 @@ The mutation tests are not part of `scripts/check.ps1`. Run them when needed, fo
 
 1. Make sure that all tests pass.
 2. Stop an API that runs in the Release configuration, and do not run `check.ps1` at the same time: they use the same build output. An API started with `dotnet run` as described above can stay open.
-3. Start the script (PowerShell 7.4 or newer). The scripts of all C# projects are in `scripts/`:
+3. Start the script (PowerShell 7.4 or newer). It takes the project to test: `Api`, `Collector`, `Data`, `Evaluator` or `Logging`:
 
    ```
-   ./scripts/mutation-tests-api.ps1
+   ./scripts/mutation-tests.ps1 Api
    ```
 
-It installs the Stryker version from `dotnet-tools.json` and tests the whole API in about 3 minutes. The shared project `JobSearch.Data` has its own script, `./scripts/mutation-tests-data.ps1`, which runs its own tests, the API tests and the Collector tests in about 2 minutes; its settings and reports are in `Core/src/JobSearch.Data`. Survived mutants do not fail the run, and there is no minimum score.
+It installs the Stryker version from `dotnet-tools.json`, tests the whole API in about 3 minutes, and lists the mutants that survived. `Data` is the shared project `JobSearch.Data`: the script runs its own tests and those of the API, the Collector and the Evaluator in about 4 minutes; its settings and reports are in `Core/src/JobSearch.Data`. Survived mutants do not fail the run, and there is no minimum score.
 
-To test one file only, for example after adding a test, run Stryker directly:
+To test one file only, for example after adding a test:
 
 ```
-cd JobReviewer/tests/JobReviewer.Api.Tests
-dotnet stryker --mutate "**/JobsQuery.cs"
+./scripts/mutation-tests.ps1 Api -File JobsQuery.cs
 ```
 
 ### Read the report

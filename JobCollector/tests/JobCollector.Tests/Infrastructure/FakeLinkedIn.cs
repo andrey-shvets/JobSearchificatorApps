@@ -17,6 +17,8 @@ public sealed class FakeLinkedIn(TimeProvider timeProvider) : IPageLoader, ISear
 
     private HashSet<string> BrokenPages { get; } = [];
 
+    private Dictionary<string, Action> Actions { get; } = [];
+
     private List<string> OpenedLinks { get; } = [];
 
     /// <summary>
@@ -53,10 +55,18 @@ public sealed class FakeLinkedIn(TimeProvider timeProvider) : IPageLoader, ISear
     /// </summary>
     public void Break(ExtractedJob job) => BrokenPages.Add(job.ExternalId);
 
+    /// <summary>
+    /// Runs <paramref name="action"/> each time <paramref name="link"/> is opened.
+    /// </summary>
+    public void WhenOpened(string link, Action action) => Actions[link] = action;
+
     public Task<LoadedPage> LoadAsync(string link, CancellationToken cancellationToken)
     {
         OpenedLinks.Add(link);
         OpeningTimes.Add(timeProvider.GetUtcNow());
+
+        if (Actions.TryGetValue(link, out var action))
+            action();
 
         if (link == SearchLink)
             return Task.FromResult(new LoadedPage(new Uri(SearchLink), "search"));

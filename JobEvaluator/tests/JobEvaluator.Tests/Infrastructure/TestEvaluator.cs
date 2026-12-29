@@ -3,6 +3,7 @@ using JobEvaluator.Evaluating;
 using JobSearch.Data;
 using JobSearch.Data.Evaluations;
 using JobSearch.Data.Jobs;
+using JobSearch.Logging;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,14 @@ public sealed class TestEvaluator : IAsyncDisposable
     /// Initializes a new instance of the <see cref="TestEvaluator"/> class. Without <paramref name="jobEvaluator"/> it uses the registered one.
     /// </summary>
     public TestEvaluator(IJobEvaluator? jobEvaluator = null, params (string Key, string? Value)[] settings)
+        : this(services => AddIfSet(services, jobEvaluator), settings)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TestEvaluator"/> class, in which <paramref name="replaceServices"/> can replace registered services.
+    /// </summary>
+    public TestEvaluator(Action<IServiceCollection> replaceServices, params (string Key, string? Value)[] settings)
     {
         ContextFolder.AddFile(ContextFile.Name, ContextFile.Content);
 
@@ -47,9 +56,7 @@ public sealed class TestEvaluator : IAsyncDisposable
             .AddSingleton<TimeProvider>(Time)
             .AddSingleton<ILogger<EvaluationRun>>(RunLogger);
 
-        if (jobEvaluator is not null)
-            services.AddSingleton(jobEvaluator);
-
+        replaceServices(services);
         Services = services.BuildServiceProvider();
     }
 
@@ -120,6 +127,13 @@ public sealed class TestEvaluator : IAsyncDisposable
         await scope.ServiceProvider.GetRequiredService<EvaluationRun>().RunAsync(cancellationToken);
     }
 
+    public void StartTracing() => Services.StartTracing();
+
+    /// <summary>
+    /// Stops the Evaluator, which closes its files.
+    /// </summary>
+    public ValueTask StopAsync() => Services.DisposeAsync();
+
     public async Task<JobDetail?> GetJobAsync(long jobId)
     {
         await using var scope = Services.CreateAsyncScope();
@@ -145,5 +159,11 @@ public sealed class TestEvaluator : IAsyncDisposable
         await Services.DisposeAsync();
         ContextFolder.Dispose();
         File.Delete(DatabasePath);
+    }
+
+    private static void AddIfSet(IServiceCollection services, IJobEvaluator? jobEvaluator)
+    {
+        if (jobEvaluator is not null)
+            services.AddSingleton(jobEvaluator);
     }
 }

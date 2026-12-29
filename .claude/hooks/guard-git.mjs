@@ -1,4 +1,5 @@
 // Limits the git commands of the agent. Reading and "git add" run freely, "git commit -m" asks the developer, all others are blocked.
+// A commit message must be exactly the one that the developer wrote or saw before the last answer, without unwanted text.
 // It sees the text of the shell command only: not git calls inside a script file, and not a command name built from a variable.
 // Exit code 2 blocks the command. Any other failure also blocks it ("onFailure" in settings.json).
 import { execFileSync } from 'node:child_process';
@@ -180,6 +181,51 @@ function hasOnlyMessages(parameters) {
   return parameters.length > 0;
 }
 
+/** The complete message of "git commit". Git separates several "-m" by an empty line. */
+function commitMessage(parameters) {
+  const messages = [];
+  for (let index = 0; index < parameters.length; index++) {
+    if (['-m', '--message'].includes(parameters[index])) messages.push(parameters[++index] ?? '');
+    else if (/^(-m.|--message=)/.test(parameters[index])) messages.push(parameters[index].replace(/^(-m|--message=)/, ''));
+  }
+  return messages.join('\n\n').replaceAll('\r\n', '\n').trim();
+}
+
+const UNWANTED_TEXT = /co-authored-by|generated with|\biteration\b|\bstep \d/i;
+
+/** What the developer wrote, and what the agent showed before the developer's last message. */
+function textsSeenByDeveloper(transcriptFile) {
+  const entries = readFileSync(transcriptFile, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  const isFromDeveloper = entry => entry.type === 'user' && entry.origin?.kind === 'human' && !entry.isMeta;
+  const textOf = ({ message }) => typeof message.content === 'string'
+    ? message.content
+    : message.content.filter(part => part.type === 'text').map(part => part.text).join('\n');
+
+  return entries
+    .slice(0, entries.findLastIndex(isFromDeveloper) + 1)
+    .filter(entry => isFromDeveloper(entry) || (entry.type === 'assistant' && !entry.isSidechain))
+    .map(entry => textOf(entry).replaceAll('\r\n', '\n'));
+}
+
+/** Returns why a commit message is not allowed, or null. */
+function problemWithMessage(message) {
+  if (!message)
+    return 'the commit message is empty';
+
+  const unwanted = UNWANTED_TEXT.exec(message);
+
+  if (unwanted)
+    return `the commit message contains "${unwanted[0]}"`;
+
+  let texts;
+  try { texts = textsSeenByDeveloper(input.transcript_path); }
+  catch (error) { return `the commit message cannot be compared with the approved one (${error.message})`; }
+
+  // Whole lines, or text in backticks: a part of an approved message is not the approved message.
+  const isSeen = texts.some(text => text.includes(`\`${message}\``) || `\n${text}\n`.includes(`\n${message}\n`));
+  return isSeen ? null : 'the commit message is not exactly one that the developer wrote or saw before the last answer';
+}
+
 function aliasValue(name, folder) {
   try {
     return execFileSync('git', ['-C', folder, 'config', '--get', `alias.${name}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -227,5 +273,16 @@ if (blocked) {
   process.exit(2);
 }
 
-if (calls.some(call => call.verdict === 'ask'))
+const commits = calls.filter(call => call.verdict === 'ask');
+
+for (const { parameters } of commits) {
+  const problem = problemWithMessage(commitMessage(parameters));
+
+  if (problem) {
+    console.error(`Blocked: ${problem}. Show the exact message to the developer and wait for the answer.`);
+    process.exit(2);
+  }
+}
+
+if (commits.length > 0)
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'A commit needs your approval.' } }));

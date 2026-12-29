@@ -1,6 +1,54 @@
 # Change history
 
-One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, earlier ones in `../../prompts/kickoff-prompt-iterationN.md`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
+One entry per iteration, newest first. Kickoff prompts: current one in `../../kickoff-prompt.md`, those of iterations 1 to 14 in `../../prompts/kickoff-prompt-iterationN.md`, later ones with their specs in `iterations/`. Each entry records the goal, the decisions taken, what changed, and what was left open. Details of the code are in git history; this file keeps the reasons and decisions.
+
+## Iteration 15 (2026-12-29): design cleanup, logs and traces, mock Evaluator
+
+**Goal:** a short `design.md` in the repository, a message when `Copy link` fails, logs and traces in files, and an Evaluator that saves fake evaluations which the UI shows. Spec: [15-spec.md](iterations/15-spec.md).
+
+**Decisions**
+- `design.md` holds only decisions, reasons, the backlog, rejected options and unverified facts. It is a reference, and may be outdated.
+- Filtering belongs only to the Collector. The Evaluator evaluates every job without a completed evaluation.
+- Serilog behind `ILogger`. NLog is equal in ability but has its own rule format; the built-in logging has no general file output; ZLogger is built for a very high volume; OpenTelemetry needs another running program.
+- Traces use SerilogTracing and .NET's `Activity` types, so the OpenTelemetry SDK can replace it later. Logs and traces go to separate files.
+- The log files have the name of the project, not an own short name.
+- The Evaluator is a class library with a separate console app. Its context is a folder of `.md` and `.txt` files. The mock's score is random, its texts are fixed, and the verdict follows from the score.
+- Marking single jobs for re-evaluation replaces the planned `--rescore` (backlog).
+- New C# tests use TUnit's own assertions. The removal of AwesomeAssertions is in the backlog.
+- The Collector and the Evaluator log every error that stops a run, also an unexpected one.
+
+**Changes**
+- New projects: `JobSearch.Logging`, `JobEvaluator`, `JobEvaluator.Console`, and the tests `JobSearch.Logging.Tests` and `JobEvaluator.Tests`.
+- `JobSearch.Data`: `EvaluationRepository`. The API writes one trace for each request; its contract did not change.
+- `JobReviewer.UI`: "Could not copy the link." in the job details.
+- Scripts: `check.ps1` moved to `scripts/`. `scripts/mutation-tests.ps1 <project> [-File <name>]` replaces the script of each project and lists the mutants that survived. The run for `Data` now includes the Evaluator tests.
+- Workflow: the git hook allows only a commit message that the developer wrote or saw before, and the state script has the commands `stage`, `approve` and `review`.
+
+**Deviations from the spec:** none. Two additions: the Evaluator migrates an older database, like the Collector, and it stops when a waiting job cannot be read.
+
+**Verified:** `check.ps1` passes with 0 warnings: `CodeRules.Tests` 43/43, `JobSearch.Data.Tests` 30/30, `JobSearch.Logging.Tests` 16/16, `WebAppTools.Tests` 23/23, `JobCollector.UI.Tests` 10/10, `JobCollector.Tests` 93/93, `JobEvaluator.Tests` 64/64, `JobReviewer.Api.Tests` 184/184, `JobReviewer.UI.Tests` 102/102, UI component tests 140/140. The real Evaluator and API ran on a copy of the test database.
+
+**Mutation tests**
+
+| Code | Killed | Survived |
+|---|---|---|
+| `JobSearch.Data` | 135 | 5 |
+| `JobSearch.Logging` | 21 | 5 |
+| `JobEvaluator`, before the last fixes | 72 | 4 |
+| `EvaluationRun.cs` and `CollectRun.cs`, after them | 68 | 0 |
+| `Program.cs` of the API and of `JobEvaluator.Console` | 28 | 0 |
+| `job-details.ts` | 69 | 11, and 1 not covered |
+
+The rest of the API, the Collector and the UI was not tested with mutants in this iteration.
+
+**Known gaps**
+- `JobSearch.Logging`: the survivors concern an empty log folder (no visible difference), the traces of requests (covered by the API tests, which do not run there), and two safeguards for closing the trace file that back each other up.
+- `JobSearch.Data`: the survivors are in older code: two sort directions, the check for incomplete evaluations, and the search for migration scripts.
+- `JobEvaluator`: the survivors were the default folder, the exception filter for unreadable files and two fixed texts of the mock. A later run of `EvaluationContextReader.cs` had no survivors.
+- `job-details.ts`: the survivors are in older code: the browser tab title, `canLeave`, `showReview` and stopping the timer.
+- Three browser tests failed once, when they ran in parallel with all other tests. The cause is unknown; all later runs passed.
+
+**Next iteration (16):** class library and simple filters.
 
 ## Iteration 14 (2026-12-29): read three jobs from a public search
 

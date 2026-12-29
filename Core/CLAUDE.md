@@ -9,7 +9,7 @@ In-memory test host for the solution's ASP.NET Core services. `ServicesTestFrame
 ## Layout
 - `src/JobSearch.Data` — connection, migrations, repositories and their types. It never depends on an app.
 - `src/JobSearch.Data/Schema` — migration scripts, `0001_<name>.sql` and up. A script that was used on a real database is never edited; a change is a new script. A new table is also added to `SqliteSchema.Tables`.
-- `src/JobSearch.Logging` — Serilog setup behind `ILogger`, for the console and the log files. Apps log only through `ILogger`.
+- `src/JobSearch.Logging` — Serilog setup behind `ILogger`, for the console and the log files, and the trace files. Apps log only through `ILogger`, and create traces only with .NET's `ActivitySource`.
 - `tests/ServicesTestFramework.ExampleApi` — minimal API that exists only as the system under test for the library's tests. Do not reference it from other apps.
 - `src/CodeRules.Analyzers` — our analyzers, rules `JSA0001` and up. `Directory.Build.props` applies them to every C# project.
 - `tests/CodeRules.Tests` — tests of the analyzers, and architecture tests (ArchUnitNET). The architecture tests read the built files of the projects listed in its `.csproj`; add each new project there.

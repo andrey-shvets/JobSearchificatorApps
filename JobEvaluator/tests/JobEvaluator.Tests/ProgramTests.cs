@@ -53,7 +53,7 @@ public class ProgramTests
         {
             await RunConsoleAsync(evaluator.Arguments);
 
-            var filePath = Directory.GetFiles(logFolder).Single();
+            var filePath = Directory.GetFiles(logFolder, "JobEvaluator-logs-*.json").Single();
             var lines = await File.ReadAllLinesAsync(filePath);
             var messages = lines.Select(line => JsonSerializer.Deserialize<JsonElement>(line).GetProperty("RenderedMessage").GetString()).ToArray();
 

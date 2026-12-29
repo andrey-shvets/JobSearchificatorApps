@@ -20,7 +20,7 @@ You are the orchestrator. The developer decides at every gate. **GATE** means: s
 - Run every git, build and test command in the repository. Read its instruction file (`CLAUDE.md`, `AGENTS.md` or similar), and those of the folders you work in. Its rules apply and are not repeated here.
 - State, spec and diffs are in `${CLAUDE_PROJECT_DIR}/.claude/iteration/`. Its format, and all commands of the state script, are in [state-format.md](references/state-format.md). Read it before the first use.
 - State script, called `STATE` below: `node "${CLAUDE_SKILL_DIR}/scripts/iteration.mjs" "${CLAUDE_PROJECT_DIR}"`.
-- After every stage and every gate, update `stage` and `approvals` in `state.json`.
+- After every stage and every gate, record it with `STATE stage` and `STATE approve`.
 - If `state.json` exists, an iteration is active: report its stage and step, and continue there.
 
 ## Once per iteration
@@ -35,7 +35,7 @@ You are the orchestrator. The developer decides at every gate. **GATE** means: s
 Begin with `STATE step <number>`. It takes the snapshot for the diffs of this step, and ends the protection of the previous step's tests.
 
 5. **Contracts and test list.** Create contracts and skeletons that throw `NotImplementedException`, or the equivalent of the language. The solution builds. Suggest tests, each mapped to a criterion and named `UnitOfWork_StateUnderTest_ExpectedBehavior`.
-6. **Review of the design.** Start a new `iteration-reviewer` and save its agent ID in the state. Send it the contracts and the test list. Adjust.
+6. **Review of the design.** Start a new `iteration-reviewer` and record it with `STATE review`. Send it the contracts and the test list. Adjust.
 7. **Approval of the design.** Two separate gates:
    - the contracts. **GATE**
    - then the tests. **GATE**
@@ -62,7 +62,7 @@ Begin with `STATE step <number>`. It takes the snapshot for the diffs of this st
 
 - Send only what [review-request.md](references/review-request.md) lists, without your reasons or a defense of the work.
 - Keep one reviewer per step: continue it with `SendMessage` and the saved agent ID. Start a new one for the next step and for the final review.
-- At most 2 rounds per review: findings, then a check of the fixes. Count them in `reviewRounds`, and set it to 0 for the next review. Show remaining disagreements to the developer.
+- At most 2 rounds per review: findings, then a check of the fixes. Record each one with `STATE review`. Show remaining disagreements to the developer.
 
 ## Approved tests
 

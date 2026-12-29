@@ -50,4 +50,35 @@ public class CollectRunLogTests
         await Assert.That(errors[0].Message).IsEqualTo($"The run stopped. {exception!.Message}");
         await Assert.That(records.Any(record => record.Message.StartsWith(EndOfRun, StringComparison.Ordinal))).IsFalse();
     }
+
+    [Test]
+    [Arguments(FakeLinkedIn.SearchLink)]
+    [Arguments("https://www.linkedin.com/jobs/view/4012345679/")]
+    public async Task Run_DatabaseLostDuringRun_StopsAndLogsReasonAsError(string openedLink)
+    {
+        await using var collector = new TestCollector();
+        collector.LinkedIn.ShowJobs(TestJobs.First with { ExternalId = "4012345679" });
+        collector.LinkedIn.WhenOpened(openedLink, collector.DeleteDatabase);
+
+        var exception = await Assert.That(collector.RunAsync).Throws<RunStoppedException>();
+
+        await Assert.That(exception!.Message).Contains("'ConnectionStrings:Default' cannot be used");
+        var error = collector.Log.GetSnapshot().Single(record => record.Level == LogLevel.Error);
+        await Assert.That(error.Message).IsEqualTo($"The run stopped. {exception.Message}");
+        await Assert.That(error.Exception).IsNull();
+    }
+
+    [Test]
+    public async Task Run_UnexpectedError_LogsItAsError()
+    {
+        await using var collector = new TestCollector();
+        var unexpectedError = new InvalidOperationException("Unexpected.");
+        collector.LinkedIn.WhenOpened(FakeLinkedIn.SearchLink, () => throw unexpectedError);
+
+        await Assert.That(collector.RunAsync).Throws<InvalidOperationException>();
+
+        var error = collector.Log.GetSnapshot().Single(record => record.Level == LogLevel.Error);
+        await Assert.That(error.Message).IsEqualTo("The run stopped. Unexpected.");
+        await Assert.That(error.Exception).IsSameReferenceAs(unexpectedError);
+    }
 }

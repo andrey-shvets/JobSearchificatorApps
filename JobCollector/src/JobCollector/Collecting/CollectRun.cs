@@ -45,9 +45,9 @@ public sealed partial class CollectRun(
             var savedJobCount = await CollectAsync(cancellationToken);
             LogRunFinished(logger, savedJobCount);
         }
-        catch (RunStoppedException exception)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            LogRunStopped(logger, exception.Message);
+            LogRunStopped(logger, exception);
             throw;
         }
     }
@@ -68,7 +68,13 @@ public sealed partial class CollectRun(
     private static partial void LogRunFinished(ILogger logger, int savedJobCount);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The run stopped. {Reason}")]
-    private static partial void LogRunStopped(ILogger logger, string reason);
+    private static partial void LogRunStopped(ILogger logger, Exception? exception, string reason);
+
+    /// <summary>
+    /// Logs the reason, and for an unexpected error also its details.
+    /// </summary>
+    private static void LogRunStopped(ILogger logger, Exception exception) =>
+        LogRunStopped(logger, exception is RunStoppedException ? null : exception, exception.Message);
 
     /// <summary>
     /// Returns the number of saved jobs.
@@ -78,6 +84,18 @@ public sealed partial class CollectRun(
         settingsCheck.Run();
         await PrepareDatabaseAsync(cancellationToken);
 
+        try
+        {
+            return await CollectNewJobsAsync(cancellationToken);
+        }
+        catch (DbException exception)
+        {
+            throw new RunStoppedException($"The database in the setting 'ConnectionStrings:Default' cannot be used: {exception.Message}");
+        }
+    }
+
+    private async Task<int> CollectNewJobsAsync(CancellationToken cancellationToken)
+    {
         var searchPage = await pageLoader.LoadAsync(Search.Link, cancellationToken);
         var jobLinks = searchPageExtractor.Extract(searchPage);
         LogJobsFound(logger, jobLinks.Count, Search.Name);

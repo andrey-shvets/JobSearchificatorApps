@@ -14,15 +14,11 @@ Folder: `<start folder>/.claude/iteration/`. It excludes itself from git with it
 | Field | Meaning |
 |---|---|
 | `commands` | `build`, `test` and `mutation` commands, as run in the repository |
-| `stage` | Current stage: 1 to 18, or `closing` |
 | `steps` | `{ "number", "title", "criteria", "approved" }`; `approved` is `false` until the developer approves the finished step |
-| `approvals` | `{ "gate", "step", "answer" }`, with the developer's answer word for word |
-| `reviewer` | Agent ID of the current reviewer |
-| `reviewRounds` | Rounds used in the current review |
 
 ## Fields the script writes
 
-`iteration`, `repository`, `kickoff`, `step`, `iterationBase`, `stepBase`, `lastReviewedTree`, `protectedTests`, `exceptions`, `passedChecks`, `savedSpec`. Do not edit them by hand.
+`iteration`, `repository`, `kickoff`, `stage`, `step`, `approvals`, `reviewer`, `reviewRounds`, `steps[].approved`, `iterationBase`, `stepBase`, `lastReviewedTree`, `protectedTests`, `exceptions`, `passedChecks`, `savedSpec`. Do not edit them by hand.
 
 The bases are IDs of snapshots: all files of the repository at that moment, with new files and without ignored ones. Git keeps them in its object storage, outside all branches, and deletes them during its cleanup, by default after two weeks.
 
@@ -34,6 +30,9 @@ The bases are IDs of snapshots: all files of the repository at that moment, with
 |---|---|
 | `start <repository> <name> [<kickoff file>]` | Creates the state and takes the first snapshot |
 | `step <number>` | Starts a step: takes its snapshot, clears the reviewer, and ends the protection of the previous step's tests. Refused if one of them was changed without an exception |
+| `stage <1 to 18>\|closing` | Sets the current stage |
+| `approve <gate> <answer>` | Records an approval, with the developer's answer word for word. The gate `step` also marks the current step as approved |
+| `review <agent ID> 1\|2` | Records the reviewer and the round, before each review request |
 | `diff step` | Everything since the step started |
 | `diff review` | Everything since the last diff that was created |
 | `diff iteration` | Everything since the iteration started |

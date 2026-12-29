@@ -38,6 +38,8 @@
 		<PackageVersion Include="Serilog.Settings.Configuration" Version="*" />
 		<PackageVersion Include="Serilog.Sinks.Console" Version="*" />
 		<PackageVersion Include="Serilog.Sinks.File" Version="*" />
+		<PackageVersion Include="SerilogTracing" Version="*" />
+		<PackageVersion Include="SerilogTracing.Instrumentation.AspNetCore" Version="*" />
 	</ItemGroup>
 
 	<ItemGroup Label="Tests">

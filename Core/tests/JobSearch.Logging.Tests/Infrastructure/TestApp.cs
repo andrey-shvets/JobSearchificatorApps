@@ -26,6 +26,7 @@ public sealed class TestApp : IAsyncDisposable
         Services = new ServiceCollection()
             .AddSingleton<IConfiguration>(configuration)
             .AddJobSearchLogging(Name)
+            .AddJobSearchTracing(Name)
             .BuildServiceProvider();
     }
 
@@ -41,7 +42,7 @@ public sealed class TestApp : IAsyncDisposable
 
     private ServiceProvider Services { get; }
 
-    public string FileNameOf(DateTime day) => $"{Name}-logs-{day.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}.json";
+    public string FileNameOf(DateTime day, string content = "logs") => $"{Name}-{content}-{day.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}.json";
 
     public string[] FileNamesIn(string folder)
     {
@@ -51,17 +52,17 @@ public sealed class TestApp : IAsyncDisposable
         return [.. Directory.GetFiles(folder, $"{Name}*").Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)];
     }
 
-    /// <summary>
-    /// Stops the app, which closes its log file, and returns the entries of its only file.
-    /// </summary>
-    public async Task<LogEntry[]> StopAndReadEntriesAsync()
-    {
-        await Services.DisposeAsync();
-        var filePath = Path.Combine(OwnFolder, FileNamesIn(OwnFolder).Single());
-        var lines = await File.ReadAllLinesAsync(filePath);
+    public void StartTracing() => Services.StartTracing();
 
-        return [.. lines.Select(line => JsonSerializer.Deserialize<LogEntry>(line)!)];
-    }
+    /// <summary>
+    /// Stops the app, which closes its files, and returns the entries of its only log file.
+    /// </summary>
+    public Task<LogEntry[]> StopAndReadEntriesAsync() => StopAndReadAsync("logs");
+
+    /// <summary>
+    /// Stops the app, which closes its files, and returns the entries of its only trace file. They include activities of tests that run at the same time.
+    /// </summary>
+    public Task<LogEntry[]> StopAndReadTracesAsync() => StopAndReadAsync("traces");
 
     public async ValueTask DisposeAsync()
     {
@@ -72,5 +73,14 @@ public sealed class TestApp : IAsyncDisposable
 
         foreach (var fileName in FileNamesIn(DefaultFolder))
             File.Delete(Path.Combine(DefaultFolder, fileName));
+    }
+
+    private async Task<LogEntry[]> StopAndReadAsync(string content)
+    {
+        await Services.DisposeAsync();
+        var filePath = Directory.GetFiles(OwnFolder, $"{Name}-{content}-*.json").Single();
+        var lines = await File.ReadAllLinesAsync(filePath);
+
+        return [.. lines.Select(line => JsonSerializer.Deserialize<LogEntry>(line)!)];
     }
 }

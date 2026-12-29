@@ -9,6 +9,7 @@ using JobReviewer.Api.Features.TitleType;
 using JobReviewer.Api.Features.Version;
 using JobReviewer.Api.OpenApi;
 using JobSearch.Logging;
+using SerilogTracing;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -17,9 +18,18 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 
-// A build starts the API too, and must not write to its log file.
+// A build starts the API too, and must not write to its log and trace files.
 if (!OpenApiContract.IsBeingGenerated)
+{
     builder.Services.AddJobSearchLogging(builder.Environment.ApplicationName);
+
+    builder.Services.AddJobSearchTracing(builder.Environment.ApplicationName, instrument => instrument.AspNetCoreRequests(options =>
+    {
+        // "l" writes the values without quotation marks.
+        options.MessageTemplate = "HTTP {RequestMethod:l} {RequestPath:l}";
+        options.IncomingTraceParent = IncomingTraceParent.Ignore;
+    }));
+}
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOpenApiContract();
@@ -42,6 +52,7 @@ app.MapVersionEndpoints();
 // A build must not touch the database.
 if (!OpenApiContract.IsBeingGenerated)
 {
+    app.Services.StartTracing();
     app.Logger.LogAppStarted(typeof(Program).Assembly);
     await app.InitializeDatabaseAsync();
 }

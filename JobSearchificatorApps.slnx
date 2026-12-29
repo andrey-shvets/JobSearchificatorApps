@@ -55,11 +55,7 @@
   </Folder>
   <Folder Name="/Solution Items/Scripts/">
     <File Path="scripts/check.ps1" />
-    <File Path="scripts/mutation-tests-api.ps1" />
-    <File Path="scripts/mutation-tests-collector.ps1" />
-    <File Path="scripts/mutation-tests-data.ps1" />
-    <File Path="scripts/mutation-tests-evaluator.ps1" />
-    <File Path="scripts/mutation-tests-logging.ps1" />
+    <File Path="scripts/mutation-tests.ps1" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">
     <File Path="JobReviewer/src/JobReviewer.Api/README.md" />

@@ -115,6 +115,45 @@ const commands = {
     console.log(`Step ${number}, snapshot: ${stepBase}`);
   },
 
+  stage([stage]) {
+    const state = activeState();
+    const isNumber = /^\d+$/.test(stage ?? '') && Number(stage) >= 1 && Number(stage) <= 18;
+
+    if (!isNumber && stage !== 'closing')
+      fail('Usage: stage <1 to 18>|closing');
+
+    save({ ...state, stage: isNumber ? Number(stage) : stage });
+    console.log(`Stage: ${stage}`);
+  },
+
+  approve([gate, ...answerWords]) {
+    const state = activeState();
+    const answer = answerWords.join(' ');
+
+    if (!gate || !answer)
+      fail('Usage: approve <gate> <answer of the developer>');
+
+    if (gate === 'step' && !state.steps.some(step => step.number === state.step))
+      fail(`Step ${state.step} is not in "steps".`);
+
+    save({
+      ...state,
+      steps: state.steps.map(step => gate === 'step' && step.number === state.step ? { ...step, approved: true } : step),
+      approvals: [...state.approvals, { gate, step: state.step, answer }],
+    });
+    console.log(`Approved: ${gate}, step ${state.step}`);
+  },
+
+  review([reviewer, round]) {
+    const state = activeState();
+
+    if (!reviewer || !['1', '2'].includes(round))
+      fail('Usage: review <agent ID> 1|2');
+
+    save({ ...state, reviewer, reviewRounds: Number(round) });
+    console.log(`Review round ${round}`);
+  },
+
   diff([scope]) {
     const state = activeState();
     const bases = { iteration: state.iterationBase, step: state.stepBase, review: state.lastReviewedTree ?? state.stepBase };

@@ -16,7 +16,7 @@ $env:EvaluationContext__Folder = "C:\path\to\context"
 dotnet run --project JobEvaluator/src/JobEvaluator.Console
 ```
 
-Exit code: 0 when the run finished, also when single jobs failed; 1 when it stopped. The message on the console and in the log file gives the reason. Evaluations saved before that stay saved. The next run tries failed jobs again.
+Exit code: 0 when the run finished, also when single jobs failed; 1 when it stopped. The message on the console and in the log file gives the reason. An unexpected error ends the app with another code that is not 0; the log has the details. Evaluations saved before that stay saved. The next run tries failed jobs again.
 
 ## Settings
 
@@ -26,8 +26,10 @@ Exit code: 0 when the run finished, also when single jobs failed; 1 when it stop
 |---|---|
 | `ConnectionStrings:Default` | SQLite database. Empty by default |
 | `EvaluationContext:Folder` | Folder with the `.md` and `.txt` files for the evaluation. Its subfolders are not read; empty files and files of other types are skipped with a warning. Empty by default |
-| `LogFiles:Folder` | Folder of the log files `JobEvaluator-logs-{date}.json`; the newest 14 are kept. A relative path starts at the folder of the program. Empty: no files |
+| `LogFiles:Folder` | Folder of the log files `JobEvaluator-logs-{date}.json` and the trace files `JobEvaluator-traces-{date}.json`; the newest 14 of each are kept. A relative path starts at the folder of the program. Empty: no files |
 | `Serilog:MinimumLevel` | Lowest level that is logged, as a default and for single sources (`Override`) |
+
+A trace file has one entry for each run and one for each job. `TraceId` connects them with the messages in the log file.
 
 ## Test
 
