@@ -49,8 +49,10 @@ export class JobDetails {
     () => this.jobId() === undefined || (!!this.job.error() && this.job.statusCode() === 404),
   );
 
-  /** Whether the link of this job was copied a moment ago. */
-  protected readonly linkCopied = linkedSignal({ source: this.jobId, computation: () => false });
+  /** Result of the last click on "Copy link" for this job; undefined when there is nothing to show. */
+  protected readonly copyResult = linkedSignal<number | undefined, 'copied' | 'failed' | undefined>(
+    { source: this.jobId, computation: () => undefined },
+  );
 
   private copiedMessageEnd?: ReturnType<typeof setTimeout>;
 
@@ -83,15 +85,24 @@ export class JobDetails {
   }
 
   protected async copyLink(job: JobDetail): Promise<void> {
-    // Not the address bar: after Back it changes before a running save ends and the page follows.
-    await navigator.clipboard.writeText(location.origin + jobLink(job));
+    let result: 'copied' | 'failed' = 'copied';
+
+    try {
+      // Not the address bar: after Back it changes before a running save ends and the page follows.
+      await navigator.clipboard.writeText(location.origin + jobLink(job));
+    } catch {
+      // The browser refuses access to the clipboard, or has none.
+      result = 'failed';
+    }
 
     // Another job may have been opened in the meantime.
     if (job.id !== this.jobId()) return;
 
     clearTimeout(this.copiedMessageEnd);
-    this.linkCopied.set(true);
-    this.copiedMessageEnd = setTimeout(() => this.linkCopied.set(false), COPIED_MESSAGE_MS);
+    this.copyResult.set(result);
+
+    if (result === 'copied')
+      this.copiedMessageEnd = setTimeout(() => this.copyResult.set(undefined), COPIED_MESSAGE_MS);
   }
 
   /** Shows a saved review without reloading. */

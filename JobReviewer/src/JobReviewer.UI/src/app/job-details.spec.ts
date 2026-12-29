@@ -2,6 +2,21 @@ import { JobDetail } from './api/api';
 import { AppPage, sectionHeadingsOf, tagsOf } from './testing/app-page';
 import { createEvaluation, createJob } from './testing/job-data';
 
+const COPY_LINK_ERROR = 'Could not copy the link.';
+
+const refuseCopying = () => Promise.reject(new DOMException('Refused.', 'NotAllowedError'));
+
+/** Clicks "Copy link" in a browser with the given `navigator`. */
+async function copyLinkWith(page: AppPage, navigator: object): Promise<void> {
+  vi.stubGlobal('navigator', navigator);
+
+  try {
+    await page.copyLink();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
 describe('Job details', () => {
   it('asks to select a job when none is selected', async () => {
     const page = await AppPage.openWithJobs(createJob(1));
@@ -152,6 +167,88 @@ describe('Job details', () => {
       vi.useRealTimers();
       vi.unstubAllGlobals();
     }
+  });
+
+  it.each([
+    { name: 'the browser refuses', navigator: { clipboard: { writeText: refuseCopying } } },
+    { name: 'the browser offers no clipboard', navigator: {} },
+  ])(
+    'shows an error instead of "Copied" when the link cannot be copied: $name',
+    async ({ navigator }) => {
+      const page = await AppPage.openWithDetails(createJob(1));
+      expect(page.copyLinkError).toBeNull();
+
+      await copyLinkWith(page, navigator);
+
+      expect(page.copyLinkError).toBe(COPY_LINK_ERROR);
+      expect(page.copyLinkButtonName).toBe('Copy link');
+    },
+  );
+
+  it('keeps the error when a copy is refused while "Copied" is shown', async () => {
+    const page = await AppPage.openWithDetails(createJob(1));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    try {
+      await copyLinkWith(page, { clipboard: { writeText: () => Promise.resolve() } });
+      expect(page.copyLinkButtonName).toBe('Copied');
+
+      await copyLinkWith(page, { clipboard: { writeText: refuseCopying } });
+      expect(page.copyLinkButtonName).toBe('Copy link');
+
+      vi.advanceTimersByTime(2000);
+      page.render();
+      expect(page.copyLinkError).toBe(COPY_LINK_ERROR);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('removes the error about copying after a successful copy', async () => {
+    const page = await AppPage.openWithDetails(createJob(1));
+    await copyLinkWith(page, { clipboard: { writeText: refuseCopying } });
+    expect(page.copyLinkError).toBe(COPY_LINK_ERROR);
+
+    await copyLinkWith(page, { clipboard: { writeText: () => Promise.resolve() } });
+
+    expect(page.copyLinkError).toBeNull();
+    expect(page.copyLinkButtonName).toBe('Copied');
+  });
+
+  it('removes the error about copying when another job is opened', async () => {
+    const job = createJob(1);
+    const nextJob = createJob(2);
+    const page = await AppPage.openWithJobs(job, nextJob);
+    await page.selectJob(job);
+    await page.respondWithDetails(job);
+    await copyLinkWith(page, { clipboard: { writeText: refuseCopying } });
+    expect(page.copyLinkError).toBe(COPY_LINK_ERROR);
+
+    await page.selectJob(nextJob);
+    await page.respondWithDetails(nextJob);
+
+    expect(page.shownJobTitle).toBe(nextJob.title);
+    expect(page.copyLinkError).toBeNull();
+  });
+
+  it('shows no error about copying when another job was opened before the refusal', async () => {
+    const job = createJob(1);
+    const nextJob = createJob(2);
+    let refuse!: (reason: DOMException) => void;
+    const copying = new Promise<void>((_, reject) => (refuse = reject));
+    const page = await AppPage.openWithJobs(job, nextJob);
+    await page.selectJob(job);
+    await page.respondWithDetails(job);
+    await copyLinkWith(page, { clipboard: { writeText: () => copying } });
+    await page.selectJob(nextJob);
+    await page.respondWithDetails(nextJob);
+
+    refuse(new DOMException('Refused.', 'NotAllowedError'));
+    await page.stable();
+    page.render();
+
+    expect(page.shownJobTitle).toBe(nextJob.title);
+    expect(page.copyLinkError).toBeNull();
   });
 
   it('shows reasons and missing requirements of a completed evaluation', async () => {

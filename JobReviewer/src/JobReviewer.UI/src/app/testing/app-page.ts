@@ -325,7 +325,12 @@ export class AppPage {
     return this.copyLinkButton.textContent.trim();
   }
 
-  /** Clicks the button and waits until the link is copied. */
+  /** The error about copying the link, as announced to screen readers; null when it is not shown. */
+  get copyLinkError(): string | null {
+    return this.details.querySelector('.links + [role="alert"]')?.textContent.trim() ?? null;
+  }
+
+  /** Clicks the button and waits until the link is copied or refused. */
   async copyLink(): Promise<void> {
     this.copyLinkButton.click();
     await Promise.resolve();

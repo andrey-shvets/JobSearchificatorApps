@@ -160,6 +160,22 @@ public class JobLinkTests(Site site) : JobsTestBase(site)
     }
 
     [Test]
+    public async Task CopyLink_ClipboardRefused_ShowsError()
+    {
+        // Permissions that are not in the list are refused.
+        await Context.GrantPermissionsAsync([]);
+        var job = await JobsClient.GetJob(TestJobs.AllFields);
+        await JobsPage.CardOf(job.Title).ClickAsync();
+
+        await CopyLink.ClickAsync();
+
+        var error = JobsPage.Details.GetByRole(AriaRole.Alert);
+        await Expect(error).ToHaveTextAsync("Could not copy the link.");
+        await Expect(error).ToHaveCSSAsync("color", await GetThemeErrorColorAsync());
+        await Expect(CopyLink).ToHaveTextAsync("Copy link");
+    }
+
+    [Test]
     public async Task SelectJob_ShowsJobTitleInBrowserTab()
     {
         var job = await JobsClient.GetJob(TestJobs.AllFields);
@@ -171,4 +187,18 @@ public class JobLinkTests(Site site) : JobsTestBase(site)
         await Page.GoBackAsync();
         await Expect(Page).ToHaveTitleAsync(AppTitle);
     }
+
+    /// <summary>
+    /// The theme's error color in the format of a computed style.
+    /// </summary>
+    private Task<string> GetThemeErrorColorAsync() => Page.EvaluateAsync<string>("""
+        () => {
+            const sample = document.createElement('span');
+            sample.style.color = 'var(--mat-sys-error)';
+            document.body.append(sample);
+            const { color } = getComputedStyle(sample);
+            sample.remove();
+            return color;
+        }
+        """);
 }

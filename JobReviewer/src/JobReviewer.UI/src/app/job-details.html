@@ -44,9 +44,12 @@
           Open on LinkedIn
         </a>
         <button matButton="outlined" type="button" (click)="copyLink(detail)">
-          {{ linkCopied() ? 'Copied' : 'Copy link' }}
+          {{ copyResult() === 'copied' ? 'Copied' : 'Copy link' }}
         </button>
       </div>
+      @if (copyResult() === 'failed') {
+        <p class="error" role="alert">Could not copy the link.</p>
+      }
 
       <h3>Description</h3>
       <p class="text">{{ detail.description }}</p>
