@@ -66,6 +66,7 @@ public class RealSearchTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Default"] = connectionString,
+                ["LogFiles:Folder"] = string.Empty,
                 ["Search:Link"] = SearchLink,
                 ["Collecting:BatchSize"] = "2",
             })

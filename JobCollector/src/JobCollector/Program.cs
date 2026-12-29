@@ -16,8 +16,8 @@ try
     await scope.ServiceProvider.GetRequiredService<CollectRun>().RunAsync(CancellationToken.None);
     return 0;
 }
-catch (RunStoppedException exception)
+catch (RunStoppedException)
 {
-    await Console.Error.WriteLineAsync($"The run stopped. {exception.Message}");
+    // The run has logged the reason.
     return 1;
 }

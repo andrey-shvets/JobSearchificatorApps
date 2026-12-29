@@ -20,7 +20,7 @@ $env:ConnectionStrings__Default = "Data Source=C:\path\to\JobSearch.db"
 dotnet run --project JobCollector/src/JobCollector
 ```
 
-Exit code: 0 when the run completed, 1 when it stopped; the message names the page or the setting. Jobs saved before that stay saved.
+Exit code: 0 when the run completed, 1 when it stopped; the message on the console and in the log file names the page or the setting. Jobs saved before that stay saved.
 
 ## Settings
 
@@ -35,6 +35,8 @@ Exit code: 0 when the run completed, 1 when it stopped; the message names the pa
 | `Browser:Headless` | Whether the browser runs without a window |
 | `Browser:Channel` | Installed browser to use: `chrome` or `msedge`. Empty: Playwright's Chromium |
 | `Browser:UserDataFolder` | Folder where the browser keeps cookies and logins between runs; not the folder of your normal browser. Empty: each run starts without any |
+| `LogFiles:Folder` | Folder of the log files `JobCollector-logs-{date}.json`; the newest 14 are kept. A relative path starts at the folder of the program. Empty: no files |
+| `Serilog:MinimumLevel` | Lowest level that is logged, as a default and for single sources (`Override`) |
 | `TitleTypeRules` | Title types with a regular expression for the job title. The first match wins, otherwise `Other`. The title types must also be in `TitleTypes` of the Reviewer |
 
 `selectors.json`: CSS selectors for LinkedIn's pages, and for the button that closes the login popup.

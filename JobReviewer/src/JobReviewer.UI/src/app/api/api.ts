@@ -327,16 +327,16 @@ function mergeOrvalResourceHeaders(
       base instanceof HttpHeaders
         ? base
         : Object.entries(base).reduce(
-          (headers, [key, value]) => headers.set(key, toHeaderValue(value)),
-          new HttpHeaders(),
-        );
+            (headers, [key, value]) => headers.set(key, toHeaderValue(value)),
+            new HttpHeaders(),
+          );
     const extraRecord =
       extra instanceof HttpHeaders
         ? extra.keys().reduce<Record<string, string[]>>((record, key) => {
-          const values = extra.getAll(key);
-          if (values) record[key] = values;
-          return record;
-        }, {})
+            const values = extra.getAll(key);
+            if (values) record[key] = values;
+            return record;
+          }, {})
         : extra;
     for (const [key, value] of Object.entries(extraRecord)) {
       merged = merged.set(key, toHeaderValue(value));
@@ -417,8 +417,8 @@ function filterParams(
               (item instanceof Date && !Number.isNaN(item.getTime()))),
         )
         .map((item) => (item instanceof Date ? item.toISOString() : item)) as Array<
-          string | number | boolean
-        >;
+        string | number | boolean
+      >;
       if (filtered.length) {
         filteredParams[key] = filtered;
       }
@@ -522,7 +522,7 @@ interface HttpClientOptions {
   readonly headers?: HttpHeaders | Record<string, string | string[]>;
   readonly context?: HttpContext;
   readonly params?:
-  HttpParams | Record<string, string | number | boolean | Array<string | number | boolean>>;
+    HttpParams | Record<string, string | number | boolean | Array<string | number | boolean>>;
   readonly reportProgress?: boolean;
   readonly withCredentials?: boolean;
   readonly credentials?: RequestCredentials;

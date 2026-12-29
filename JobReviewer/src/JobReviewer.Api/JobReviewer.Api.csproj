@@ -23,6 +23,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Core\src\JobSearch.Data\JobSearch.Data.csproj" />
+		<ProjectReference Include="..\..\..\Core\src\JobSearch.Logging\JobSearch.Logging.csproj" />
 	</ItemGroup>
 
 </Project>

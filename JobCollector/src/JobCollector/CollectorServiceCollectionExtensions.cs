@@ -3,6 +3,7 @@ using JobCollector.Collecting;
 using JobCollector.Extraction;
 using JobCollector.TitleTypes;
 using JobSearch.Data;
+using JobSearch.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -22,7 +23,7 @@ public static class CollectorServiceCollectionExtensions
         services.Configure<LinkedInPublicSelectorOptions>(configuration.GetSection(LinkedInPublicSelectorOptions.SectionKey));
         services.Configure<TitleTypeOptions>(options => configuration.GetSection(TitleTypeOptions.SectionKey).Bind(options.Rules));
 
-        services.AddLogging();
+        services.AddJobSearchLogging(nameof(JobCollector));
         services.TryAddSingleton(TimeProvider.System);
         services.AddJobSearchData();
         services.AddScoped<IPageLoader, PlaywrightPageLoader>();

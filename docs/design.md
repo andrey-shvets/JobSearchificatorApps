@@ -100,6 +100,7 @@ Three separate C# apps share one SQLite file in WAL mode. All database access is
 - Skip reasons in the database, so that renaming one also applies to existing reviews.
 
 **All apps**
+- Replace AwesomeAssertions with TUnit's own assertions in all C# tests, and remove the package. New tests already use TUnit's assertions.
 - Logs: the full strategy, logs from the Angular app (needs an API endpoint that receives them), and metrics.
 - Separate databases for trials and real data, the real one outside the repository.
 - Undecided: a `dev` command that starts the API and the UI with a copy of the test database. Check .NET Aspire and existing tools first.

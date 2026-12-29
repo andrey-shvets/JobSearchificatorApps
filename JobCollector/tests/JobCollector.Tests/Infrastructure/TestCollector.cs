@@ -6,6 +6,8 @@ using JobSearch.Data.Jobs;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
 
 namespace JobCollector.Tests.Infrastructure;
@@ -34,6 +36,7 @@ public sealed class TestCollector : IAsyncDisposable
             .AddSingleton<IConfiguration>(configuration)
             .AddCollector(configuration)
             .AddSingleton<TimeProvider>(Time)
+            .AddSingleton<ILogger<CollectRun>>(RunLogger)
             .AddSingleton<IPageLoader>(LinkedIn)
             .AddSingleton<ISearchPageExtractor>(LinkedIn)
             .AddSingleton<IJobPageExtractor>(LinkedIn)
@@ -44,10 +47,16 @@ public sealed class TestCollector : IAsyncDisposable
 
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 29, 9, 30, 0, TimeSpan.Zero));
 
+    /// <summary>
+    /// The log messages of the runs.
+    /// </summary>
+    public FakeLogCollector Log => RunLogger.Collector;
+
     public bool DatabaseExists => File.Exists(DatabasePath);
 
     private static Dictionary<string, string?> DefaultSettings { get; } = new()
     {
+        ["LogFiles:Folder"] = string.Empty,
         ["Search:Name"] = SearchName,
         ["Search:Link"] = FakeLinkedIn.SearchLink,
         ["Collecting:BatchSize"] = "3",
@@ -59,6 +68,8 @@ public sealed class TestCollector : IAsyncDisposable
     };
 
     private string DatabasePath { get; } = Path.Combine(AppContext.BaseDirectory, $"{Guid.NewGuid():N}.db");
+
+    private FakeLogger<CollectRun> RunLogger { get; } = new();
 
     private ServiceProvider Services { get; }
 

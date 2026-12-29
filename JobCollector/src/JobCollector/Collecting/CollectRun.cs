@@ -4,6 +4,7 @@ using JobCollector.Extraction;
 using JobCollector.TitleTypes;
 using JobSearch.Data;
 using JobSearch.Data.Jobs;
+using JobSearch.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -37,15 +38,18 @@ public sealed partial class CollectRun(
     /// <exception cref="RunStoppedException">The run cannot continue.</exception>
     public async Task RunAsync(CancellationToken cancellationToken)
     {
-        settingsCheck.Run();
-        await PrepareDatabaseAsync(cancellationToken);
+        logger.LogAppStarted(typeof(CollectRun).Assembly);
 
-        var searchPage = await pageLoader.LoadAsync(Search.Link, cancellationToken);
-        var jobLinks = searchPageExtractor.Extract(searchPage);
-        LogJobsFound(logger, jobLinks.Count, Search.Name);
-
-        foreach (var batch in jobLinks.Chunk(Collecting.BatchSize).Take(Collecting.MaxBatches))
-            await CollectAsync(batch, cancellationToken);
+        try
+        {
+            var savedJobCount = await CollectAsync(cancellationToken);
+            LogRunFinished(logger, savedJobCount);
+        }
+        catch (RunStoppedException exception)
+        {
+            LogRunStopped(logger, exception.Message);
+            throw;
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The search '{SearchName}' shows {JobCount} jobs.")]
@@ -59,6 +63,32 @@ public sealed partial class CollectRun(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Skipped: the link {Url} leads to another job, {Address}.")]
     private static partial void LogOtherJobShown(ILogger logger, string url, Uri address);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The run finished: {SavedJobCount} jobs saved.")]
+    private static partial void LogRunFinished(ILogger logger, int savedJobCount);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The run stopped. {Reason}")]
+    private static partial void LogRunStopped(ILogger logger, string reason);
+
+    /// <summary>
+    /// Returns the number of saved jobs.
+    /// </summary>
+    private async Task<int> CollectAsync(CancellationToken cancellationToken)
+    {
+        settingsCheck.Run();
+        await PrepareDatabaseAsync(cancellationToken);
+
+        var searchPage = await pageLoader.LoadAsync(Search.Link, cancellationToken);
+        var jobLinks = searchPageExtractor.Extract(searchPage);
+        LogJobsFound(logger, jobLinks.Count, Search.Name);
+
+        var savedJobCount = 0;
+
+        foreach (var batch in jobLinks.Chunk(Collecting.BatchSize).Take(Collecting.MaxBatches))
+            savedJobCount += await CollectAsync(batch, cancellationToken);
+
+        return savedJobCount;
+    }
 
     private async Task PrepareDatabaseAsync(CancellationToken cancellationToken)
     {
@@ -82,16 +112,21 @@ public sealed partial class CollectRun(
         }
     }
 
-    private async Task CollectAsync(JobLink[] batch, CancellationToken cancellationToken)
+    private async Task<int> CollectAsync(JobLink[] batch, CancellationToken cancellationToken)
     {
         var newExternalIds = await jobsRepository.ExcludeSeenAsync([.. batch.Select(link => link.ExternalId)], cancellationToken);
         LogBatch(logger, newExternalIds.Count, batch.Length);
+        var savedJobCount = 0;
 
         foreach (var link in batch.Where(link => newExternalIds.Contains(link.ExternalId)))
         {
             await PauseAsync(cancellationToken);
-            await SaveJobAsync(link, cancellationToken);
+
+            if (await SaveJobAsync(link, cancellationToken))
+                savedJobCount++;
         }
+
+        return savedJobCount;
     }
 
     private async Task PauseAsync(CancellationToken cancellationToken)
@@ -101,7 +136,10 @@ public sealed partial class CollectRun(
         await Task.Delay(pause, timeProvider, cancellationToken);
     }
 
-    private async Task SaveJobAsync(JobLink link, CancellationToken cancellationToken)
+    /// <summary>
+    /// Returns <see langword="false"/> when the link leads to another job, which is not saved.
+    /// </summary>
+    private async Task<bool> SaveJobAsync(JobLink link, CancellationToken cancellationToken)
     {
         var page = await pageLoader.LoadAsync(link.Url, cancellationToken);
         var extractedJob = jobPageExtractor.Extract(page);
@@ -110,7 +148,7 @@ public sealed partial class CollectRun(
         if (extractedJob.ExternalId != link.ExternalId)
         {
             LogOtherJobShown(logger, link.Url, page.Address);
-            return;
+            return false;
         }
 
         var job = new Job
@@ -131,5 +169,7 @@ public sealed partial class CollectRun(
         var metadata = new JobMetadata { TitleType = titleTypeClassifier.Classify(job.Title), Salary = extractedJob.Salary };
         await jobsRepository.AddAsync(job, metadata, cancellationToken);
         LogJobSaved(logger, job.Title, job.Company, job.Url);
+
+        return true;
     }
 }

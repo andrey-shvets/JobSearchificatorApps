@@ -14,8 +14,10 @@
 	-->
 	<ItemGroup>
 		<CheckedProject Include="..\..\src\JobSearch.Data\JobSearch.Data.csproj" />
+		<CheckedProject Include="..\..\src\JobSearch.Logging\JobSearch.Logging.csproj" />
 		<CheckedProject Include="..\..\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
 		<CheckedProject Include="..\JobSearch.Data.Tests\JobSearch.Data.Tests.csproj" />
+		<CheckedProject Include="..\JobSearch.Logging.Tests\JobSearch.Logging.Tests.csproj" />
 		<CheckedProject Include="..\ServicesTestFramework.ExampleApi\ServicesTestFramework.ExampleApi.csproj" />
 		<CheckedProject Include="..\ServicesTestFramework.WebAppTools.Tests\ServicesTestFramework.WebAppTools.Tests.csproj" />
 		<CheckedProject Include="..\..\..\JobCollector\src\JobCollector\JobCollector.csproj" />

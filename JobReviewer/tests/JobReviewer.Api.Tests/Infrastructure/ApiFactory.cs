@@ -12,15 +12,18 @@ namespace JobReviewer.Api.Tests.Infrastructure;
 /// </summary>
 public sealed class ApiFactory : IAsyncDisposable
 {
-    private ApiFactory()
-    {
-    }
+    private const string LogFolderKey = "LogFiles:Folder";
+
+    // By default without log files: the tests run many APIs at the same time.
+    private ApiFactory() => Builder.AddConfiguration(LogFolderKey, string.Empty);
 
     public string DatabasePath { get; private set; } = TestDatabase.NewPath();
 
     public WebApplicationFactory<Program> Factory => field ??= Build();
 
     private bool CreatesDatabase { get; set; } = true;
+
+    private string? LogFolder { get; set; }
 
     private WebApplicationBuilder<Program> Builder { get; } = WebApplicationBuilder<Program>.Create();
 
@@ -58,6 +61,9 @@ public sealed class ApiFactory : IAsyncDisposable
     public ApiFactory WithConfiguration(string key, string? value)
     {
         Builder.AddConfiguration(key, value);
+
+        if (key == LogFolderKey)
+            LogFolder = value;
 
         return this;
     }
@@ -140,7 +146,44 @@ public sealed class ApiFactory : IAsyncDisposable
         return httpClient.ClientFor<TClient>(ApiJson.Options);
     }
 
-    public ValueTask DisposeAsync() => Factory.DisposeAsync();
+    /// <summary>
+    /// Stops the API and waits until it has closed its log files.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        await Factory.DisposeAsync();
+
+        if (Directory.Exists(LogFolder))
+            await WaitUntilClosedAsync(Directory.GetFiles(LogFolder));
+    }
+
+    /// <summary>
+    /// The API's own <c>RunAsync</c> also disposes its services, so they can still be closing when the factory is disposed.
+    /// </summary>
+    private static async Task WaitUntilClosedAsync(string[] filePaths)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        foreach (var filePath in filePaths)
+        {
+            while (IsOpen(filePath))
+                await Task.Delay(TimeSpan.FromMilliseconds(20), timeout.Token);
+        }
+    }
+
+    private static bool IsOpen(string filePath)
+    {
+        try
+        {
+            using var file = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.None);
+
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
 
     private WebApplicationFactory<Program> Build()
     {

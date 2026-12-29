@@ -3,11 +3,13 @@
   <Folder Name="/Core/src/">
     <Project Path="Core/src/CodeRules.Analyzers/CodeRules.Analyzers.csproj" />
     <Project Path="Core/src/JobSearch.Data/JobSearch.Data.csproj" />
+    <Project Path="Core/src/JobSearch.Logging/JobSearch.Logging.csproj" />
     <Project Path="Core/src/ServicesTestFramework.WebAppTools/ServicesTestFramework.WebAppTools.csproj" />
   </Folder>
   <Folder Name="/Core/tests/">
     <Project Path="Core/tests/CodeRules.Tests/CodeRules.Tests.csproj" />
     <Project Path="Core/tests/JobSearch.Data.Tests/JobSearch.Data.Tests.csproj" />
+    <Project Path="Core/tests/JobSearch.Logging.Tests/JobSearch.Logging.Tests.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.ExampleApi/ServicesTestFramework.ExampleApi.csproj" />
     <Project Path="Core/tests/ServicesTestFramework.WebAppTools.Tests/ServicesTestFramework.WebAppTools.Tests.csproj" />
   </Folder>
@@ -37,15 +39,18 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="docs/CHANGELOG.md" />
-    <File Path="check.ps1" />
     <File Path="CLAUDE.md" />
     <File Path="coverage.settings.xml" />
     <File Path="dotnet-tools.json" />
     <File Path="global.json" />
-    <File Path="mutation-tests-api.ps1" />
-    <File Path="mutation-tests-collector.ps1" />
-    <File Path="mutation-tests-data.ps1" />
     <File Path="version.json" />
+  </Folder>
+  <Folder Name="/Solution Items/Scripts/">
+    <File Path="scripts/check.ps1" />
+    <File Path="scripts/mutation-tests-api.ps1" />
+    <File Path="scripts/mutation-tests-collector.ps1" />
+    <File Path="scripts/mutation-tests-data.ps1" />
+    <File Path="scripts/mutation-tests-logging.ps1" />
   </Folder>
   <Folder Name="/Solution Items/ReviewerAPI/">
     <File Path="JobReviewer/src/JobReviewer.Api/README.md" />

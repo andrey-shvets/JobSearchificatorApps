@@ -41,6 +41,7 @@ public sealed class ApiServer : IAsyncDisposable
 
         var factory = WebApplicationBuilder<Program>.Create()
             .AddConfiguration("ConnectionStrings:Default", connectionString)
+            .AddConfiguration("LogFiles:Folder", string.Empty)
             .Build();
 
         const int AnyFreePort = 0;
