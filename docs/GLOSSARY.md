@@ -16,6 +16,9 @@ A LinkedIn job search that the Collector runs, saved as a link under a unique na
 **Title Type**:
 The kind of role a job title stands for, such as SDET or QA. The Collector sets it, and the user can change it.
 
+**Evaluation Context**:
+The user's files that the Evaluator uses to judge every job, such as the CV.
+
 **Verdict**:
 The Evaluator's conclusion about how well a job fits: strong, stretch, weak or skip. A job without a completed evaluation has none.
 

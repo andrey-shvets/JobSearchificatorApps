@@ -32,7 +32,11 @@ The Collector opens one search link without login, in a private browser session,
 
 The result includes a list of the limitations found. Expected ones, not verified: a login page instead of results, ignored filters, only part of the results, blocked requests after a number of pages.
 
-## Iteration 15: class library and simple filters
+## Iteration 15: not a Collector iteration
+
+Cleanup of `design.md`, a message for `Copy link`, logs and traces, and an Evaluator with a mock (`plan-2-evaluator-ui.md`). The Collector changes only for logging.
+
+## Iteration 16: class library and simple filters
 
 1. `JobCollector` becomes a class library. The new project `JobCollector.Console` starts it. An API can be added later without changing the flow.
 2. Filters in the config: `include` and `exclude` lists for title, company and location. They use the data on the job cards, so a rejected job is not opened.
@@ -46,4 +50,4 @@ The result includes a list of the limitations found. Expected ones, not verified
 3. The detailed filter, and rejected jobs in the Reviewer. Until then, every opened job appears there unfiltered.
 4. Database backup before a run.
 
-Then the Evaluator (`plan-2-evaluator-ui.md`).
+Then the real Evaluator (`plan-2-evaluator-ui.md`).
