@@ -1,20 +1,56 @@
 {
-  "permissions": {
-    "ask": [
-      "Bash(git commit *)",
-      "Bash(git -C * commit)",
-      "Bash(git -C * commit *)",
-      "Bash(*mutation-tests*.ps1*)",
-      "Bash(dotnet stryker *)",
-      "Bash(*stryker run*)",
-      "Bash(npm *test:mutation*)",
-      "PowerShell(git commit *)",
-      "PowerShell(git -C * commit)",
-      "PowerShell(git -C * commit *)",
-      "PowerShell(*mutation-tests*.ps1*)",
-      "PowerShell(dotnet stryker *)",
-      "PowerShell(*stryker run*)",
-      "PowerShell(npm *test:mutation*)"
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-approved-tests.mjs", "before-edit"],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-git.mjs"],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-approved-tests.mjs", "after-shell"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-approved-tests.mjs", "after-shell"],
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }
