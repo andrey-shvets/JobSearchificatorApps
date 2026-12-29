@@ -11,6 +11,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Core\src\ServicesTestFramework.WebAppTools\ServicesTestFramework.WebAppTools.csproj" />
+		<ProjectReference Include="..\..\..\JobEvaluator\src\JobEvaluator\JobEvaluator.csproj" />
 		<ProjectReference Include="..\..\src\JobReviewer.Api\JobReviewer.Api.csproj" />
 	</ItemGroup>
 

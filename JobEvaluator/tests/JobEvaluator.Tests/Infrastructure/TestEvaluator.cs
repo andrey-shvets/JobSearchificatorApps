@@ -39,6 +39,8 @@ public sealed class TestEvaluator : IAsyncDisposable
             .AddInMemoryCollection(settings.ToDictionary(setting => setting.Key, setting => setting.Value))
             .Build();
 
+        Arguments = [.. configuration.AsEnumerable().Where(setting => setting.Value is not null).Select(setting => $"--{setting.Key}={setting.Value}")];
+
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(configuration)
             .AddEvaluator(configuration)
@@ -62,6 +64,11 @@ public sealed class TestEvaluator : IAsyncDisposable
     /// The log messages of the runs.
     /// </summary>
     public FakeLogCollector Log => RunLogger.Collector;
+
+    /// <summary>
+    /// The settings as command-line arguments, for a start of the console app.
+    /// </summary>
+    public string[] Arguments { get; }
 
     public bool DatabaseExists => File.Exists(DatabasePath);
 

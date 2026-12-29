@@ -24,6 +24,7 @@
 		<CheckedProject Include="..\..\..\JobCollector\tests\JobCollector.UI.Tests\JobCollector.UI.Tests.csproj" />
 		<CheckedProject Include="..\..\..\JobCollector\tests\JobCollector.Tests\JobCollector.Tests.csproj" />
 		<CheckedProject Include="..\..\..\JobEvaluator\src\JobEvaluator\JobEvaluator.csproj" />
+		<CheckedProject Include="..\..\..\JobEvaluator\src\JobEvaluator.Console\JobEvaluator.Console.csproj" />
 		<CheckedProject Include="..\..\..\JobEvaluator\tests\JobEvaluator.Tests\JobEvaluator.Tests.csproj" />
 		<CheckedProject Include="..\..\..\JobReviewer\src\JobReviewer.Api\JobReviewer.Api.csproj" />
 		<CheckedProject Include="..\..\..\JobReviewer\tests\JobReviewer.Api.Tests\JobReviewer.Api.Tests.csproj" />

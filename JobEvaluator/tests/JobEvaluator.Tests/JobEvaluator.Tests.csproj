@@ -9,6 +9,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\JobEvaluator\JobEvaluator.csproj" />
+		<ProjectReference Include="..\..\src\JobEvaluator.Console\JobEvaluator.Console.csproj" />
 	</ItemGroup>
 
 </Project>

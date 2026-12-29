@@ -23,6 +23,7 @@
   </Folder>
   <Folder Name="/JobEvaluator/" />
   <Folder Name="/JobEvaluator/src/">
+    <Project Path="JobEvaluator/src/JobEvaluator.Console/JobEvaluator.Console.csproj" />
     <Project Path="JobEvaluator/src/JobEvaluator/JobEvaluator.csproj" />
   </Folder>
   <Folder Name="/JobEvaluator/tests/">
