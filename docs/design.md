@@ -103,6 +103,7 @@ Three separate C# apps share one SQLite file in WAL mode. All database access is
 - Replace AwesomeAssertions with TUnit's own assertions in all C# tests, and remove the package. New tests already use TUnit's assertions.
 - Logs: the full strategy, logs from the Angular app (needs an API endpoint that receives them), and metrics.
 - Separate databases for trials and real data, the real one outside the repository.
+- GitHub Actions: build and run the tests, only if it is free. Checked 2026-12-29: public repositories are free on standard runners; private ones on GitHub Free have $12 of compute per month, about 1,200 minutes on Windows or 2,000 on Linux. Without a payment method, runs stop at the limit.
 - Undecided: a `dev` command that starts the API and the UI with a copy of the test database. Check .NET Aspire and existing tools first.
 - Undecided: move the test database generator (`prompts/make-test-db.py`) into the repository, in Python or C#. It replaces `JobSearch.test.db` without asking.
 

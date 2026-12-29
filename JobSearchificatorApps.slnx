@@ -51,6 +51,8 @@
     <File Path="coverage.settings.xml" />
     <File Path="dotnet-tools.json" />
     <File Path="global.json" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
     <File Path="version.json" />
   </Folder>
   <Folder Name="/Solution Items/Scripts/">
